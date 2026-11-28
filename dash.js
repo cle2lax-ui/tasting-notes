@@ -471,6 +471,8 @@ function calibration(W) {
   for (var s = Math.ceil(lo / step) * step; s <= hi; s += step) g += '<text class="ax" x="' + x(s).toFixed(1) + '" y="' + (Hh + 2) + '" text-anchor="middle">' + s + '</text>';
   g += '<line class="grid2" x1="' + X0 + '" x2="' + X1 + '" y1="' + (Hh - 14) + '" y2="' + (Hh - 14) + '"></line><text class="ax" x="' + ((X0 + X1) / 2) + '" y="' + (Hh + 24) + '" text-anchor="middle">critics’ average score</text>';
   var means = {}, seen = {};
+  lv.forEach(function (l) { var b = CRIT_BAND[QLEVELS.indexOf(l)], yy = top + rowH * lv.indexOf(l); if (!b) return; var x0 = x(Math.max(lo, b[0])), x1 = x(Math.min(hi, b[1]));   // shaded: the critics' range for this level
+    if (x1 > x0) g += '<rect class="band" x="' + x0.toFixed(1) + '" y="' + (yy - 17) + '" width="' + (x1 - x0).toFixed(1) + '" height="34" rx="5"></rect>'; });
   lv.forEach(function (l) { var yy = top + rowH * lv.indexOf(l); g += '<line class="grid" x1="' + X0 + '" x2="' + X1 + '" y1="' + yy + '" y2="' + yy + '"></line><text class="ax2" x="' + (X0 - 14) + '" y="' + (yy + 4) + '" text-anchor="end">' + l + '</text>'; });
   pts.forEach(function (o) { var cx = x(o.c), cy = y(o.q), k = Math.round(cx / 8) + '|' + o.q, n = seen[k] = (seen[k] || 0) + 1, off = [0, -7, 7, -13, 13][(n - 1) % 5];
     g += '<circle class="dot" cx="' + cx.toFixed(1) + '" cy="' + (cy + off) + '" r="7"><title>' + esc((o.w.producer || 'Wine') + ': ' + o.w.quality + ', critics ' + o.c) + '</title></circle>';
@@ -481,7 +483,7 @@ function calibration(W) {
   out.forEach(function (z) { var nm = String(z.o.w.aRegion || z.o.w.producer || '').split(',')[0].slice(0, 18); var tx = x(z.o.c), an = tx < X0 + 50 ? 'start' : tx > X1 - 50 ? 'end' : 'middle'; g += '<text class="ax2" x="' + (an === 'start' ? tx - 8 : an === 'end' ? tx + 8 : tx).toFixed(1) + '" y="' + (y(z.o.q) - 14) + '" text-anchor="' + an + '">' + esc(nm + ', ' + z.o.c) + '</text>'; });
   g += '</svg>';
   var ms = lv.slice().reverse().filter(function (l) { return means[QLEVELS.indexOf(l)]; }).map(function (l) { return l + ' ' + means[QLEVELS.indexOf(l)].m.toFixed(1); });
-  var note = calibInsight(pts) + (out[0] ? ' Biggest gap: the ' + esc(String(out[0].o.w.aRegion || out[0].o.w.producer).split(',')[0]) + ' you rated ' + out[0].o.w.quality + ' (critics ' + out[0].o.c + ').' : '') + ' Gold ticks mark each level\u2019s average.';
+  var note = calibInsight(pts) + (out[0] ? ' Biggest gap: the ' + esc(String(out[0].o.w.aRegion || out[0].o.w.producer).split(',')[0]) + ' you rated ' + out[0].o.w.quality + ' (critics ' + out[0].o.c + ').' : '') + ' Shaded zones show the critics\u2019 range for each level, so a dot inside its zone is a match. Gold ticks mark each level\u2019s average.';
   return card('db-s3', 'Quality calibration', 'Your quality call against the critics’ score', g + '<p class="db-sub">' + note + '</p>');
 }
 
@@ -504,6 +506,7 @@ function spearman(xs, ys) {                                               // ran
   return sxx && syy ? sxy / Math.sqrt(sxx * syy) : null;
 }
 function linkWord(r) { var a = Math.abs(r); return a < 0.2 ? 'no real link' : a < 0.4 ? 'a weak link' : a < 0.6 ? 'a moderate link' : 'a strong link'; }
+var CRIT_BAND = { 1: [0, 85], 2: [85, 90], 3: [90, 95], 4: [95, 101] };   // the critics' points that match each quality level
 function critLevel(c) { return c >= 95 ? 4 : c >= 90 ? 3 : c >= 85 ? 2 : 1; }   // critics' 100 points read on the SAT quality scale
 function calibInsight(pts) {
   var tally = function (a) { var t = { n: a.length, eq: 0, up: 0, dn: 0 }; a.forEach(function (o) { var d = o.q - critLevel(o.c); if (!d) t.eq++; else if (d > 0) t.up++; else t.dn++; }); return t; };
@@ -782,12 +785,13 @@ function dashPdf() {
       var lv = QLEVELS.filter(function (q, i) { return cp.some(function (o) { return o.q === i; }); }).reverse();
       var clo = Math.max(80, Math.floor(Math.min.apply(null, cp.map(function (o) { return o.c; }))) - 1), chi = Math.min(100, Math.ceil(Math.max.apply(null, cp.map(function (o) { return o.c; }))) + 1);
       var cx0 = P.x + 50, cx1 = P.x + P.w - 4, rh = Math.min(22, (P.b - P.y - 30) / Math.max(1, lv.length)), cy0 = P.y + 6, CX = function (v) { return cx0 + (cx1 - cx0) * (v - clo) / (chi - clo); }, CY = function (q) { return cy0 + rh * lv.indexOf(QLEVELS[q]); };
+      lv.forEach(function (l, i) { var bd = CRIT_BAND[QLEVELS.indexOf(l)], yy = cy0 + rh * i; if (!bd) return; var bx0 = CX(Math.max(clo, bd[0])), bx1 = CX(Math.min(chi, bd[1])); if (bx1 > bx0) rect(bx0, yy - rh * 0.42, bx1 - bx0, rh * 0.84, '#E3EFDC', 2.5); });
       lv.forEach(function (l, i) { var yy = cy0 + rh * i; stroke(DP.line, .5); D.line(cx0, yy, cx1, yy); font('n', 6.6, DP.ink2); txt(l, cx0 - 6, yy + 2.3, { align: 'right' }); });
       var mn = {}, seen = {}; cp.forEach(function (o) { var k = Math.round(CX(o.c) / 4) + '|' + o.q, nn = seen[k] = (seen[k] || 0) + 1, off = [0, -3, 3, -6, 6][(nn - 1) % 5]; fill(dhex(DP.sig, .75)); D.circle(CX(o.c), CY(o.q) + off, 2.8, 'F'); (mn[o.q] = mn[o.q] || []).push(o.c); });
       Object.keys(mn).forEach(function (q) { var m = mn[q].reduce(function (a, b) { return a + b; }, 0) / mn[q].length; stroke(DP.gold, 1.6); D.line(CX(m), CY(+q) - 6, CX(m), CY(+q) + 6); });
       var ay2 = cy0 + rh * (lv.length - 1) + 12, stp = chi - clo > 12 ? 4 : 2; stroke(DP.line, .5); D.line(cx0, ay2 - 5, cx1, ay2 - 5);
       for (var sc = Math.ceil(clo / stp) * stp; sc <= chi; sc += stp) { font('n', 6, DP.muted); txt(String(sc), CX(sc), ay2 + 2, { align: 'center' }); }
-      font('n', 6, DP.muted); txt('critics’ average score · gold tick = average for that level', (cx0 + cx1) / 2, ay2 + 10, { align: 'center' });
+      font('n', 6, DP.muted); txt('critics’ score  ·  green = their range for the level  ·  gold = level average', (cx0 + cx1) / 2, ay2 + 10, { align: 'center' });
       var ms = lv.slice().reverse().filter(function (l) { return mn[QLEVELS.indexOf(l)]; }).map(function (l) { var a = mn[QLEVELS.indexOf(l)]; return l + ' ' + (a.reduce(function (x, y) { return x + y; }, 0) / a.length).toFixed(1); });
       var ci = cp.reduce(function (t, o) { var d = o.q - critLevel(o.c); if (!d) t[0]++; else if (d > 0) t[1]++; else t[2]++; return t; }, [0, 0, 0]);
       note(P, 'Averages: ' + ms.join(', ') + '. Against critics\u2019 points (85\u201389 Good, 90\u201394 Very Good, 95+ Outstanding) you agreed on ' + ci[0] + ' of ' + cp.length + ', rated higher on ' + ci[1] + ', lower on ' + ci[2] + '.', ay2 + 20, 6.2);
@@ -821,4 +825,4 @@ document.addEventListener('click', function (e) {
     readyToShare(blob, 'Tasting Notes dashboard ' + stamp + '.pdf', 'Tasting Notes dashboard', 'Your one-page dashboard PDF is ready. Tap Share to print it, save it to Files, or send it by Messages or Mail.');
   }).catch(function (err) { toast(err.message || 'Could not make the PDF'); });
 });
-/*build*/(window.__V = window.__V || {})['dash'] = 'v2.79';
+/*build*/(window.__V = window.__V || {})['dash'] = 'v2.80';
