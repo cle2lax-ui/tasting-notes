@@ -640,6 +640,8 @@ function dhex(hex, a) { var n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 
 var DP = { sig: '#6D1A36', bar: '#5A1229', gold: '#9A7438', goldInk: '#7E5C26', ink: '#1F1A1D', ink2: '#4A4146', muted: '#716669', seg: '#EFE8DE', line: '#E7E0D6', card: '#FFFFFF', paper: '#F8F5EF',
   tint: '#F5EAED', ok: '#2F5A22', no: '#8A2430', lv: ['#EFE8DE', '#E7C9D3', '#C28A9C', '#86274A', '#3A0A1A'],
   fam: { fruit: '#C23B57', floral: '#B85CA0', green: '#5F9445', spice: '#C47324', oak: '#8A5530', yeast: '#C9A24F', age: '#5E4334', other: '#A9823A' } };
+var CH = { red: '#C8264F', gold: '#E3A21A', plum: '#7B3FA0', band: '#D6F0C8', lv: ['#F2E6D8', '#F7B5C6', '#E5658B', '#B81E4B', '#5C0A24'],   // the brighter chart colors (match the app)
+  fam: { fruit: '#E3365F', floral: '#C24FB5', green: '#3FA34D', spice: '#EE7D1E', oak: '#A0602E', yeast: '#E7B43A', age: '#6E4B37', other: '#C99A33' } };
 function dashPdf() {
   var W = dashWines(), B = W.filter(isBlind);
   if (!W.length) return Promise.reject(new Error('No wines to put in the PDF.'));
@@ -662,7 +664,7 @@ function dashPdf() {
     function bars(P, rows, labW, valW, rowH) {                          // rows: [label, fraction, value text, color]
       var tx = P.x + labW, tw = P.w - labW - valW, y = P.y;
       rows.forEach(function (rw) { font('n', 7.2, DP.ink2); txt(fit(rw[0], labW - 6), P.x, y + 6);
-        rect(tx, y, tw, 7, DP.seg, 3.5); if (rw[1] > 0) rect(tx, y, Math.max(7, tw * Math.min(1, rw[1])), 7, rw[3] || DP.sig, 3.5);
+        rect(tx, y, tw, 7, DP.seg, 3.5); if (rw[1] > 0) rect(tx, y, Math.max(7, tw * Math.min(1, rw[1])), 7, rw[3] || CH.red, 3.5);
         font('b', 7, DP.ink); txt(rw[2], P.x + P.w, y + 6, { align: 'right' }); y += rowH; });
       return y;
     }
@@ -699,7 +701,7 @@ function dashPdf() {
     B.forEach(function (w) { wPts(w).forEach(function (p, i) { if (p !== null) { s[i] += p; n[i]++; } }); });
     if (B.length) {
       var order = [0, 1, 2, 3].sort(function (a, b) { return (n[b] ? s[b] / n[b] : 0) - (n[a] ? s[a] / n[a] : 0); });
-      var ya = bars(P, order.map(function (i) { return [names[i], n[i] ? s[i] / n[i] : 0, half(s[i]) + ' / ' + n[i] + ' · ' + pct(s[i], n[i]) + '%', i === order[3] ? DP.gold : DP.sig]; }), 46, 62, 13);
+      var ya = bars(P, order.map(function (i) { return [names[i], n[i] ? s[i] / n[i] : 0, half(s[i]) + ' / ' + n[i] + ' · ' + pct(s[i], n[i]) + '%', i === order[3] ? CH.gold : CH.red]; }), 46, 62, 13);
       var lo = order[3]; if (n[lo] >= 5) note(P, names[lo] + ' is the soft spot: ' + half(s[lo]) + ' of ' + n[lo] + ' points.', ya + 6);
     } else note(P, 'No blind wines in this view.', P.y + 8);
     P = panel(M + half2 + 8, y2, half2, h2, 'Blind score per session', 'Points per wine, out of 4');
@@ -710,10 +712,10 @@ function dashPdf() {
       var gx0 = P.x + 12, gx1 = P.x + P.w - 4, gy0 = P.y + 2, gy1 = P.b - 18, X = function (i) { return gx0 + 8 + (gx1 - gx0 - 16) * i / (ds.length - 1); }, Y = function (v) { return gy1 - (gy1 - gy0) * v / top; };
       for (var t = 0; t <= top; t++) { stroke(DP.line, .5); D.line(gx0, Y(t), gx1, Y(t)); font('n', 6, DP.muted); txt(String(t), gx0 - 4, Y(t) + 2, { align: 'right' }); }
       var all = B.reduce(function (a, w) { return a + wPts(w).reduce(function (q, b) { return q + (b || 0); }, 0); }, 0) / B.length;
-      stroke(DP.gold, .7); D.setLineDashPattern([2, 2], 0); D.line(gx0, Y(all), gx1, Y(all)); D.setLineDashPattern([], 0); font('n', 6, DP.goldInk); txt('average ' + all.toFixed(2), gx1, Y(all) - 3, { align: 'right' });
-      stroke(DP.sig, 1.4); for (var i = 1; i < ds.length; i++) D.line(X(i - 1), Y(vals[i - 1]), X(i), Y(vals[i]));
+      stroke(CH.gold, .9); D.setLineDashPattern([2, 2], 0); D.line(gx0, Y(all), gx1, Y(all)); D.setLineDashPattern([], 0); font('n', 6, DP.goldInk); txt('average ' + all.toFixed(2), gx1, Y(all) - 3, { align: 'right' });
+      stroke(CH.red, 1.8); for (var i = 1; i < ds.length; i++) D.line(X(i - 1), Y(vals[i - 1]), X(i), Y(vals[i]));
       var every = Math.max(1, Math.ceil(ds.length / 6));
-      ds.forEach(function (d, i) { fill(DP.sig); D.circle(X(i), Y(vals[i]), 2.4, 'F'); if (i % every === 0 || i === ds.length - 1) { font('n', 6, DP.ink2); txt(shortDate(d), X(i), gy1 + 9, { align: 'center' }); font('n', 5.4, DP.muted); txt(by[d].n + (by[d].n === 1 ? ' wine' : ' wines'), X(i), gy1 + 16, { align: 'center' }); } });
+      ds.forEach(function (d, i) { fill(CH.red); D.circle(X(i), Y(vals[i]), 2.4, 'F'); if (i % every === 0 || i === ds.length - 1) { font('n', 6, DP.ink2); txt(shortDate(d), X(i), gy1 + 9, { align: 'center' }); font('n', 5.4, DP.muted); txt(by[d].n + (by[d].n === 1 ? ' wine' : ' wines'), X(i), gy1 + 16, { align: 'center' }); } });
     } else note(P, 'The line appears after a second blind session.', P.y + 8);
 
     // ---- SAT habits | go-to descriptors | value finds
@@ -724,16 +726,16 @@ function dashPdf() {
     comps.forEach(function (c) { var nn = [0, 0, 0, 0, 0], tot = 0; c[2].forEach(function (w) { var v = lvOf(w[c[0]]); if (v !== null) { nn[v]++; tot++; } }); if (!tot) return;
       var mi = nn.indexOf(Math.max.apply(null, nn)), sh = nn[mi] / tot, bx = P.x + 40, bw = P.w - 40 - 66, cx = bx;
       font('n', 7.2, DP.ink2); txt(c[1], P.x, sy + 7);
-      nn.forEach(function (v, i) { if (!v) return; var ww = bw * v / tot; rect(cx, sy, Math.max(.5, ww - 1), 9, DP.lv[i]); cx += ww; });
+      nn.forEach(function (v, i) { if (!v) return; var ww = bw * v / tot; rect(cx, sy, Math.max(.5, ww - 1), 9, CH.lv[i]); cx += ww; });
       font('b', 6.6, sh >= .6 && tot >= 10 ? DP.no : DP.ink); txt(pct(nn[mi], tot) + '% ' + LN[mi], P.x + P.w, sy + 7, { align: 'right' });
       if (tot >= 10 && sh >= .6 && (!flag || sh > flag.sh)) flag = { c: c[1], l: LN[mi], n: nn[mi], tot: tot, sh: sh };
       sy += 13; });
-    var lx = P.x; ['Low', 'M−', 'Medium', 'M+', 'High'].forEach(function (l, i) { rect(lx, sy + 1, 6, 6, DP.lv[i], 1); font('n', 5.8, DP.ink2); txt(l, lx + 8, sy + 6); lx += D.getTextWidth(T(l)) + 16; });
+    var lx = P.x; ['Low', 'M−', 'Medium', 'M+', 'High'].forEach(function (l, i) { rect(lx, sy + 1, 6, 6, CH.lv[i], 1); font('n', 5.8, DP.ink2); txt(l, lx + 8, sy + 6); lx += D.getTextWidth(T(l)) + 16; });
     if (flag) note(P, flag.c + ' is ' + flag.l + ' on ' + flag.n + ' of ' + flag.tot + ' wines, which suggests a safe default.', sy + 17, 6.4);
     P = panel(M + w3a + 8, y3, w3b, h3, 'Go-to descriptors', 'Words you reach for');
     var wc = {}, home = {}; W.forEach(function (w) { var seen = {}; String(w.aromas || '').split(/\s*,\s*/).forEach(function (t) { var k = t.trim().replace(/[.;:]+$/, '').toLowerCase(); if (!k || seen[k] || !WORDHOME[k] || WORDHOME[k].c === 'Fruit character') return; seen[k] = 1; wc[k] = (wc[k] || 0) + 1; home[k] = WORDHOME[k].f; }); });
     var tw = Object.keys(wc).sort(function (a, b) { return wc[b] - wc[a]; }).slice(0, 7), wmx = tw.length ? wc[tw[0]] : 1;
-    bars(P, tw.map(function (k) { return [wordLabel(k).toLowerCase(), wc[k] / wmx, String(wc[k]), DP.fam[home[k]] || DP.fam.other]; }), 52, 14, 10.6);
+    bars(P, tw.map(function (k) { return [wordLabel(k).toLowerCase(), wc[k] / wmx, String(wc[k]), CH.fam[home[k]] || CH.fam.other]; }), 52, 14, 10.6);
     P = panel(M + w3a + w3b + 16, y3, w3c, h3, 'Value finds', 'Most quality per dollar');
     var vf = W.filter(function (w) { return priceOf(w) !== null && QLEVELS.indexOf(w.quality) >= 3; }).sort(function (a, b) { return priceOf(a) / (QLEVELS.indexOf(a.quality) - 1) - priceOf(b) / (QLEVELS.indexOf(b.quality) - 1); }).slice(0, 4);
     var vy = P.y + 2; vf.forEach(function (w) { var cs2 = criticScore(w); font('b', 7.4, DP.ink); txt(fit(String(w.producer || w.aGrape || 'Wine').split(/\s+[-–]\s+/)[0], P.w - 30), P.x, vy + 6); txt(money(priceOf(w)), P.x + P.w, vy + 6, { align: 'right' });
@@ -746,12 +748,12 @@ function dashPdf() {
     var got = Object.keys(cov).length, cmx = Math.max.apply(null, [1].concat(Object.keys(cov).map(function (k) { return cov[k]; })));
     P = panel(M, y4, CW, h4, 'Diploma coverage', 'D3 countries and styles you’ve tasted');
     font('b', 7.4, DP.ink2); txt(got + ' of 16 countries', P.x + P.w, P.y - 10, { align: 'right' });
-    var tw8 = (P.w - 7 * 4) / 8, CL = ['#FFFFFF', '#F5EAED', '#E7C9D3', '#86274A', '#6D1A36'];
+    var tw8 = (P.w - 7 * 4) / 8, CL = ['#FFFFFF', '#FDE2EA', '#F7A6BD', '#DB4772', '#A8143F'];
     D3_COUNTRIES.slice().sort(function (a, b) { return (cov[b] || 0) - (cov[a] || 0); }).forEach(function (c, i) { var x = P.x + (i % 8) * (tw8 + 4), yy = P.y - 4 + Math.floor(i / 8) * 19, v = cov[c] || 0, lvl = v ? Math.min(4, Math.ceil(v / cmx * 4)) : 0;
       if (lvl) rect(x, yy, tw8, 16, CL[lvl], 3); else { stroke('#DDD3C5', .6); D.setLineDashPattern([1.5, 1.5], 0); D.roundedRect(x, yy, tw8, 16, 3, 3, 'S'); D.setLineDashPattern([], 0); }
-      var tc = lvl >= 3 ? '#FFFFFF' : lvl ? DP.ink : DP.muted; var nx = x + 3.5; if (flagPdf(D, c, nx, yy + 5, 6)) nx += 11.5; font('n', 6.1, tc); txt(fit(c, x + tw8 - 10.5 - nx), nx, yy + 10.5); font('b', 7.4, tc); txt(String(v), x + tw8 - 4, yy + 10.8, { align: 'right' }); });
+      var tc = lvl >= 4 ? '#FFFFFF' : lvl ? DP.ink : DP.muted; var nx = x + 3.5; if (flagPdf(D, c, nx, yy + 5, 6)) nx += 11.5; font('n', 6.1, tc); txt(fit(c, x + tw8 - 10.5 - nx), nx, yy + 10.5); font('b', 7.4, tc); txt(String(v), x + tw8 - 4, yy + 10.8, { align: 'right' }); });
     var st = {}; W.forEach(function (w) { var k = wStyle(w); st[k] = (st[k] || 0) + 1; });
-    var SO = [['Red', 'Still red', DP.sig, '#FFFFFF'], ['White', 'Still white', '#C9A24F', DP.ink], ['Rosé', 'Rosé', '#E7A0B0', DP.ink], ['Sparkling', 'Sparkling', '#C77DB2', DP.ink], ['Fortified', 'Fortified', '#8A5530', '#FFFFFF'], ['Sweet', 'Sweet', '#D9B36A', DP.ink]];
+    var SO = [['Red', 'Still red', '#B81E4B', '#FFFFFF'], ['White', 'Still white', '#ECBB36', DP.ink], ['Rosé', 'Rosé', '#F590AA', DP.ink], ['Sparkling', 'Sparkling', '#8A47C4', '#FFFFFF'], ['Fortified', 'Fortified', '#94501F', '#FFFFFF'], ['Sweet', 'Sweet', '#F2C14E', DP.ink]];
     var sx = P.x, syy = P.y + 36; SO.forEach(function (o) { var v = st[o[0]]; if (!v) return; var ww = P.w * v / W.length; rect(sx, syy, Math.max(1, ww - 1.5), 11, o[2]); font('n', 6.2, o[3]); if (ww > 30) txt(fit(o[1] + ' ' + v, ww - 8), sx + 4, syy + 7.8); sx += ww; });
 
     // ---- grape mix-ups | accuracy by grape
@@ -762,7 +764,7 @@ function dashPdf() {
     var pl = Object.keys(pairs).map(function (k) { return pairs[k]; }).sort(function (a, b) { return b.n - a.n || b.rows[b.rows.length - 1].w.ymd.localeCompare(a.rows[a.rows.length - 1].w.ymd); }).slice(0, 3);
     var my = P.y; if (!pl.length) note(P, 'Mix-ups appear once you’ve guessed a grape blind and filled in the answer.', my + 6);
     function dir(was, said, nn, yy) { font('b', 7, DP.ink); var ww = D.getTextWidth(T(was)) + 10; rect(P.x + 14, yy - 6.5, ww, 9.5, DP.seg, 4.5); txt(was, P.x + 19, yy); var ax = P.x + 14 + ww + 4; stroke(DP.muted, .7); D.line(ax, yy - 2, ax + 10, yy - 2); D.line(ax + 7, yy - 4.5, ax + 10, yy - 2); D.line(ax + 7, yy + .5, ax + 10, yy - 2);
-      font('n', 7, DP.ink2); txt('you said ' + said, ax + 14, yy); var dx = ax + 18 + D.getTextWidth(T('you said ' + said)); for (var i = 0; i < Math.min(nn, 8); i++) { fill(DP.sig); D.circle(dx + i * 6, yy - 2.2, 2, 'F'); } font('b', 7, DP.ink); txt(nn + '×', dx + Math.min(nn, 8) * 6 + 2, yy); }
+      font('n', 7, DP.ink2); txt('you said ' + said, ax + 14, yy); var dx = ax + 18 + D.getTextWidth(T('you said ' + said)); for (var i = 0; i < Math.min(nn, 8); i++) { fill(CH.red); D.circle(dx + i * 6, yy - 2.2, 2, 'F'); } font('b', 7, DP.ink); txt(nn + '×', dx + Math.min(nn, 8) * 6 + 2, yy); }
     pl.forEach(function (Q, ix) { var A = Q.x[0], Bk = Q.x[1], ab = Q.dir[A] || 0, ba = Q.dir[Bk] || 0; if (ba > ab) { var t2 = A; A = Bk; Bk = t2; t2 = ab; ab = ba; ba = t2; }
       fill(DP.tint); D.circle(P.x + 5, my + 3, 5, 'F'); font('b', 6.4, DP.sig); txt(String(ix + 1), P.x + 5, my + 5.2, { align: 'center' });
       font('b', 8, DP.ink); txt(lab[A].label + ' and ' + lab[Bk].label, P.x + 14, my + 6);
@@ -774,7 +776,7 @@ function dashPdf() {
     P = panel(M + w5a + 8, y5, w5b, h5, 'Accuracy by grape', 'Worst first, after 3 blind tastings');
     var bg = {}; R.forEach(function (rr) { var o = bg[rr.a.key] = bg[rr.a.key] || { k: rr.a.key, n: 0, p: 0 }; o.n++; o.p += Math.min(1, rr.p); });
     var rk = Object.keys(bg).map(function (k) { return bg[k]; }).filter(function (o) { return o.n >= 3; }).sort(function (a, b) { return a.p / a.n - b.p / b.n || b.n - a.n; }).slice(0, 5);
-    var ay = rk.length ? bars(P, rk.map(function (o) { return [lab[o.k].label, o.p / o.n, half(o.p) + ' of ' + o.n + ' · ' + pct(o.p, o.n) + '%', o.p / o.n < .5 ? DP.gold : DP.sig]; }), 58, 58, 12) : note(P, 'Each grape joins this chart after three blind tastings.', P.y + 6);
+    var ay = rk.length ? bars(P, rk.map(function (o) { return [lab[o.k].label, o.p / o.n, half(o.p) + ' of ' + o.n + ' · ' + pct(o.p, o.n) + '%', o.p / o.n < .5 ? CH.gold : CH.red]; }), 58, 58, 12) : note(P, 'Each grape joins this chart after three blind tastings.', P.y + 6);
     var fewN = Object.keys(bg).filter(function (k) { return bg[k].n < 3; }).length; if (fewN) note(P, fewN + ' more grape' + (fewN === 1 ? '' : 's') + ' with fewer than three blind tastings.', ay + 6, 6.2);
 
     // ---- quality calibration | price by your rating
@@ -785,10 +787,10 @@ function dashPdf() {
       var lv = QLEVELS.filter(function (q, i) { return cp.some(function (o) { return o.q === i; }); }).reverse();
       var clo = Math.max(80, Math.floor(Math.min.apply(null, cp.map(function (o) { return o.c; }))) - 1), chi = Math.min(100, Math.ceil(Math.max.apply(null, cp.map(function (o) { return o.c; }))) + 1);
       var cx0 = P.x + 50, cx1 = P.x + P.w - 4, rh = Math.min(22, (P.b - P.y - 30) / Math.max(1, lv.length)), cy0 = P.y + 6, CX = function (v) { return cx0 + (cx1 - cx0) * (v - clo) / (chi - clo); }, CY = function (q) { return cy0 + rh * lv.indexOf(QLEVELS[q]); };
-      lv.forEach(function (l, i) { var bd = CRIT_BAND[QLEVELS.indexOf(l)], yy = cy0 + rh * i; if (!bd) return; var bx0 = CX(Math.max(clo, bd[0])), bx1 = CX(Math.min(chi, bd[1])); if (bx1 > bx0) rect(bx0, yy - rh * 0.42, bx1 - bx0, rh * 0.84, '#E3EFDC', 2.5); });
+      lv.forEach(function (l, i) { var bd = CRIT_BAND[QLEVELS.indexOf(l)], yy = cy0 + rh * i; if (!bd) return; var bx0 = CX(Math.max(clo, bd[0])), bx1 = CX(Math.min(chi, bd[1])); if (bx1 > bx0) rect(bx0, yy - rh * 0.42, bx1 - bx0, rh * 0.84, CH.band, 2.5); });
       lv.forEach(function (l, i) { var yy = cy0 + rh * i; stroke(DP.line, .5); D.line(cx0, yy, cx1, yy); font('n', 6.6, DP.ink2); txt(l, cx0 - 6, yy + 2.3, { align: 'right' }); });
-      var mn = {}, seen = {}; cp.forEach(function (o) { var k = Math.round(CX(o.c) / 4) + '|' + o.q, nn = seen[k] = (seen[k] || 0) + 1, off = [0, -3, 3, -6, 6][(nn - 1) % 5]; fill(dhex(DP.sig, .75)); D.circle(CX(o.c), CY(o.q) + off, 2.8, 'F'); (mn[o.q] = mn[o.q] || []).push(o.c); });
-      Object.keys(mn).forEach(function (q) { var m = mn[q].reduce(function (a, b) { return a + b; }, 0) / mn[q].length; stroke(DP.gold, 1.6); D.line(CX(m), CY(+q) - 6, CX(m), CY(+q) + 6); });
+      var mn = {}, seen = {}; cp.forEach(function (o) { var k = Math.round(CX(o.c) / 4) + '|' + o.q, nn = seen[k] = (seen[k] || 0) + 1, off = [0, -3, 3, -6, 6][(nn - 1) % 5]; fill(dhex(CH.red, .85)); D.circle(CX(o.c), CY(o.q) + off, 2.8, 'F'); (mn[o.q] = mn[o.q] || []).push(o.c); });
+      Object.keys(mn).forEach(function (q) { var m = mn[q].reduce(function (a, b) { return a + b; }, 0) / mn[q].length; stroke(CH.gold, 2); D.line(CX(m), CY(+q) - 6, CX(m), CY(+q) + 6); });
       var ay2 = cy0 + rh * (lv.length - 1) + 12, stp = chi - clo > 12 ? 4 : 2; stroke(DP.line, .5); D.line(cx0, ay2 - 5, cx1, ay2 - 5);
       for (var sc = Math.ceil(clo / stp) * stp; sc <= chi; sc += stp) { font('n', 6, DP.muted); txt(String(sc), CX(sc), ay2 + 2, { align: 'center' }); }
       font('n', 6, DP.muted); txt('critics’ score  ·  green = their range for the level  ·  gold = level average', (cx0 + cx1) / 2, ay2 + 10, { align: 'center' });
@@ -799,13 +801,13 @@ function dashPdf() {
     P = panel(M + w6a + 8, y6, w6b, h6, 'Price by your rating', 'What the wines you rated cost');
     var PD = priceData(W);
     if (PD.priced.length >= 3) {
-      var lx2 = P.x + P.w; [[DP.gold, 'Open (' + PD.nOpen + ')'], [DP.sig, 'Blind (' + PD.nBlind + ')'], ['#9C9096', 'All (' + PD.priced.length + ')']].forEach(function (l) {   // legend on the eyebrow line, right-aligned
+      var lx2 = P.x + P.w; [[CH.gold, 'Open (' + PD.nOpen + ')'], [CH.red, 'Blind (' + PD.nBlind + ')'], [CH.plum, 'All (' + PD.priced.length + ')']].forEach(function (l) {   // legend on the eyebrow line, right-aligned
         font('n', 6, DP.ink2); var tw2 = D.getTextWidth(T(l[1])); lx2 -= tw2; txt(l[1], lx2, P.y - 24); rect(lx2 - 8, P.y - 29, 6, 6, l[0], 1); lx2 -= 16; });
       var pstep = PD.step * ((PD.top / PD.step) > 4 ? 2 : 1);
       var cL = P.x + 20, cR = P.x + P.w, cT = P.y + 4, cB = P.b - 17, CY2 = function (v) { return cB - (cB - cT) * v / PD.top; }, gw2 = (cR - cL) / PD.rows.length, cw2 = Math.min(17, gw2 * 0.25), gp2 = 2;
       for (var t3 = 0; t3 <= PD.top; t3 += pstep) { stroke(DP.line, .5); D.line(cL, CY2(t3), cR, CY2(t3)); font('n', 5.6, DP.muted); txt('$' + t3, cL - 3, CY2(t3) + 2, { align: 'right' }); }
       PD.rows.forEach(function (r, i) { var cx = cL + gw2 * (i + .5), xs = [cx - cw2 * 1.5 - gp2, cx - cw2 / 2, cx + cw2 / 2 + gp2];
-        [[r.all, '#9C9096'], [r.blind, DP.sig], [r.open, DP.gold]].forEach(function (c, k) { var x = xs[k], v = c[0];
+        [[r.all, CH.plum], [r.blind, CH.red], [r.open, CH.gold]].forEach(function (c, k) { var x = xs[k], v = c[0];
           if (v.m === null) { font('n', 6, DP.muted); txt('–', x + cw2 / 2, cB - 3, { align: 'center' }); return; }
           rect(x, CY2(v.m), cw2, cB - CY2(v.m), v.n === 1 ? dhex(c[1], .4) : c[1], 1.5); font('b', 6, DP.ink); txt(money(v.m), x + cw2 / 2, CY2(v.m) - 2.5, { align: 'center' }); });
         font('n', 6.4, DP.ink2); txt(r.q, cx, cB + 8, { align: 'center' }); font('n', 5.2, DP.muted); txt(r.blind.n + ' blind · ' + r.open.n + ' open', cx, cB + 14.5, { align: 'center' }); });
@@ -825,4 +827,4 @@ document.addEventListener('click', function (e) {
     readyToShare(blob, 'Tasting Notes dashboard ' + stamp + '.pdf', 'Tasting Notes dashboard', 'Your one-page dashboard PDF is ready. Tap Share to print it, save it to Files, or send it by Messages or Mail.');
   }).catch(function (err) { toast(err.message || 'Could not make the PDF'); });
 });
-/*build*/(window.__V = window.__V || {})['dash'] = 'v2.80';
+/*build*/(window.__V = window.__V || {})['dash'] = 'v2.81';

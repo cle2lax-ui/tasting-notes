@@ -1073,6 +1073,46 @@ body[data-view="dash"] #dbView{display:block}
 /* v2.80 critics' range for each quality level, shaded behind the dots */
 .db-svg .band{fill:var(--ok);stroke:var(--ok-line);stroke-width:1}
 
+/* ---------------- v2.81 brighter, more distinct chart colors (same wine-and-gold family) */
+:root{
+  --ch-red:#C8264F;--ch-gold:#E3A21A;--ch-plum:#7B3FA0;--ch-ok:#2E9B47;--ch-miss:#C8264F;--ch-band:#D6F0C8;--ch-band-l:#8FCF73;
+  --ch-l0:#F2E6D8;--ch-l1:#F7B5C6;--ch-l2:#E5658B;--ch-l3:#B81E4B;--ch-l4:#5C0A24;
+  --chf-fruit:#E3365F;--chf-floral:#C24FB5;--chf-green:#3FA34D;--chf-spice:#EE7D1E;--chf-oak:#A0602E;--chf-yeast:#E7B43A;--chf-earth:#6E4B37;--chf-nut:#C99A33;
+  --ch-c1:#FDE2EA;--ch-c2:#F7A6BD;--ch-c3:#DB4772;--ch-c4:#A8143F;
+  --ch-st-red:#B81E4B;--ch-st-white:#ECBB36;--ch-st-rose:#F590AA;--ch-st-spk:#8A47C4;--ch-st-fort:#94501F;--ch-st-sweet:#F2C14E;
+  --ch-grid:200,38,79;--ch-diag:46,155,71
+}
+[data-theme="dim"]{
+  --ch-red:#FF5C86;--ch-gold:#FFC23D;--ch-plum:#B98AE6;--ch-ok:#5BD07A;--ch-miss:#FF5C86;--ch-band:#1F3D24;--ch-band-l:#3F7A47;
+  --ch-l0:#3A2E33;--ch-l1:#6E2C42;--ch-l2:#B2416A;--ch-l3:#F0668F;--ch-l4:#FFB3C7;
+  --chf-fruit:#FF5C7F;--chf-floral:#E07CD3;--chf-green:#6CCB6E;--chf-spice:#FF9A45;--chf-oak:#D08A55;--chf-yeast:#FFD15C;--chf-earth:#BB927A;--chf-nut:#E8BE5C;
+  --ch-c1:#3D2430;--ch-c2:#6E2C42;--ch-c3:#B2416A;--ch-c4:#FF5C86;
+  --ch-st-red:#FF5C86;--ch-st-white:#FFD15C;--ch-st-rose:#F7A3B9;--ch-st-spk:#B98AE6;--ch-st-fort:#D08A55;--ch-st-sweet:#FFE08A;
+  --ch-grid:255,92,134;--ch-diag:91,208,122
+}
+.db-track i{background:var(--ch-red)}.db-track i.gold{background:var(--ch-gold)}
+.db-sw.sig{background:var(--ch-red)}.db-sw.gold{background:var(--ch-gold)}.db-sw.allc{background:var(--ch-plum)}.db-sw.pale{background:color-mix(in srgb,var(--ch-red) 38%,var(--card))}
+.l0{background:var(--ch-l0);box-shadow:inset 0 0 0 1px var(--line-2)}.l1{background:var(--ch-l1)}.l2{background:var(--ch-l2)}.l3{background:var(--ch-l3)}.l4{background:var(--ch-l4)}
+[data-theme="dim"] .l0,[data-theme="dim"] .l1,[data-theme="dim"] .l2,[data-theme="dim"] .l3,[data-theme="dim"] .l4{box-shadow:none}
+[data-theme="dim"] .l0{background:var(--ch-l0)}[data-theme="dim"] .l1{background:var(--ch-l1)}[data-theme="dim"] .l2{background:var(--ch-l2)}[data-theme="dim"] .l3{background:var(--ch-l3)}[data-theme="dim"] .l4{background:var(--ch-l4)}
+.fam-fruit{background:var(--chf-fruit)!important}.fam-floral{background:var(--chf-floral)!important}.fam-green{background:var(--chf-green)!important}.fam-spice{background:var(--chf-spice)!important}
+.fam-oak{background:var(--chf-oak)!important}.fam-yeast{background:var(--chf-yeast)!important}.fam-nut{background:var(--chf-nut)!important}.fam-earth{background:var(--chf-earth)!important}
+.db-svg .ln{stroke:var(--ch-red);stroke-width:3}.db-svg .pt{fill:var(--ch-red)}.db-svg .dot{fill:var(--ch-red);fill-opacity:.85}
+.db-svg .avg{stroke:var(--ch-gold);stroke-width:1.5}.db-svg .mean{stroke:var(--ch-gold);stroke-width:3.5}
+.db-svg .band{fill:var(--ch-band);stroke:var(--ch-band-l)}
+.db-dots i{background:var(--ch-red)}
+.db-trend i.ok{background:var(--ch-ok)}.db-trend i.hf{background:var(--ch-gold)}.db-trend i.no{box-shadow:inset 0 0 0 2px var(--ch-miss)}
+.db-grid td[style*="--a"]{background:rgba(var(--ch-grid),var(--a))}.db-grid td.dg[style*="--a"]{background:rgba(var(--ch-diag),var(--a))}
+[data-theme="dim"] .db-grid td[style*="--a"]{background:rgba(var(--ch-grid),var(--a))}[data-theme="dim"] .db-grid td.dg[style*="--a"]{background:rgba(var(--ch-diag),var(--a))}
+.db-ct.c1{background:var(--ch-c1);color:var(--ink)}.db-ct.c2{background:var(--ch-c2);color:#1F1A1D}.db-ct.c3{background:var(--ch-c3);color:#1F1A1D}.db-ct.c4{background:var(--ch-c4);color:#fff}
+[data-theme="dim"] .db-ct.c2{background:var(--ch-c2);color:var(--ink)}[data-theme="dim"] .db-ct.c3{background:var(--ch-c3);color:#fff}[data-theme="dim"] .db-ct.c4{color:#2A0A16}
+.sr{background:var(--ch-st-red);color:#fff}.sw2{background:var(--ch-st-white);color:#1F1A1D}.sro{background:var(--ch-st-rose);color:#1F1A1D}.ssp{background:var(--ch-st-spk);color:#fff}.sfo{background:var(--ch-st-fort);color:#fff}.ssw{background:var(--ch-st-sweet);color:#1F1A1D}
+[data-theme="dim"] .sr,[data-theme="dim"] .ssp,[data-theme="dim"] .sfo{color:#1F1A1D}
+.db-cols .col.a{fill:var(--ch-plum)}.db-cols .col.b{fill:var(--ch-red)}.db-cols .col.o{fill:var(--ch-gold)}
+.db-cols .col.a.one{fill:color-mix(in srgb,var(--ch-plum) 38%,var(--card))}.db-cols .col.b.one{fill:color-mix(in srgb,var(--ch-red) 38%,var(--card))}.db-cols .col.o.one{fill:color-mix(in srgb,var(--ch-gold) 38%,var(--card))}
+[data-theme="dim"] .db-cols .col.a{fill:var(--ch-plum)}
+[data-theme="dim"] .db-cols .col.a.one{fill:color-mix(in srgb,var(--ch-plum) 38%,var(--card))}
+
 </style>
 </head>
 <body data-view="notebook">
@@ -1196,7 +1236,7 @@ body[data-view="dash"] #dbView{display:block}
     <h3 class="eyebrow">Appearance</h3>
     <div class="thrRow"><span>Light or Dark</span><div class="seg" id="themeSeg"><button type="button" class="opt" data-t="auto">Automatic</button><button type="button" class="opt" data-t="light">Light</button><button type="button" class="opt" data-t="dark">Dark</button></div></div><p class="about" style="margin:8px 2px 0">Automatic follows your iPhone, iPad or computer setting.</p>
   </section>
-  <p class="about" style="margin:18px 4px 0">Tasting Notes v2.80. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
+  <p class="about" style="margin:18px 4px 0">Tasting Notes v2.81. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
 </div></div>
 
 <div class="welcome" id="welcome" role="dialog" aria-labelledby="wTitle"><div class="wc">
@@ -1232,14 +1272,14 @@ body[data-view="dash"] #dbView{display:block}
 <div class="toast" id="toast"></div>
 <datalist id="dl-event"></datalist><datalist id="dl-grape"></datalist><datalist id="dl-country"></datalist><datalist id="dl-region"></datalist>
 
-<script>var BUILD = 'v2.80';</script>
-<script src="logic.js?v=2.80"></script>
-<script src="store.js?v=2.80"></script>
-<script src="google.js?v=2.80"></script>
-<script src="lexicon.js?v=2.80"></script>
-<script src="app.js?v=2.80"></script>
-<script src="app2.js?v=2.80"></script>
-<script src="dash.js?v=2.80"></script>
+<script>var BUILD = 'v2.81';</script>
+<script src="logic.js?v=2.81"></script>
+<script src="store.js?v=2.81"></script>
+<script src="google.js?v=2.81"></script>
+<script src="lexicon.js?v=2.81"></script>
+<script src="app.js?v=2.81"></script>
+<script src="app2.js?v=2.81"></script>
+<script src="dash.js?v=2.81"></script>
 <script>
 function openSettings(){ Sync.preload(); paintGoogle(); paintThemeSeg(); $('settings').classList.add('show'); }
 document.addEventListener('click', function(e){ if (e.target.closest('.opensettings')) { e.preventDefault(); openSettings(); } });
