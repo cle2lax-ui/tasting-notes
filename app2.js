@@ -1,5 +1,5 @@
 /* Tasting Notes 2 — Notebook, tasting card, PDF, sync status, start-up. */
-var NB = { field: '(no filter)', value: '(all)', sort: 'Date & Wine #', desc: true, q: '' };
+var NB = { field: '(no filter)', value: '(all)', sort: 'Date & Wine #', desc: true, q: '', mode: 'all', style: '', top: false, month: false };   // mode/style/top/month: the quick-filter chips
 var SEL = {}, selecting = false;
 
 function setView(v) {
@@ -41,10 +41,49 @@ function fillThumbs(wines) {
 /* ====================================================================== Notebook list */
 function shownWines() {
   var wines = applyFilterSort(ALL, NB.field, NB.value, NB.sort, NB.desc ? 'Descending' : 'Ascending'), q = NB.q.trim().toLowerCase();
+  wines = wines.filter(quickOk);
   if (!q) return wines;
   var keys = ['producer', 'event', 'aGrape', 'aRegion', 'aCountry', 'aVintage', 'gGrape', 'gRegion', 'gCountry', 'appNotes', 'aromas', 'noseNotes', 'flavors', 'tanNature', 'palate', 'qReason', 'aReason', 'quality', 'color'];
   return wines.filter(function (w) { return keys.some(function (k) { return String(w[k] || '').toLowerCase().indexOf(q) >= 0; }); });
 }
+/* ---- quick filters: one tap, pinned under the search */
+function nbStyle(w) { return w.type === 'Sparkling' || (window.wStyle && wStyle(w) === 'Sparkling') ? 'Sparkling' : w.type || ''; }
+function quickOk(w) {
+  if (NB.mode === 'blind' && w.open) return false;
+  if (NB.mode === 'open' && !w.open) return false;
+  if (NB.style && nbStyle(w) !== NB.style) return false;
+  if (NB.top && w.quality !== 'Outstanding') return false;
+  if (NB.month) { var t = today().slice(0, 7); if ((w.ymd || '').slice(0, 7) !== t) return false; }
+  return true;
+}
+function quickOn() { return NB.mode !== 'all' || !!NB.style || NB.top || NB.month; }
+function paintQuick() {
+  var el = $('nbQuick'); if (!el) return;
+  var chip = function (attr, val, label, on) { return '<button type="button" class="qchip' + (on ? ' on' : '') + '" aria-pressed="' + on + '" data-q' + attr + '="' + val + '">' + label + '</button>'; };
+  el.innerHTML = chip('mode', 'all', 'All', NB.mode === 'all' && !quickOn()) + chip('mode', 'blind', 'Blind', NB.mode === 'blind') + chip('mode', 'open', 'Open', NB.mode === 'open') + '<i class="qsep" aria-hidden="true"></i>' +
+    ['Red', 'White', 'Rosé', 'Sparkling'].map(function (t) { return chip('style', t, '<i class="qdot q-' + t.replace('é', 'e').toLowerCase() + '"></i>' + t, NB.style === t); }).join('') + '<i class="qsep" aria-hidden="true"></i>' +
+    chip('top', '1', 'Outstanding', NB.top) + chip('month', '1', 'This month', NB.month);
+}
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('#nbQuick .qchip, #list [data-qmode]'); if (!b) return;
+  if (b.hasAttribute('data-qmode')) { var m = b.getAttribute('data-qmode'); if (m === 'all') { NB.mode = 'all'; NB.style = ''; NB.top = false; NB.month = false; } else NB.mode = NB.mode === m ? 'all' : m; }
+  else if (b.hasAttribute('data-qstyle')) { var s = b.getAttribute('data-qstyle'); NB.style = NB.style === s ? '' : s; }
+  else if (b.hasAttribute('data-qtop')) NB.top = !NB.top;
+  else if (b.hasAttribute('data-qmonth')) NB.month = !NB.month;
+  saveNb();
+});
+/* ---- a row's right side: the blind score as a colored chip, your quality call, the critics' average */
+var QCLS = { 'Outstanding': 'q-out', 'Very Good': 'q-vg', 'Good': 'q-g', 'Acceptable': 'q-a', 'Poor': 'q-p', 'Faulty': 'q-p' };
+function badgesHTML(w) {
+  var h = '';
+  if (w.open) h += '<em class="b-open">Open</em>';
+  else if (w.score === '') h += '<b class="b-sc">–</b>';
+  else { var sc = Number(w.score); h += '<span class="b-row"><b class="b-sc ' + (sc >= 3 ? 's-hi' : sc >= 2 ? 's-mid' : 's-lo') + '">' + fmtScore(w.score) + '<small>/4</small></b>' + dotsHTML(w) + '</span>'; }
+  if (w.quality) h += '<span class="b-q ' + (QCLS[w.quality] || '') + '">' + esc(w.quality) + '</span>';
+  var cs = window.criticScore ? criticScore(w) : null; if (cs !== null) h += '<span class="b-cr">Critics ' + Math.round(cs) + '</span>';
+  return h;
+}
+function wineColor(w) { var t = (window.CHIPC && CHIPC[w.type]) || {}, c = t[w.color]; return c ? 'linear-gradient(180deg,' + c[0] + ',' + c[1] + ')' : (SWC[w.color] || ''); }
 function idParts(w) {                                                  // the identity line in whole parts: a line never ends on a dot
   return [w.aGrape, w.aRegion, w.aCountry, w.aVintage].filter(Boolean).map(function (t, i) { return '<span class="idp">' + esc(t) + '</span>'; }).join('');
 }
@@ -68,9 +107,10 @@ setInterval(function () { var sh = $('showing'); if (sh && sh.querySelector('.sy
 function rowHTMLnb(w) {
   var title = w.producer || w.aGrape || 'Not yet revealed', sub = w.producer ? idLine(w) : !w.aGrape && w.gGrape ? 'My guess: ' + [w.gGrape, w.gRegion].filter(Boolean).join(' · ') : idLine(w);
   var acts = selecting || !w.ymd ? '' : '<div class="ract" aria-hidden="true"><button type="button" class="ra edit" tabindex="-1" data-edit="' + w.ymd + '|' + w.wineNo + '"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 2.5l3 3L6 13H3v-3z"/></svg>Edit</button><button type="button" class="ra share" tabindex="-1" data-pdf1="' + esc(w.id) + '"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10V2M5 4.8L8 2l3 2.8M4.5 7H3.5v7h9V7h-1"/></svg>PDF</button><button type="button" class="ra del" tabindex="-1" data-del="' + esc(w.id) + '"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5"/></svg>Delete</button></div>';
-  return '<div class="rw2">' + acts + '<button type="button" class="row' + (SEL[w.id] ? ' sel' : '') + '" data-id="' + esc(w.id) + '">' + (selecting ? '<span class="pick">' + (SEL[w.id] ? '✓' : '') + '</span>' : '') + labHTML(w) +
-    '<span class="w"><b' + (w.producer || w.aGrape ? '' : ' class="un"') + '>' + esc(title) + '</b>' + (sub ? '<span>' + esc(sub) + '</span>' : '') + '<small>' + esc(['Wine ' + w.wineNo, w.quality].filter(Boolean).join(' · ')) + '</small></span>' +
-    '<span class="sc">' + (w.open ? '<em>Open</em>' : w.score === '' ? '<b>–</b>' : '<b>' + fmtScore(w.score) + '<small>/4</small></b>') + dotsHTML(w) + '</span></button></div>';
+  var photo = !!THUMBS[w.id] || !!PHOTO_IDS[w.id], wc = wineColor(w), cols = 2 + (selecting ? 1 : 0) + (photo ? 1 : 0);   // the wine's own color runs down the row's edge; a label photo shows when there is one
+  return '<div class="rw2">' + acts + '<button type="button" class="row c' + cols + (wc ? ' wc' : '') + (SEL[w.id] ? ' sel' : '') + '" data-id="' + esc(w.id) + '"' + (wc ? ' style="--wcol:' + wc + '"' : '') + '>' + (selecting ? '<span class="pick">' + (SEL[w.id] ? '✓' : '') + '</span>' : '') + (photo ? labHTML(w) : '') +
+    '<span class="w"><b' + (w.producer || w.aGrape ? '' : ' class="un"') + '>' + esc(title) + '</b>' + (sub ? '<span>' + esc(sub) + '</span>' : '') + '<small>' + esc(['Wine ' + w.wineNo, w.color].filter(Boolean).join(' · ')) + '</small></span>' +
+    '<span class="sc b-col">' + badgesHTML(w) + '</span></button></div>';
 }
 function renderNotebook() {
   var wines = shownWines(), byGroup = NB.sort === 'Date & Wine #' || NB.sort === 'Tasting / Event', html = '', last = null;
@@ -79,6 +119,7 @@ function renderNotebook() {
     (NB.q.trim() ? ' matching “' + esc(NB.q.trim()) + '”' : '') + ' · ' + esc(NB.sort.toLowerCase()) + syncAgo();
   $('nbCount').textContent = ALL.length + ' wine' + (ALL.length === 1 ? '' : 's');
   $('filterBtn').classList.toggle('on', filtered || NB.sort !== 'Date & Wine #' || !NB.desc);
+  paintQuick();
   wines.forEach(function (w) {
     var gk = NB.sort === 'Tasting / Event' ? (w.event || '') : w.ymd;
     if (byGroup && gk !== last) {
@@ -90,7 +131,7 @@ function renderNotebook() {
     }
     html += rowHTMLnb(w);
   });
-  $('list').innerHTML = wines.length ? html : (ALL.length ? '<div class="empty"><h3>No wines to show</h3><p>Nothing matches. Try clearing the search or filter.</p></div>'
+  $('list').innerHTML = wines.length ? html : (ALL.length ? '<div class="empty"><h3>No wines to show</h3><p>Nothing matches. Try clearing the search, the filter' + (quickOn() ? ', or tap <button type="button" class="lnk" data-qmode="all">All</button> above' : '') + '.</p></div>'
     : '<div class="empty first"><h3>Your notebook is empty</h3><p>Click <button type="button" class="lnk" data-go="taste">Tasting</button> above to start a new tasting note</p></div>');
   $('nbView').classList.toggle('selecting', selecting);
   fillThumbs(wines);
@@ -126,7 +167,7 @@ $('filterBtn').onclick = function () {
 };
 function fillValues() { var o = filterOptions(ALL, NB.field); if (o.indexOf(NB.value) < 0) NB.value = '(all)'; $('fValue').innerHTML = o.map(function (v) { return '<option>' + esc(v) + '</option>'; }).join(''); $('fValue').value = NB.value; $('fValue').disabled = NB.field === '(no filter)'; }
 function paintOrd() { $$('#ordSeg button').forEach(function (b) { b.classList.toggle('on', (b.getAttribute('data-o') === 'd') === NB.desc); }); }
-function saveNb() { store(NB_KEY, { field: NB.field, value: NB.value, sort: NB.sort, desc: NB.desc, dv: 2 }); renderNotebook(); }
+function saveNb() { store(NB_KEY, { field: NB.field, value: NB.value, sort: NB.sort, desc: NB.desc, mode: NB.mode, style: NB.style, top: NB.top, month: NB.month, dv: 2 }); renderNotebook(); }
 $('fField').onchange = function () { NB.field = this.value; NB.value = '(all)'; fillValues(); saveNb(); };
 $('fValue').onchange = function () { NB.value = this.value; saveNb(); };
 $('sField').onchange = function () { NB.sort = this.value; saveNb(); };
@@ -1161,4 +1202,4 @@ document.addEventListener('click', function (e) {
   flightSummary(ALL.filter(function (x) { return k[0] === 'd' ? x.ymd === v : (x.event || '') === v; }).sort(function (a, b) { return (a.ymd || '').localeCompare(b.ymd || '') || a.wineNo - b.wineNo; }));
 });
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var o = document.querySelector('.mo.show'); if (o) o.close(); } });
-/*build*/(window.__V = window.__V || {})['app2'] = 'v2.81';
+/*build*/(window.__V = window.__V || {})['app2'] = 'v2.82';

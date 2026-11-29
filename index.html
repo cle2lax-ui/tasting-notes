@@ -1113,6 +1113,34 @@ body[data-view="dash"] #dbView{display:block}
 [data-theme="dim"] .db-cols .col.a{fill:var(--ch-plum)}
 [data-theme="dim"] .db-cols .col.a.one{fill:color-mix(in srgb,var(--ch-plum) 38%,var(--card))}
 
+/* ---------------- v2.82 Notebook: wine-color edge, result badges, quick filters */
+.nbq{display:flex;gap:6px;align-items:center;padding-top:0!important;padding-bottom:10px!important;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.nbq::-webkit-scrollbar{display:none}
+.qchip{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 13px;border-radius:17px;border:1px solid var(--line-2);background:var(--card);color:var(--ink-2);font:500 13.5px/1 var(--sans);cursor:pointer;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+.qchip.on{background:var(--sig);border-color:var(--sig);color:var(--on-sig)}
+.qsep{flex:none;width:1px;height:20px;background:var(--line-2);margin:0 4px}
+.qdot{width:10px;height:10px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.q-red{background:#B02C47}.q-white{background:#EBD668}.q-rose{background:#EDA4B5}.q-sparkling{background:linear-gradient(135deg,#EBD668 50%,#EDA4B5 50%)}
+.grp{top:calc(56px + 106px + var(--sat))}
+/* the wine's color down the left edge of its row */
+.row.wc{position:relative}
+.row.wc::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:6px;border-radius:0 4px 4px 0;background:var(--wcol)}
+.rw2 .row.wc{padding-left:22px}
+.row.c2{grid-template-columns:minmax(0,1fr) auto}.row.c3{grid-template-columns:auto minmax(0,1fr) auto}
+/* result badges */
+.sc.b-col{display:flex;flex-direction:column;align-items:flex-end;gap:5px;min-width:0}
+.b-row{display:flex;align-items:center;gap:8px}
+.b-sc{display:inline-flex;align-items:baseline;gap:1px;padding:4px 9px;border-radius:12px;font:700 15px/1 var(--sans)!important;font-variant-numeric:tabular-nums;color:var(--ink)!important;background:var(--seg)}
+.b-sc small{font:500 10.5px var(--sans);color:inherit;opacity:.75}
+.b-sc.s-hi{background:#D9F0D3;color:#1E5A1A!important}.b-sc.s-mid{background:#FBEBC4;color:#6B4A07!important}.b-sc.s-lo{background:#FBD9E1;color:#8A1734!important}
+[data-theme="dim"] .b-sc.s-hi{background:#1F3D24;color:#A9E59A!important}[data-theme="dim"] .b-sc.s-mid{background:#3B2F14;color:#FFD98A!important}[data-theme="dim"] .b-sc.s-lo{background:#43202A;color:#FFB0C2!important}
+.b-open{font-style:normal;font:600 12px/1 var(--sans);color:var(--muted);padding:4px 9px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--line-2)}
+.b-q{font:600 11.5px/1 var(--sans);padding:4px 9px;border-radius:12px;white-space:nowrap}
+.b-q.q-out{background:#E3A21A;color:#2A1A00}.b-q.q-vg{background:#C8264F;color:#fff}.b-q.q-g{background:#F7C6D3;color:#5C0A24}.b-q.q-a{background:var(--seg);color:var(--ink-2)}.b-q.q-p{background:var(--seg);color:var(--muted)}
+[data-theme="dim"] .b-q.q-out{background:#FFC23D;color:#2A1A00}[data-theme="dim"] .b-q.q-vg{background:#FF5C86;color:#2A0A16}[data-theme="dim"] .b-q.q-g{background:#6E2C42;color:#FFD3DF}
+.b-cr{font:500 11.5px/1 var(--sans);color:var(--muted);white-space:nowrap}
+@media (max-width:420px){ .b-q{font-size:10.5px;padding:3px 7px} .b-sc{font-size:14px!important;padding:3px 8px} .rw2 .row.wc{padding-left:18px} .row .w b{font-size:15.5px} }
+
 </style>
 </head>
 <body data-view="notebook">
@@ -1145,7 +1173,7 @@ body[data-view="dash"] #dbView{display:block}
   <div class="nb-tools"><div class="in">
     <div class="search"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><input type="search" id="q" placeholder="Search your notes" autocomplete="off"></div>
     <button type="button" class="fbtn" id="filterBtn">Filter</button>
-  </div></div>
+  </div><div class="in nbq" id="nbQuick" role="toolbar" aria-label="Quick filters"></div></div>
   <div class="nb-split">
     <div class="nb-list"><div class="showing" id="showing"></div><div id="list"><div class="loading">Opening your tasting notebook…</div></div></div>
   </div>
@@ -1236,7 +1264,7 @@ body[data-view="dash"] #dbView{display:block}
     <h3 class="eyebrow">Appearance</h3>
     <div class="thrRow"><span>Light or Dark</span><div class="seg" id="themeSeg"><button type="button" class="opt" data-t="auto">Automatic</button><button type="button" class="opt" data-t="light">Light</button><button type="button" class="opt" data-t="dark">Dark</button></div></div><p class="about" style="margin:8px 2px 0">Automatic follows your iPhone, iPad or computer setting.</p>
   </section>
-  <p class="about" style="margin:18px 4px 0">Tasting Notes v2.81. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
+  <p class="about" style="margin:18px 4px 0">Tasting Notes v2.82. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
 </div></div>
 
 <div class="welcome" id="welcome" role="dialog" aria-labelledby="wTitle"><div class="wc">
@@ -1272,14 +1300,14 @@ body[data-view="dash"] #dbView{display:block}
 <div class="toast" id="toast"></div>
 <datalist id="dl-event"></datalist><datalist id="dl-grape"></datalist><datalist id="dl-country"></datalist><datalist id="dl-region"></datalist>
 
-<script>var BUILD = 'v2.81';</script>
-<script src="logic.js?v=2.81"></script>
-<script src="store.js?v=2.81"></script>
-<script src="google.js?v=2.81"></script>
-<script src="lexicon.js?v=2.81"></script>
-<script src="app.js?v=2.81"></script>
-<script src="app2.js?v=2.81"></script>
-<script src="dash.js?v=2.81"></script>
+<script>var BUILD = 'v2.82';</script>
+<script src="logic.js?v=2.82"></script>
+<script src="store.js?v=2.82"></script>
+<script src="google.js?v=2.82"></script>
+<script src="lexicon.js?v=2.82"></script>
+<script src="app.js?v=2.82"></script>
+<script src="app2.js?v=2.82"></script>
+<script src="dash.js?v=2.82"></script>
 <script>
 function openSettings(){ Sync.preload(); paintGoogle(); paintThemeSeg(); $('settings').classList.add('show'); }
 document.addEventListener('click', function(e){ if (e.target.closest('.opensettings')) { e.preventDefault(); openSettings(); } });
