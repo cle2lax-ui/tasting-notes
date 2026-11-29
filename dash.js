@@ -578,16 +578,20 @@ function habits(W) {
   return card('db-s3', 'SAT habits', 'How you spread each scale', leg + '<div class="db-bars">' + rows + '</div>' + coach(note));
 }
 
+/* ---- descriptor color: the Lexicon family, with fruit split into red-wine fruit (red, black, dried) and white-wine fruit (citrus, green, stone, tropical) */
+var WHITE_FRUIT = { 'Citrus fruit': 1, 'Green fruit': 1, 'Stone fruit': 1, 'Tropical fruit': 1 };
+var FAM_NAME = { fruitr: 'Red-wine fruit', fruitw: 'White-wine fruit', floral: 'Floral', green: 'Green & herbal', spice: 'Spice', oak: 'Oak', yeast: 'Yeast & dairy', earth: 'Earth & age', nut: 'Mineral & other' };
+function famKey(word) { var h = WORDHOME[String(word || '').toLowerCase()]; if (!h) return ''; if (h.f === 'fruit') return WHITE_FRUIT[h.c] ? 'fruitw' : 'fruitr'; return { age: 'earth', other: 'nut' }[h.f] || h.f; }
 function words(W) {
   var cnt = {}, home = {}, reds = W.filter(function (w) { return w.type === 'Red'; }).length;
-  W.forEach(function (w) { var seen = {}; String(w.aromas || '').split(/\s*,\s*/).forEach(function (t) { var k = t.trim().replace(/[.;:]+$/, '').toLowerCase(); if (!k || seen[k] || !WORDHOME[k] || WORDHOME[k].c === 'Fruit character') return; seen[k] = 1; cnt[k] = (cnt[k] || 0) + 1; home[k] = WORDHOME[k].f; }); });
+  W.forEach(function (w) { var seen = {}; String(w.aromas || '').split(/\s*,\s*/).forEach(function (t) { var k = t.trim().replace(/[.;:]+$/, '').toLowerCase(); if (!k || seen[k] || !WORDHOME[k] || WORDHOME[k].c === 'Fruit character') return; seen[k] = 1; cnt[k] = (cnt[k] || 0) + 1; home[k] = famKey(k); }); });
   var top = Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a]; }).slice(0, 8);
   if (!top.length) return card('db-s2', 'Go-to descriptors', 'Words you reach for', '<p class="db-sub">Your most-used aromas show here.</p>');
   var mx = cnt[top[0]], FAM = { fruit: 'fruit', floral: 'floral', green: 'green', spice: 'spice', oak: 'oak', yeast: 'yeast', age: 'earth', other: 'nut' };
-  var body = '<div class="db-bars">' + top.map(function (k) { return '<div class="db-bar"><span class="db-bl">' + esc(wordLabel(k).toLowerCase()) + '</span><span class="db-track bare"><i class="fam-' + (FAM[home[k]] || 'nut') + '" style="width:' + (cnt[k] / mx * 100).toFixed(1) + '%"></i></span><span class="db-bv">' + cnt[k] + '</span></div>'; }).join('') + '</div>';
+  var body = '<div class="db-bars">' + top.map(function (k) { return '<div class="db-bar"><span class="db-bl">' + esc(wordLabel(k).toLowerCase()) + '</span><span class="db-track bare"><i class="fam-' + (home[k] || 'nut') + '" style="width:' + (cnt[k] / mx * 100).toFixed(1) + '%"></i></span><span class="db-bv">' + cnt[k] + '</span></div>'; }).join('') + '</div>';
   var k0 = top[0], inR = W.filter(function (w) { return w.type === 'Red' && new RegExp('(^|,)\\s*' + k0.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*(,|$)', 'i').test(w.aromas || ''); }).length;
   var note = cnt[k0] >= Math.max(5, W.length * 0.35) ? '“' + esc(wordLabel(k0).toLowerCase()) + '” is in ' + cnt[k0] + ' of your ' + W.length + ' notes' + (reds >= 5 && inR >= reds * 0.6 ? ' (' + inR + ' of ' + reds + ' reds)' : '') + ': either a real style in what you drink, or a word worth questioning each time.' : '';
-  return card('db-s2', 'Go-to descriptors', 'Words you reach for', body + '<p class="db-sub">Bars take the Lexicon family colors.' + (note ? ' ' + note : '') + '</p>');
+  return card('db-s2', 'Go-to descriptors', 'Words you reach for', '<div class="db-legend">' + top.map(function (k) { return home[k]; }).filter(function (f, i, a) { return f && a.indexOf(f) === i; }).map(function (f) { return '<span><i class="db-sw fam-' + f + '"></i>' + FAM_NAME[f] + '</span>'; }).join('') + '</div>' + body + (note ? '<p class="db-sub">' + note + '</p>' : ''));
 }
 
 function coverage(W) {
@@ -641,7 +645,7 @@ var DP = { sig: '#6D1A36', bar: '#5A1229', gold: '#9A7438', goldInk: '#7E5C26', 
   tint: '#F5EAED', ok: '#2F5A22', no: '#8A2430', lv: ['#EFE8DE', '#E7C9D3', '#C28A9C', '#86274A', '#3A0A1A'],
   fam: { fruit: '#C23B57', floral: '#B85CA0', green: '#5F9445', spice: '#C47324', oak: '#8A5530', yeast: '#C9A24F', age: '#5E4334', other: '#A9823A' } };
 var CH = { red: '#C8264F', gold: '#E3A21A', plum: '#7B3FA0', band: '#D6F0C8', lv: ['#F2E6D8', '#F7B5C6', '#E5658B', '#B81E4B', '#5C0A24'],   // the brighter chart colors (match the app)
-  fam: { fruit: '#E3365F', floral: '#C24FB5', green: '#3FA34D', spice: '#EE7D1E', oak: '#A0602E', yeast: '#E7B43A', age: '#6E4B37', other: '#C99A33' } };
+  fam: { fruitr: '#E3365F', fruitw: '#A9C22B', floral: '#C24FB5', green: '#3FA34D', spice: '#EE7D1E', oak: '#A0602E', yeast: '#E7B43A', earth: '#6E4B37', nut: '#C99A33' } };
 function dashPdf() {
   var W = dashWines(), B = W.filter(isBlind);
   if (!W.length) return Promise.reject(new Error('No wines to put in the PDF.'));
@@ -733,9 +737,9 @@ function dashPdf() {
     var lx = P.x; ['Low', 'M−', 'Medium', 'M+', 'High'].forEach(function (l, i) { rect(lx, sy + 1, 6, 6, CH.lv[i], 1); font('n', 5.8, DP.ink2); txt(l, lx + 8, sy + 6); lx += D.getTextWidth(T(l)) + 16; });
     if (flag) note(P, flag.c + ' is ' + flag.l + ' on ' + flag.n + ' of ' + flag.tot + ' wines, which suggests a safe default.', sy + 17, 6.4);
     P = panel(M + w3a + 8, y3, w3b, h3, 'Go-to descriptors', 'Words you reach for');
-    var wc = {}, home = {}; W.forEach(function (w) { var seen = {}; String(w.aromas || '').split(/\s*,\s*/).forEach(function (t) { var k = t.trim().replace(/[.;:]+$/, '').toLowerCase(); if (!k || seen[k] || !WORDHOME[k] || WORDHOME[k].c === 'Fruit character') return; seen[k] = 1; wc[k] = (wc[k] || 0) + 1; home[k] = WORDHOME[k].f; }); });
+    var wc = {}, home = {}; W.forEach(function (w) { var seen = {}; String(w.aromas || '').split(/\s*,\s*/).forEach(function (t) { var k = t.trim().replace(/[.;:]+$/, '').toLowerCase(); if (!k || seen[k] || !WORDHOME[k] || WORDHOME[k].c === 'Fruit character') return; seen[k] = 1; wc[k] = (wc[k] || 0) + 1; home[k] = famKey(k); }); });
     var tw = Object.keys(wc).sort(function (a, b) { return wc[b] - wc[a]; }).slice(0, 7), wmx = tw.length ? wc[tw[0]] : 1;
-    bars(P, tw.map(function (k) { return [wordLabel(k).toLowerCase(), wc[k] / wmx, String(wc[k]), CH.fam[home[k]] || CH.fam.other]; }), 52, 14, 10.6);
+    bars(P, tw.map(function (k) { return [wordLabel(k).toLowerCase(), wc[k] / wmx, String(wc[k]), CH.fam[home[k]] || CH.fam.nut]; }), 52, 14, 10.6);
     P = panel(M + w3a + w3b + 16, y3, w3c, h3, 'Value finds', 'Most quality per dollar');
     var vf = W.filter(function (w) { return priceOf(w) !== null && QLEVELS.indexOf(w.quality) >= 3; }).sort(function (a, b) { return priceOf(a) / (QLEVELS.indexOf(a.quality) - 1) - priceOf(b) / (QLEVELS.indexOf(b.quality) - 1); }).slice(0, 4);
     var vy = P.y + 2; vf.forEach(function (w) { var cs2 = criticScore(w); font('b', 7.4, DP.ink); txt(fit(String(w.producer || w.aGrape || 'Wine').split(/\s+[-–]\s+/)[0], P.w - 30), P.x, vy + 6); txt(money(priceOf(w)), P.x + P.w, vy + 6, { align: 'right' });
@@ -827,4 +831,4 @@ document.addEventListener('click', function (e) {
     readyToShare(blob, 'Tasting Notes dashboard ' + stamp + '.pdf', 'Tasting Notes dashboard', 'Your one-page dashboard PDF is ready. Tap Share to print it, save it to Files, or send it by Messages or Mail.');
   }).catch(function (err) { toast(err.message || 'Could not make the PDF'); });
 });
-/*build*/(window.__V = window.__V || {})['dash'] = 'v2.82';
+/*build*/(window.__V = window.__V || {})['dash'] = 'v2.83';

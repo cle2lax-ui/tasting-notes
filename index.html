@@ -1141,6 +1141,42 @@ body[data-view="dash"] #dbView{display:block}
 .b-cr{font:500 11.5px/1 var(--sans);color:var(--muted);white-space:nowrap}
 @media (max-width:420px){ .b-q{font-size:10.5px;padding:3px 7px} .b-sc{font-size:14px!important;padding:3px 8px} .rw2 .row.wc{padding-left:18px} .row .w b{font-size:15.5px} }
 
+/* ---------------- v2.83 one color language across Tasting, Notebook and Dashboard */
+:root{--f-fruit:#E3365F;--f-floral:#C24FB5;--f-green:#3FA34D;--f-spice:#EE7D1E;--f-oak:#A0602E;--f-yeast:#E7B43A;--f-nut:#C99A33;--f-earth:#6E4B37;--ch-ring:#F9D6E0}
+[data-theme="dim"]{--f-fruit:#FF5C7F;--f-floral:#E07CD3;--f-green:#6CCB6E;--f-spice:#FF9A45;--f-oak:#D08A55;--f-yeast:#FFD15C;--f-nut:#E8BE5C;--f-earth:#BB927A;--ch-ring:#4A2030}
+/* SAT rails and the card's structure lines: the chart crimson */
+.rail:after{background:var(--ch-red)}
+.rail button.f1:before,.rail button.on:before{background:var(--ch-red);border-color:var(--ch-red)}
+.rail button.on:before{box-shadow:0 0 0 4px var(--ch-ring)}
+@media (min-width:0){ .rail button.on:before{box-shadow:0 0 0 5px var(--ch-ring)} }
+.rail button.on em{color:var(--ch-red)}
+.f.rw>label small:not(.mu){color:var(--ch-red)}
+.prof .line:after{background:var(--ch-red)}.prof .line i.fl,.prof .line i.on{background:var(--ch-red)}
+/* hits, halves and misses: green, gold, pink everywhere */
+.dots i.y{background:var(--ch-ok)}.dots i.n{background:var(--ch-red)}.dots i.h{background:linear-gradient(90deg,var(--ch-gold) 50%,var(--line-2) 50%)}
+.gx .g.y:after{color:var(--ch-ok)}.gx .g.n{text-decoration-color:var(--ch-red)}.gx .g.hf:after{color:#B57B00}
+[data-theme="dim"] .gx .g.hf:after{color:var(--ch-gold)}
+.gtab input.hit{border-color:#9ED48F;background-color:#D9F0D3;color:#1E5A1A}
+.gtab input.miss{border-color:#F3A9BC;background-color:#FBD9E1;color:#8A1734}
+.gtab input.half{border-color:#F0CD7A;background-color:#FBEBC4;color:#6B4A07}
+[data-theme="dim"] .gtab input.hit{border-color:#35502C;background-color:#1F3D24;color:#A9E59A}
+[data-theme="dim"] .gtab input.miss{border-color:#6E2C42;background-color:#43202A;color:#FFB0C2}
+[data-theme="dim"] .gtab input.half{border-color:#5A4A22;background-color:#3B2F14;color:#FFD98A}
+/* the blind score, on the Tasting screen and the card: colored by how well it went */
+.scoreline b.s-hi,.tc-guess b.s-hi{color:#2E7D32}.scoreline b.s-mid,.tc-guess b.s-mid{color:#B57B00}.scoreline b.s-lo,.tc-guess b.s-lo{color:#C8264F}
+[data-theme="dim"] .scoreline b.s-hi,[data-theme="dim"] .tc-guess b.s-hi{color:#A9E59A}[data-theme="dim"] .scoreline b.s-mid,[data-theme="dim"] .tc-guess b.s-mid{color:#FFD15C}[data-theme="dim"] .scoreline b.s-lo,[data-theme="dim"] .tc-guess b.s-lo{color:#FF8AA6}
+/* quality on the card: the same pill as the Notebook */
+.prose .q .b-q{display:inline-block;font-size:14px;padding:5px 12px;border-radius:14px;margin-bottom:2px}
+/* aroma and flavor tokens: a dot in the Lexicon family color */
+.tok .fd{width:8px;height:8px;border-radius:50%;flex:none;margin-right:-1px}
+/* no label photo: the tile is filled with the wine's color */
+.lab.none.filled{background:var(--wcg);box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
+.lab.none.filled:after{display:none}
+.rvi-h em,.rvi.slim em{color:var(--gold-ink)}
+/* v2.83 red-wine fruit vs white-wine fruit */
+:root{--chf-fruitw:#A9C22B}[data-theme="dim"]{--chf-fruitw:#D2E85E}
+.fam-fruitr{background:var(--chf-fruit)!important}.fam-fruitw{background:var(--chf-fruitw)!important}
+
 </style>
 </head>
 <body data-view="notebook">
@@ -1264,7 +1300,7 @@ body[data-view="dash"] #dbView{display:block}
     <h3 class="eyebrow">Appearance</h3>
     <div class="thrRow"><span>Light or Dark</span><div class="seg" id="themeSeg"><button type="button" class="opt" data-t="auto">Automatic</button><button type="button" class="opt" data-t="light">Light</button><button type="button" class="opt" data-t="dark">Dark</button></div></div><p class="about" style="margin:8px 2px 0">Automatic follows your iPhone, iPad or computer setting.</p>
   </section>
-  <p class="about" style="margin:18px 4px 0">Tasting Notes v2.82. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
+  <p class="about" style="margin:18px 4px 0">Tasting Notes v2.83. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
 </div></div>
 
 <div class="welcome" id="welcome" role="dialog" aria-labelledby="wTitle"><div class="wc">
@@ -1300,14 +1336,14 @@ body[data-view="dash"] #dbView{display:block}
 <div class="toast" id="toast"></div>
 <datalist id="dl-event"></datalist><datalist id="dl-grape"></datalist><datalist id="dl-country"></datalist><datalist id="dl-region"></datalist>
 
-<script>var BUILD = 'v2.82';</script>
-<script src="logic.js?v=2.82"></script>
-<script src="store.js?v=2.82"></script>
-<script src="google.js?v=2.82"></script>
-<script src="lexicon.js?v=2.82"></script>
-<script src="app.js?v=2.82"></script>
-<script src="app2.js?v=2.82"></script>
-<script src="dash.js?v=2.82"></script>
+<script>var BUILD = 'v2.83';</script>
+<script src="logic.js?v=2.83"></script>
+<script src="store.js?v=2.83"></script>
+<script src="google.js?v=2.83"></script>
+<script src="lexicon.js?v=2.83"></script>
+<script src="app.js?v=2.83"></script>
+<script src="app2.js?v=2.83"></script>
+<script src="dash.js?v=2.83"></script>
 <script>
 function openSettings(){ Sync.preload(); paintGoogle(); paintThemeSeg(); $('settings').classList.add('show'); }
 document.addEventListener('click', function(e){ if (e.target.closest('.opensettings')) { e.preventDefault(); openSettings(); } });

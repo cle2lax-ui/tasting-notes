@@ -1,5 +1,5 @@
 /* Tasting Notes 2 — Taste view, Lexicon sheet, shared helpers. Data layer: logic.js, store.js, google.js. */
-var VERSION_LABEL = 'v2.82';
+var VERSION_LABEL = 'v2.83';
 var S = {}, ALL = [], WINES = [], LISTS = {};
 var rec = {}, orig = null, dirty = false, view = 'taste';
 var DRAFT_KEY = 'btn2-draft', NB_KEY = 'btn2-notebook';
@@ -72,7 +72,7 @@ function STAGES() { return [
   { t: 'Conclusions', need: ['quality', 'aging'], sum: function () { return [rec.quality, rec.aging && (rec.aging === 'Suitable' ? 'for aging' : 'drink now')].filter(Boolean).join(' · '); },
     rows: [['rail', 'quality', 'Quality', S.quality], ['chips', 'blic', 'Why', S.blic, 1], ['comment', 'qReason', 'Add your reasoning', 'Balance, length, intensity, complexity…'],
       ['chips', 'aging', 'Bottle aging', S.aging], ['comment', 'aReason', 'Add aging reasoning', 'Structure, fruit, development…']] },
-  { t: 'Wine Identity and Photo', need: [], sum: function () { var s = score(); return rec.open ? 'Tasted open' : [rec.gGrape, s ? s.hits + ' of 4' : ''].filter(Boolean).join(' · '); }, rows: [['identity']] }
+  { t: 'Wine Identity and Photo', need: [], sum: function () { var s = score(); return rec.open ? 'Tasted open' : [rec.gGrape, s ? fmtScore(s.hits) + ' of 4' : ''].filter(Boolean).join(' · '); }, rows: [['identity']] }
 ]; }
 function stageDone(st) {
   if (st.t === 'Wine Identity and Photo') return !!(rec.open ? rec.aGrape || rec.producer : rec.gGrape);
@@ -195,7 +195,7 @@ function identityHTML() {
     if (i === 0) h += '<div class="ghint" id="ghint" role="status" hidden></div>';   // the quiet "Did you mean…?" for a misspelled grape
   });
   h += '</div>';
-  h += '<div class="scoreline">' + (open ? '<span>Tasted open · not scored</span>' : '<span>Blind Tasting Guess</span><b id="score">' + (s ? fmtScore(s.hits) + '<small>/4</small>' : '–') + '</b>') + '</div>';
+  h += '<div class="scoreline">' + (open ? '<span>Tasted open · not scored</span>' : '<span>Blind Tasting Guess</span><b id="score" class="' + (s && window.scoreBand ? scoreBand(s.hits) : '') + '">' + (s ? fmtScore(s.hits) + '<small>/4</small>' : '–') + '</b>') + '</div>';
   h += '<h4 class="subh">The reveal</h4><div class="f full"><label>Producer and wine</label><input type="text" data-k="producer" value="' + esc(rec.producer) + '" placeholder="' + (open ? 'Producer and wine' : 'After the reveal') + '" autocapitalize="words"></div>';
   var autoP = /^auto:/.test(rec.priceSrc || '');
   h += '<div class="f full"><label>Approx. retail price<small class="mu">' + (rec.price ? (autoP ? 'Found online \u00b7 ' + esc(String(rec.priceSrc).replace(/^auto:https?:\/\/(www\.)?/, '').split(/[\/?#]/)[0]) : 'Your price') : 'Found online after the reveal, or type your own') + '</small></label>' +
@@ -210,7 +210,7 @@ function score() {
   return of ? { hits: hits, per: per } : null;
 }
 function paintScore() {
-  var s = score(), el = $('score'); if (el) el.innerHTML = s ? fmtScore(s.hits) + '<small>/4</small>' : '–';
+  var s = score(), el = $('score'); if (el) { el.innerHTML = s ? fmtScore(s.hits) + '<small>/4</small>' : '–'; el.className = s && window.scoreBand ? scoreBand(s.hits) : ''; }
   ['gGrape', 'gCountry', 'gRegion', 'gVintage'].forEach(function (k, i) {
     var e = document.querySelector('input[data-k="' + k + '"]'); if (!e) return;
     e.classList.remove('hit', 'miss', 'half'); if (s && s.per[i] !== null && low(rec[k])) e.classList.add(s.per[i] === true ? 'hit' : s.per[i] === 0.5 ? 'half' : 'miss');
@@ -305,7 +305,8 @@ function toggleWord(k, w, force) {
 function tokHTML(t, k) {
   if (isSame(t)) return '<span class="tok same">Same as the nose<button type="button" data-untok="' + esc(t) + '" data-k="' + k + '" aria-label="Remove">×</button></span>';
   var known = !!WORDHOME[t.replace(/[.;:]+$/, '').toLowerCase()];
-  return '<span class="tok' + (known ? '' : ' own') + '">' + esc(t) + '<button type="button" data-untok="' + esc(t) + '" data-k="' + k + '" aria-label="Remove ' + esc(t) + '">×</button></span>';
+  var fam = known && window.famKey ? famKey(t.replace(/[.;:]+$/, '')) : '', FC = {};   // red-wine and white-wine fruit get their own colors, as on the Dashboard   // a dot in the word's Lexicon family color, as on the Dashboard
+  return '<span class="tok' + (known ? '' : ' own') + '">' + (fam ? '<i class="fd fam-' + (FC[fam] || fam) + '" aria-hidden="true"></i>' : '') + esc(t) + '<button type="button" data-untok="' + esc(t) + '" data-k="' + k + '" aria-label="Remove ' + esc(t) + '">×</button></span>';
 }
 function descHTML(k, label) {
   var t = toks(k);
@@ -535,4 +536,4 @@ document.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.
     foldAbove(+st.getAttribute('data-i'), e.target);
   }, true);
 });
-/*build*/(window.__V = window.__V || {})['app'] = 'v2.82';
+/*build*/(window.__V = window.__V || {})['app'] = 'v2.83';

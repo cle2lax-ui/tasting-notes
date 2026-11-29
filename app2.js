@@ -83,6 +83,7 @@ function badgesHTML(w) {
   var cs = window.criticScore ? criticScore(w) : null; if (cs !== null) h += '<span class="b-cr">Critics ' + Math.round(cs) + '</span>';
   return h;
 }
+function scoreBand(s) { if (s === '' || s == null) return ''; s = Number(s); return s >= 3 ? 's-hi' : s >= 2 ? 's-mid' : 's-lo'; }   // the same green, gold and pink as the Notebook chips and the Dashboard
 function wineColor(w) { var t = (window.CHIPC && CHIPC[w.type]) || {}, c = t[w.color]; return c ? 'linear-gradient(180deg,' + c[0] + ',' + c[1] + ')' : (SWC[w.color] || ''); }
 function idParts(w) {                                                  // the identity line in whole parts: a line never ends on a dot
   return [w.aGrape, w.aRegion, w.aCountry, w.aVintage].filter(Boolean).map(function (t, i) { return '<span class="idp">' + esc(t) + '</span>'; }).join('');
@@ -90,7 +91,8 @@ function idParts(w) {                                                  // the id
 function idLine(w) { return [w.aGrape, w.aRegion, w.aCountry, w.aVintage].filter(Boolean).join(' · '); }
 function labHTML(w, cls) {
   var th = THUMBS[w.id];
-  return th ? '<img class="lab ' + (cls || '') + '" src="' + th.thumb + '" data-full="' + th.full + '" alt="Label">' : '<span class="lab none ' + (cls || '') + '" style="--wc:' + (SWC[w.color] || 'var(--line-2)') + '"></span>';
+  var wc = wineColor(w);   // no photo: the tile is filled with the wine's own color
+  return th ? '<img class="lab ' + (cls || '') + '" src="' + th.thumb + '" data-full="' + th.full + '" alt="Label">' : '<span class="lab none ' + (cls || '') + (wc ? ' filled' : '') + '" style="--wc:' + (SWC[w.color] || 'var(--line-2)') + (wc ? ';--wcg:' + wc : '') + '"' + (w.color ? ' role="img" aria-label="' + esc(w.color) + '"' : '') + '></span>';
 }
 function dotsHTML(w) { if (w.open || !w.hits) return ''; return '<span class="dots">' + w.hits.map(function (h) { return '<i class="' + (h === null ? '' : h === 0.5 ? 'h' : h ? 'y' : 'n') + '"></i>'; }).join('') + '</span>'; }
 function syncAgo() {                                                   // "Synced 2 min ago" under the search, for people using a Google Sheet
@@ -344,7 +346,7 @@ function cardHTML(w) {
   var h = '<article class="card"><header class="tc-head">' + labHTML(w, 'big') + '<div><div class="k">' + esc([when, 'Wine ' + w.wineNo, w.event].filter(Boolean).join(' · ')) + '</div>' +
     '<h2' + (w.producer || w.aGrape ? '' : ' class="un"') + '>' + esc(w.producer || w.aGrape || 'Not yet revealed') + '</h2>' + (w.producer && idLine(w) ? '<div class="id"><div class="idw">' + idParts(w) + '</div></div>' : '') + '</div></header>';
   h += '<div class="tc-body"><div class="prose">' + (pr.length ? pr.map(function (p) {
-    return '<p><b>' + p.h + '</b>' + (p.q ? '<strong class="q">' + esc(p.q) + '</strong>' : '') + esc(p.m) + '</p>';
+    return '<p><b>' + p.h + '</b>' + (p.q ? '<strong class="q"><span class="b-q ' + (QCLS[p.q] || '') + '">' + esc(p.q) + '</span></strong>' : '') + esc(p.m) + '</p>';
   }).join('') : '<p class="hint">No tasting note yet.</p>') + '</div><div class="side">';
   h += '<div><h6>Structure</h6><div class="prof">' + profRows(w).map(function (p) {
     var list = S[p[2]] || [], i = list.indexOf(w[p[1]]);
@@ -356,7 +358,7 @@ function cardHTML(w) {
       return '<span class="l">' + r[0] + '</span>' + (w.open ? '' : '<span class="g' + st + '">' + esc(w[r[1]] || '–') + '</span>') + '<span class="a">' + esc(w[r[2]] || '–') + '</span>'; }).join('') +
     (String(w.producer || '').trim() ? '<span class="l">Approx. price</span>' + (w.open ? '' : '<span class="g"></span>') + '<span class="a" data-prc="' + esc(w.id) + '">' + priceCell(w) + '</span>' : '') + '</div></div>';
   // the blind-tasting result sits with the answers it comes from; the critics close the page
-  h += '<div class="tc-guess">' + (w.open ? '<span>Tasted open</span><b class="op">Not scored</b>' : '<span>Blind Tasting Guess</span><b>' + (w.score === '' ? '–' : fmtScore(w.score) + '<small>/4</small>') + '</b>') + '</div>';
+  h += '<div class="tc-guess">' + (w.open ? '<span>Tasted open</span><b class="op">Not scored</b>' : '<span>Blind Tasting Guess</span><b class="' + scoreBand(w.score) + '">' + (w.score === '' ? '–' : fmtScore(w.score) + '<small>/4</small>') + '</b>') + '</div>';
   h += reviewsHTML(w);
   h += '</div></div>';
   h += '<footer class="tc-foot">' + (w.ymd ? '<button type="button" class="btn" data-edit="' + w.ymd + '|' + w.wineNo + '"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 2.5l3 3L6 13H3v-3z"/></svg>Edit</button>' : '') + '<button type="button" class="btn" data-pdf1="' + esc(w.id) + '"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10V2M5 4.8L8 2l3 2.8M4.5 7H3.5v7h9V7h-1"/></svg>Share PDF</button><button type="button" class="btn danger" data-del="' + esc(w.id) + '"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5"/></svg>Delete</button></footer></article>';
@@ -1202,4 +1204,4 @@ document.addEventListener('click', function (e) {
   flightSummary(ALL.filter(function (x) { return k[0] === 'd' ? x.ymd === v : (x.event || '') === v; }).sort(function (a, b) { return (a.ymd || '').localeCompare(b.ymd || '') || a.wineNo - b.wineNo; }));
 });
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var o = document.querySelector('.mo.show'); if (o) o.close(); } });
-/*build*/(window.__V = window.__V || {})['app2'] = 'v2.82';
+/*build*/(window.__V = window.__V || {})['app2'] = 'v2.83';
