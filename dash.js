@@ -645,7 +645,7 @@ var DP = { sig: '#6D1A36', bar: '#5A1229', gold: '#9A7438', goldInk: '#7E5C26', 
   tint: '#F5EAED', ok: '#2F5A22', no: '#8A2430', lv: ['#EFE8DE', '#E7C9D3', '#C28A9C', '#86274A', '#3A0A1A'],
   fam: { fruit: '#C23B57', floral: '#B85CA0', green: '#5F9445', spice: '#C47324', oak: '#8A5530', yeast: '#C9A24F', age: '#5E4334', other: '#A9823A' } };
 var CH = { red: '#C8264F', gold: '#E3A21A', plum: '#7B3FA0', band: '#D6F0C8', lv: ['#F2E6D8', '#F7B5C6', '#E5658B', '#B81E4B', '#5C0A24'],   // the brighter chart colors (match the app)
-  fam: { fruitr: '#E3365F', fruitw: '#A9C22B', floral: '#C24FB5', green: '#3FA34D', spice: '#EE7D1E', oak: '#A0602E', yeast: '#E7B43A', earth: '#6E4B37', nut: '#C99A33' } };
+  fam: { fruitr: '#E3365F', fruitw: '#EDD21F', floral: '#C24FB5', green: '#3FA34D', spice: '#EE7D1E', oak: '#A0602E', yeast: '#E7B43A', earth: '#6E4B37', nut: '#9A9496' } };
 function dashPdf() {
   var W = dashWines(), B = W.filter(isBlind);
   if (!W.length) return Promise.reject(new Error('No wines to put in the PDF.'));
@@ -831,4 +831,4 @@ document.addEventListener('click', function (e) {
     readyToShare(blob, 'Tasting Notes dashboard ' + stamp + '.pdf', 'Tasting Notes dashboard', 'Your one-page dashboard PDF is ready. Tap Share to print it, save it to Files, or send it by Messages or Mail.');
   }).catch(function (err) { toast(err.message || 'Could not make the PDF'); });
 });
-/*build*/(window.__V = window.__V || {})['dash'] = 'v2.84';
+/*build*/(window.__V = window.__V || {})['dash'] = 'v2.85';
