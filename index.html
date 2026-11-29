@@ -1179,6 +1179,33 @@ body[data-view="dash"] #dbView{display:block}
 /* v2.85 white-wine fruit in lemon yellow, mineral & other in grey */
 :root{--chf-fruitw:#EDD21F;--chf-nut:#9A9496}[data-theme="dim"]{--chf-fruitw:#F7EA5E;--chf-nut:#A8A0A4}
 
+/* ---------------- v3.1 the deduction trainer */
+.ded{margin:4px 0 12px}
+.ded-tog{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:12px 14px;border-radius:12px;border:1px solid var(--line-2);background:var(--card);color:var(--ink);cursor:pointer;min-height:52px}
+.ded-tog span{flex:1;min-width:0}.ded-tog b{display:block;font:600 15px/1.25 var(--sans)}.ded-tog small{display:block;margin-top:2px;font-size:12.5px;color:var(--muted)}
+.ded-tog i{width:9px;height:9px;border-right:2px solid var(--sig);border-bottom:2px solid var(--sig);transform:rotate(45deg);margin:0 4px 4px}
+.ded-tog[aria-expanded="true"]{border-radius:12px 12px 0 0;border-bottom-color:var(--line)}
+.ded-tog[aria-expanded="true"] i{transform:rotate(-135deg);margin:4px 4px 0}
+.ded-tog[aria-expanded="true"]+.ded-list,.ded-tog[aria-expanded="true"]+.ded-empty{border:1px solid var(--line-2);border-top:0;border-radius:0 0 12px 12px;background:var(--card);margin:0;padding:6px 14px 10px}
+.ded-empty{font-size:13.5px;color:var(--muted);padding:12px 14px!important}
+.ded-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.ded-list li{display:grid;grid-template-columns:24px minmax(0,1fr) minmax(60px,120px) 40px;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.ded-list li:first-child{border-top:0}
+.ded-n{width:22px;height:22px;border-radius:50%;background:var(--seg);color:var(--ink-2);font:700 12px/22px var(--sans);text-align:center}
+.ded-list li:first-child .ded-n{background:var(--ch-red);color:#fff}
+.ded-g b{display:block;font:600 14.5px/1.25 var(--sans);color:var(--ink)}
+.ded-g b em{font-style:normal;font:600 11px/1 var(--sans);color:#1E5A1A;background:#D9F0D3;padding:2px 7px;border-radius:9px;margin-left:6px;vertical-align:1px}
+[data-theme="dim"] .ded-g b em{background:#1F3D24;color:#A9E59A}
+.ded-g small{display:block;margin-top:2px;font-size:12.5px;line-height:1.4;color:var(--ink-2)}
+.ded-bar{height:8px;border-radius:4px;background:var(--seg);overflow:hidden}.ded-bar i{display:block;height:100%;border-radius:4px;background:var(--ch-red)}
+.ded-p{font:600 13px/1 var(--sans);text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
+.ded-list li.is{background:color-mix(in srgb,var(--ch-ok) 9%,transparent);border-radius:8px;padding-left:6px;padding-right:6px}
+.ded-card{margin-top:22px}
+.ded-card .ded-list li{grid-template-columns:24px minmax(0,1fr) 70px 36px}
+.ded-sum{margin:8px 0 0;padding:10px 12px;border-radius:10px;background:var(--sig-tint);color:var(--sig-lo);font-size:13.5px;line-height:1.45}
+[data-theme="dim"] .ded-sum{color:var(--ink)}
+@media (max-width:599px){ .ded-list li{grid-template-columns:22px minmax(0,1fr) 36px} .ded-bar{display:none} }
+
 </style>
 </head>
 <body data-view="notebook">
@@ -1302,7 +1329,7 @@ body[data-view="dash"] #dbView{display:block}
     <h3 class="eyebrow">Appearance</h3>
     <div class="thrRow"><span>Light or Dark</span><div class="seg" id="themeSeg"><button type="button" class="opt" data-t="auto">Automatic</button><button type="button" class="opt" data-t="light">Light</button><button type="button" class="opt" data-t="dark">Dark</button></div></div><p class="about" style="margin:8px 2px 0">Automatic follows your iPhone, iPad or computer setting.</p>
   </section>
-  <p class="about" style="margin:18px 4px 0">Tasting Notes v3.0. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
+  <p class="about" style="margin:18px 4px 0">Tasting Notes v3.1. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
 </div></div>
 
 <div class="welcome" id="welcome" role="dialog" aria-labelledby="wTitle"><div class="wc">
@@ -1338,14 +1365,14 @@ body[data-view="dash"] #dbView{display:block}
 <div class="toast" id="toast"></div>
 <datalist id="dl-event"></datalist><datalist id="dl-grape"></datalist><datalist id="dl-country"></datalist><datalist id="dl-region"></datalist>
 
-<script>var BUILD = 'v3.0';</script>
-<script src="logic.js?v=3.0"></script>
-<script src="store.js?v=3.0"></script>
-<script src="google.js?v=3.0"></script>
-<script src="lexicon.js?v=3.0"></script>
-<script src="app.js?v=3.0"></script>
-<script src="app2.js?v=3.0"></script>
-<script src="dash.js?v=3.0"></script>
+<script>var BUILD = 'v3.1';</script>
+<script src="logic.js?v=3.1"></script>
+<script src="store.js?v=3.1"></script>
+<script src="google.js?v=3.1"></script>
+<script src="lexicon.js?v=3.1"></script>
+<script src="app.js?v=3.1"></script>
+<script src="app2.js?v=3.1"></script>
+<script src="dash.js?v=3.1"></script>
 <script>
 function openSettings(){ Sync.preload(); paintGoogle(); paintThemeSeg(); $('settings').classList.add('show'); }
 document.addEventListener('click', function(e){ if (e.target.closest('.opensettings')) { e.preventDefault(); openSettings(); } });

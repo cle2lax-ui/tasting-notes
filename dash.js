@@ -832,3 +832,139 @@ document.addEventListener('click', function (e) {
   }).catch(function (err) { toast(err.message || 'Could not make the PDF'); });
 });
 /*build*/(window.__V = window.__V || {})['dash'] = 'v3.0';
+
+/* ====================================================================== the deduction trainer
+   From the note alone (color, structure, aromas) it ranks the grapes the wine most likely is, the way a
+   Diploma candidate reasons to a conclusion. Before the reveal it's an opt-in helper on the Tasting screen;
+   after the reveal the card shows where the real grape sat on that list and what in the note pointed to it. */
+var DED = {   // c: color intensity range for reds (0 Pale, 1 Medium, 2 Deep); a: signature aromas; k: fruit clusters that fit; r: classic regions [cooler, warmer]
+  'pinot noir': { t: 'R', c: [0, 1], a: ['red cherry', 'raspberry', 'strawberry', 'cranberry', 'mushroom', 'forest floor', 'wet leaves'], k: ['Red fruit'], r: [['Burgundy', 'Central Otago', 'Willamette Valley'], ['Sonoma Coast', 'Russian River Valley', 'Mornington Peninsula']] },
+  'nebbiolo': { t: 'R', c: [0, 1], a: ['tar', 'red cherry', 'rose', 'violet', 'tobacco', 'licorice', 'leather', 'dried fruit', 'cooked cherry'], k: ['Red fruit', 'Dried and cooked fruit'], r: [['Barolo', 'Barbaresco', 'Langhe'], ['Barolo', 'Valtellina']] },
+  'syrah': { t: 'R', c: [1, 2], a: ['black/white pepper', 'violet', 'meat', 'smoke', 'licorice', 'black plum', 'blueberry'], k: ['Black fruit'], r: [['Côte-Rôtie', 'Hermitage', 'Crozes-Hermitage', 'Cornas'], ['Barossa Valley', 'McLaren Vale', 'Swartland']] },
+  'grenache': { t: 'R', c: [0, 1], a: ['strawberry', 'raspberry', 'red plum', 'cooked plum', 'cinnamon', 'licorice', 'dried fruit', 'black/white pepper'], k: ['Red fruit', 'Dried and cooked fruit'], r: [['Châteauneuf-du-Pape', 'Gigondas', 'Priorat'], ['McLaren Vale', 'Barossa Valley', 'Priorat']] },
+  'merlot': { t: 'R', c: [1, 2], a: ['red plum', 'black plum', 'chocolate', 'fig', 'cooked plum'], k: ['Black fruit', 'Red fruit'], r: [['Pomerol', 'Saint-Émilion'], ['Napa Valley', 'Washington State', 'Hawke’s Bay']] },
+  'cabernet sauvignon': { t: 'R', c: [1, 2], a: ['blackcurrant', 'green bell pepper', 'mint', 'eucalyptus', 'cedar'], k: ['Black fruit'], r: [['Pauillac', 'Margaux', 'Médoc'], ['Napa Valley', 'Coonawarra', 'Maipo', 'Margaret River']] },
+  'cabernet franc': { t: 'R', c: [1, 1], a: ['raspberry', 'redcurrant', 'green bell pepper', 'violet', 'red cherry', 'grass'], k: ['Red fruit', 'Herbaceous'], r: [['Chinon', 'Bourgueil', 'Saumur-Champigny'], ['Saint-Émilion', 'Napa Valley']] },
+  'malbec': { t: 'R', c: [2, 2], a: ['violet', 'blueberry', 'black plum', 'chocolate'], k: ['Black fruit'], r: [['Cahors'], ['Mendoza', 'Uco Valley', 'Salta']] },
+  'tempranillo': { t: 'R', c: [1, 1], a: ['leather', 'tobacco', 'vanilla', 'coconut', 'dill', 'red cherry', 'red plum'], k: ['Red fruit'], r: [['Rioja', 'Ribera del Duero'], ['Toro', 'Ribera del Duero']] },
+  'sangiovese': { t: 'R', c: [0, 1], a: ['red cherry', 'red plum', 'tomato leaf', 'oregano', 'thyme', 'leather', 'earth'], k: ['Red fruit', 'Herbal'], r: [['Chianti Classico', 'Brunello di Montalcino'], ['Brunello di Montalcino', 'Vino Nobile di Montepulciano']] },
+  'barbera': { t: 'R', c: [1, 2], a: ['red cherry', 'black cherry', 'red plum'], k: ['Red fruit', 'Black fruit'], r: [['Barbera d’Asti', 'Barbera d’Alba'], ['Barbera d’Alba']] },
+  'gamay': { t: 'R', c: [0, 1], a: ['raspberry', 'red cherry', 'strawberry', 'banana', 'candy', 'cranberry'], k: ['Red fruit'], r: [['Beaujolais crus: Morgon, Fleurie'], ['Beaujolais']] },
+  'zinfandel': { t: 'R', c: [1, 2], a: ['blackberry', 'raisin', 'prune', 'cooked plum', 'black/white pepper', 'black cherry'], k: ['Black fruit', 'Dried and cooked fruit'], r: [['Puglia (Primitivo)'], ['Sonoma (Dry Creek)', 'Lodi', 'Paso Robles']] },
+  'mourvedre': { t: 'R', c: [1, 2], a: ['blackberry', 'meat', 'leather', 'earth', 'black/white pepper', 'black plum'], k: ['Black fruit'], r: [['Bandol'], ['Jumilla', 'Southern Rhône blends']] },
+  'xinomavro': { t: 'R', c: [0, 1], a: ['red cherry', 'tomato leaf', 'dried fruit', 'leather', 'earth', 'red plum'], k: ['Red fruit'], r: [['Naoussa'], ['Naoussa']] },
+  'pinotage': { t: 'R', c: [1, 2], a: ['black plum', 'blackberry', 'smoke', 'coffee', 'banana', 'meat'], k: ['Black fruit'], r: [['Stellenbosch'], ['Stellenbosch', 'Swartland']] },
+  'carmenere': { t: 'R', c: [1, 2], a: ['blackberry', 'green bell pepper', 'black/white pepper', 'black plum', 'tobacco'], k: ['Black fruit', 'Herbaceous'], r: [['Colchagua'], ['Colchagua', 'Maipo']] },
+  'touriga nacional': { t: 'R', c: [2, 2], a: ['violet', 'blueberry', 'black plum'], k: ['Black fruit', 'Flowers'], r: [['Douro', 'Dão'], ['Douro']] },
+  'aglianico': { t: 'R', c: [1, 2], a: ['black cherry', 'black plum', 'leather', 'earth', 'smoke'], k: ['Black fruit'], r: [['Taurasi', 'Aglianico del Vulture'], ['Taurasi']] },
+  'carignan': { t: 'R', c: [1, 2], a: ['blackberry', 'licorice', 'black plum', 'earth'], k: ['Black fruit'], r: [['Languedoc', 'Priorat'], ['Maule (old vines)']] },
+  'cinsault': { t: 'R', c: [0, 0], a: ['strawberry', 'raspberry', 'red cherry', 'candy'], k: ['Red fruit'], r: [['Languedoc', 'Provence'], ['Swartland', 'Itata']] },
+  'blaufrankisch': { t: 'R', c: [1, 2], a: ['black cherry', 'blackberry', 'black/white pepper', 'red cherry'], k: ['Black fruit'], r: [['Burgenland', 'Mittelburgenland'], ['Burgenland']] },
+  'chardonnay': { t: 'W', a: ['lemon', 'apple', 'peach', 'pineapple', 'melon', 'butter', 'cream', 'vanilla', 'toasted bread', 'hazelnut', 'wet stones'], k: ['Citrus fruit', 'Green fruit', 'Stone fruit', 'Tropical fruit', 'Malolactic', 'Oak'], r: [['Chablis', 'Côte de Beaune', 'Mâconnais'], ['Napa Valley', 'Sonoma', 'Margaret River', 'Adelaide Hills']] },
+  'sauvignon blanc': { t: 'W', a: ['grass', 'gooseberry', 'green bell pepper', 'asparagus', 'grapefruit', 'passion fruit', 'lime', 'elderflower', 'wet stones'], k: ['Herbaceous', 'Citrus fruit', 'Tropical fruit'], r: [['Sancerre', 'Pouilly-Fumé', 'Touraine'], ['Marlborough', 'Casablanca', 'Napa Valley']] },
+  'riesling': { t: 'W', a: ['lime', 'lemon', 'apple', 'peach', 'blossom', 'petrol', 'honey', 'wet stones', 'grapefruit'], k: ['Citrus fruit', 'Green fruit', 'Stone fruit'], r: [['Mosel', 'Rheingau', 'Alsace'], ['Clare Valley', 'Eden Valley', 'Wachau']] },
+  'chenin blanc': { t: 'W', a: ['apple', 'pear', 'lemon', 'honey', 'wet stones', 'blossom', 'peach'], k: ['Green fruit', 'Citrus fruit'], r: [['Vouvray', 'Savennières', 'Anjou'], ['Stellenbosch', 'Swartland']] },
+  'viognier': { t: 'W', a: ['apricot', 'peach', 'honeysuckle', 'blossom', 'violet', 'nectarine'], k: ['Stone fruit', 'Flowers'], r: [['Condrieu'], ['Eden Valley', 'Languedoc', 'California']] },
+  'gewurztraminer': { t: 'W', a: ['lychee', 'rose', 'ginger', 'orange', 'blossom', 'peach', 'honey'], k: ['Tropical fruit', 'Flowers'], r: [['Alsace', 'Alto Adige'], ['Alsace', 'Pfalz']] },
+  'muscat': { t: 'W', a: ['grape', 'blossom', 'rose', 'orange', 'peach', 'elderflower'], k: ['Green fruit', 'Flowers'], r: [['Alsace', 'Asti'], ['Rutherglen', 'Muscat de Beaumes-de-Venise']] },
+  'pinot gris': { t: 'W', a: ['pear', 'peach', 'apple', 'honey', 'ginger', 'lemon'], k: ['Green fruit', 'Stone fruit'], r: [['Alto Adige', 'Friuli'], ['Alsace', 'Willamette Valley']] },
+  'pinot blanc': { t: 'W', a: ['apple', 'pear', 'blossom', 'cream', 'almond'], k: ['Green fruit'], r: [['Alsace', 'Alto Adige'], ['Pfalz (Weissburgunder)']] },
+  'semillon': { t: 'W', a: ['lemon', 'apple', 'honey', 'toasted bread', 'grass', 'lime'], k: ['Citrus fruit', 'Green fruit'], r: [['Hunter Valley', 'Graves'], ['Pessac-Léognan', 'Sauternes']] },
+  'gruner veltliner': { t: 'W', a: ['black/white pepper', 'apple', 'grapefruit', 'lime', 'pear', 'green bell pepper'], k: ['Green fruit', 'Citrus fruit'], r: [['Kamptal', 'Kremstal', 'Weinviertel'], ['Wachau']] },
+  'albarino': { t: 'W', a: ['peach', 'lemon', 'grapefruit', 'blossom', 'apricot', 'wet stones'], k: ['Stone fruit', 'Citrus fruit'], r: [['Rías Baixas', 'Vinho Verde'], ['Rías Baixas']] },
+  'assyrtiko': { t: 'W', a: ['lemon', 'lime', 'wet stones', 'grapefruit', 'apple'], k: ['Citrus fruit'], r: [['Santorini'], ['Santorini', 'Crete']] },
+  'melon blanc': { t: 'W', a: ['apple', 'lemon', 'bread dough', 'yogurt', 'wet stones', 'pear'], k: ['Green fruit', 'Citrus fruit'], r: [['Muscadet Sèvre et Maine'], ['Muscadet']] },
+  'grenache blanc': { t: 'W', a: ['pear', 'peach', 'almond', 'apple', 'honey'], k: ['Green fruit', 'Stone fruit'], r: [['Southern Rhône', 'Roussillon'], ['Swartland', 'Priorat']] },
+  'marsanne': { t: 'W', a: ['peach', 'almond', 'honey', 'apricot', 'pear'], k: ['Stone fruit'], r: [['Hermitage blanc', 'Saint-Joseph'], ['Victoria']] },
+  'torrontes': { t: 'W', a: ['rose', 'peach', 'grape', 'lychee', 'blossom'], k: ['Flowers', 'Stone fruit'], r: [['Salta (Cafayate)'], ['Salta']] },
+  'furmint': { t: 'W', a: ['apple', 'lime', 'honey', 'pear', 'wet stones'], k: ['Green fruit', 'Citrus fruit'], r: [['Tokaj'], ['Tokaj']] },
+  'vermentino': { t: 'W', a: ['lemon', 'fennel', 'almond', 'pear', 'grapefruit'], k: ['Citrus fruit', 'Herbal'], r: [['Sardinia', 'Liguria'], ['Provence (Rolle)']] }
+};
+var DED_AROM = { 'gewurztraminer': 'A', 'muscat': 'A', 'sauvignon blanc': 'A', 'viognier': 'A', 'torrontes': 'A', 'riesling': 'A', 'albarino': 'A', 'pinot blanc': 'N', 'melon blanc': 'N', 'pinot gris': 'N', 'chardonnay': 'N', 'grenache blanc': 'N', 'semillon': 'N', 'vermentino': 'N' };   // aromatic vs neutral whites
+var DED_ROSE = ['grenache', 'pinot noir', 'syrah', 'cinsault', 'mourvedre', 'tempranillo', 'sangiovese', 'cabernet franc', 'merlot'];
+var DED_SPK = ['chardonnay', 'pinot noir', 'chenin blanc', 'riesling', 'sauvignon blanc'];
+var DED_COMP = [['acidity', 'acidity', 1.2], ['tannin', 'tannin', 1.2], ['body', 'body', 0.8], ['alcohol', 'alcohol', 0.8]];
+function dedLv(c, v) { var x = lvOf(v); if (x === null) return null; if (c === 'alcohol' && /^(low|medium|high)$/i.test(String(v))) return { low: 0, medium: 2, high: 4 }[String(v).toLowerCase()]; return x; }   // alcohol is a three-step scale
+function dedName(k) { return ({ zinfandel: 'Zinfandel (Primitivo)', mourvedre: 'Mourvèdre (Monastrell)', grenache: 'Grenache (Garnacha)' })[k] || (gIndex().names[k] || k).replace(/^./, function (c) { return c.toUpperCase(); }); }
+// a typed descriptor read as its Lexicon word: "yellow apple" = apple, "cut grass" = grass, "black pepper" = black/white pepper
+var DED_ALIAS = { 'cherry': 'red cherry', 'cut grass': 'grass', 'green pepper': 'green bell pepper', 'bell pepper': 'green bell pepper', 'black pepper': 'black/white pepper', 'white pepper': 'black/white pepper', 'pepper': 'black/white pepper',
+  'lime zest': 'lime', 'lemon zest': 'lemon', 'lemon peel': 'lemon', 'gummy bear': 'candy', 'white gummy bear': 'candy', 'bubblegum': 'candy', 'cassis': 'blackcurrant', 'tar': 'tar', 'olive': 'olive', 'kerosene': 'petrol', 'toast': 'toasted bread', 'flint': 'wet stones', 'chalk': 'wet stones', 'stone': 'wet stones', 'orange blossom': 'blossom', 'violets': 'violet', 'roses': 'rose' };
+function dedWord(t) {
+  t = String(t || '').trim().replace(/[.;:]+$/, '').replace(/\s*\(.*?\)\s*/g, ' ').replace(/\?/g, '').toLowerCase().trim(); if (!t) return '';
+  if (WORDHOME[t]) return t; if (DED_ALIAS[t]) return DED_ALIAS[t];
+  var p = t.split(/\s+/), last = p.slice(1).join(' '), end = p[p.length - 1];
+  return WORDHOME[last] ? last : DED_ALIAS[last] || (WORDHOME[end] ? end : DED_ALIAS[end] || '');
+}
+function deduce(r) {
+  var type = r.type || '', words = String(r.aromas || '').split(/\s*,\s*/).map(dedWord).filter(Boolean).filter(function (w, i, A) { return A.indexOf(w) === i; });
+  var spk = type === 'Sparkling', rose = type === 'Rosé', red = type === 'Red';
+  var pool = Object.keys(DED).filter(function (k) { return rose ? DED_ROSE.indexOf(k) >= 0 : spk ? DED_SPK.indexOf(k) >= 0 : red ? DED[k].t === 'R' : type === 'White' ? DED[k].t === 'W' : true; });
+  var ci = { pale: 0, medium: 1, deep: 2 }[low(r.appInt)], sweet = /off-dry|medium/i.test(r.sweetness || '');
+  var have = DED_COMP.filter(function (c) { return dedLv(c[0], r[c[0]]) !== null && !(c[0] === 'tannin' && !red); });
+  if (have.length < 2 && words.length < 2) return null;                        // not enough in the note yet
+  var fruitW = words.filter(function (w) { return WORDHOME[w] && WORDHOME[w].f === 'fruit' && WORDHOME[w].c !== 'Fruit character'; });
+  var out = pool.map(function (k) {
+    var P = G_PRO[k] || {}, D = DED[k], earn = 0, poss = 0, fit = [], miss = [];
+    // structure: inside the grape's range scores, and a narrow, specific range scores more than a broad one (High tannin says more for Nebbiolo than Medium does for Merlot)
+    have.forEach(function (c) { var rg = P[c[0]], v = dedLv(c[0], r[c[0]]); if (!rg) return; poss += c[2];
+      if (v >= rg[0] && v <= rg[1]) { earn += c[2] * (1 - 0.15 * (rg[1] - rg[0])); fit.push(c[0]); }
+      else { var off = v < rg[0] ? rg[0] - v : v - rg[1]; earn -= c[2] * (off === 1 ? 0.25 : 0.7); miss.push({ c: c[0], v: v, rg: rg, off: off }); } });
+    if (red && ci !== undefined && D.c) { poss += 1; if (ci >= D.c[0] && ci <= D.c[1]) { earn += 1 - 0.2 * (D.c[1] - D.c[0]); fit.push('color'); } else { earn -= 0.5; miss.push({ c: 'color', v: ci, rg: D.c, off: 1 }); } }
+    // aromas: the grape's signature words count most; fruit from the wrong side (black fruit on a red-fruited grape) counts against
+    var hits = words.filter(function (w) { return D.a.indexOf(w) >= 0; }), kl = words.filter(function (w) { return D.a.indexOf(w) < 0 && WORDHOME[w] && D.k.indexOf(WORDHOME[w].c) >= 0; });
+    var wrong = fruitW.filter(function (w) { return D.k.indexOf(WORDHOME[w].c) < 0 && D.a.indexOf(w) < 0; });
+    if (words.length) { poss += 3; earn += Math.min(3, hits.length * 0.8 + kl.length * 0.3) - Math.min(1.5, wrong.length * 0.4); }
+    var ni = lvOf(r.noseInt); if (!red && ni !== null && DED_AROM[k]) { poss += 0.8; var ar = DED_AROM[k] === 'A'; if (ar ? ni >= 3 : ni <= 2) { earn += 0.8; fit.push('nose'); } else if (ar ? ni <= 1 : ni >= 4) { earn -= 0.4; miss.push({ c: 'nose', v: ni, rg: ar ? [3, 4] : [0, 2], off: 1 }); } }
+    if (sweet && /riesling|chenin|gewurz|muscat|furmint/.test(k)) earn += 0.3;
+    miss.sort(function (a, b) { return b.off - a.off; });
+    return { k: k, name: dedName(k), pct: poss ? Math.max(0, Math.min(1, earn / poss)) : 0, fit: fit, miss: miss, hits: hits, regions: D.r };
+  }).sort(function (a, b) { return b.pct - a.pct; });
+  return out;
+}
+var COMPNAME = { acidity: 'acidity', tannin: 'tannin', body: 'body', alcohol: 'alcohol', color: 'color', nose: 'aroma intensity' };
+function dedLevel(c, v) { return c === 'color' ? ['Pale', 'Medium', 'Deep'][v] : c === 'nose' ? ['Light', 'Medium Minus', 'Medium', 'Medium Plus', 'Pronounced'][v] : LV_NAME[c][v]; }
+function dedRange(c, rg) { if (c === 'nose') return rg[0] >= 3 ? 'Medium Plus to Pronounced' : 'Light to Medium'; return c === 'color' ? (rg[0] === rg[1] ? ['Pale', 'Medium', 'Deep'][rg[0]] : ['Pale', 'Medium', 'Deep'][rg[0]] + ' to ' + ['Pale', 'Medium', 'Deep'][rg[1]]) : rangeText(c, rg); }
+function dedVal(c, r) { return c === 'color' ? { pale: 0, medium: 1, deep: 2 }[low(r.appInt)] : c === 'nose' ? lvOf(r.noseInt) : dedLv(c, r[c]); }
+function dedWhy(d, r) {                                                    // one line: what fits, and the strongest thing against
+  var f = d.fit.filter(function (c) { return c !== 'color'; }).slice(0, 2).map(function (c) { return dedLevel(c, dedVal(c, r)) + ' ' + COMPNAME[c]; });
+  var a = d.hits.slice(0, 3).map(function (w) { return wordLabel(w).toLowerCase(); });
+  var pro = f.concat(a), m = d.miss[0];
+  return (pro.length ? andList(pro) + ' fit' + (pro.length === 1 ? 's' : '') : 'Little in the note points here') + (m ? '; ' + 'the ' + COMPNAME[m.c] + ' is usually ' + dedRange(m.c, m.rg) : '') + '.';
+}
+function dedRegions(d, r) { var warm = /high/i.test(r.alcohol || '') || /full/i.test(r.body || ''); var L = d.regions ? (warm ? d.regions[1].concat(d.regions[0]) : d.regions[0].concat(d.regions[1])) : []; return L.filter(function (x, i) { return L.indexOf(x) === i; }).slice(0, 3); }
+function dedListHTML(list, r, n, mark) {
+  return '<ol class="ded-list">' + list.slice(0, n).map(function (d, i) {
+    return '<li class="' + (mark === d.k ? 'is' : '') + '"><span class="ded-n">' + (i + 1) + '</span><span class="ded-g"><b>' + esc(d.name) + (mark === d.k ? ' <em>the wine</em>' : '') + '</b><small>' + esc(dedWhy(d, r)) + (i === 0 && dedRegions(d, r).length ? ' Think ' + esc(andList(dedRegions(d, r))) + '.' : '') + '</small></span>' +
+      '<span class="ded-bar" aria-hidden="true"><i style="width:' + Math.round(d.pct * 100) + '%"></i></span><span class="ded-p">' + Math.round(d.pct * 100) + '%</span></li>'; }).join('') + '</ol>';
+}
+/* before the reveal: an opt-in panel on the Tasting screen, updating as the note fills in */
+var DED_OPEN = false;
+function paintDeduce() { var el = $('ded'); if (el) el.innerHTML = dedInner(); }
+function dedInner() {
+  if (rec.open) return '';
+  var head = '<button type="button" class="ded-tog" id="dedTog" aria-expanded="' + DED_OPEN + '"><span><b>What your note points to</b><small>' + (DED_OPEN ? 'Ranked from your color, structure and aromas' : 'Try your own call first, then check your reasoning') + '</small></span><i aria-hidden="true"></i></button>';
+  if (!DED_OPEN) return head;
+  var list = deduce(rec);
+  return head + (list ? dedListHTML(list, rec, 5) : '<p class="ded-empty">Fill in the wine type, structure and a few aromas, and the likely grapes appear here.</p>');
+}
+document.addEventListener('click', function (e) { if (e.target.closest('#dedTog')) { DED_OPEN = !DED_OPEN; paintDeduce(); } });
+if (typeof touch === 'function') { var _dedTouch = touch; touch = function (q) { _dedTouch(q); if (DED_OPEN) paintDeduce(); }; }
+/* after the reveal: on the card, where the real grape sat on the list your note made */
+function deduceCardHTML(w) {
+  if (w.open || !String(w.aGrape || '').trim()) return '';
+  var list = deduce(w); if (!list) return '';
+  var g = grapeGroup(w.aGrape), key = g && (DED[g.key] ? g.key : DED[g.profile] ? g.profile : null);
+  var idx = key ? list.map(function (d) { return d.k; }).indexOf(key) : -1, top = list[0];
+  var line;
+  if (idx === 0) line = 'Your note pointed straight to it: ' + esc(top.name) + ' was the best fit for what you described.';
+  else if (idx > 0) {
+    var A = list[idx], tie = A.fit.filter(function (c) { return top.fit.indexOf(c) < 0; }), lure = top.fit.filter(function (c) { return A.fit.indexOf(c) < 0; });
+    line = 'Your note ranked ' + esc(A.name) + ' #' + (idx + 1) + ' (' + Math.round(A.pct * 100) + '%), behind ' + esc(top.name) + '.' +
+      (tie.length ? ' Your ' + andList(tie.map(function (c) { return COMPNAME[c] + ' (' + dedLevel(c, dedVal(c, w)) + ')'; })) + ' fit ' + esc(A.name) + ' and not ' + esc(top.name) + '; that was the tiebreaker.' : '') +
+      (!tie.length && lure.length ? ' Your ' + andList(lure.map(function (c) { return COMPNAME[c]; })) + ' read as ' + esc(top.name) + '.' : '') +
+      (A.miss.length ? ' For ' + esc(A.name) + ' expect ' + andList(A.miss.slice(0, 2).map(function (m) { return dedRange(m.c, m.rg) + ' ' + COMPNAME[m.c]; })) + '; you noted ' + andList(A.miss.slice(0, 2).map(function (m) { return dedLevel(m.c, m.v); })) + '.' : '') +
+      (A.hits.length ? '' : ' None of your aromas were classic ' + esc(A.name) + ' markers (' + esc(andList(DED[key].a.slice(0, 3))) + ').');
+  } else line = 'The wine' + (g ? ' (' + esc(g.label) + ')' : '') + ' isn’t among the grapes this trainer knows yet.';
+  return '<div class="ded-card"><h6>What your note pointed to</h6>' + dedListHTML(list, w, 3, idx >= 0 && idx < 3 ? key : null) + '<p class="ded-sum">' + line + '</p></div>';
+}
+/*build*/(window.__V = window.__V || {})['dash'] = 'v3.1';

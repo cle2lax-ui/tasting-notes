@@ -1,5 +1,5 @@
 /* Tasting Notes 2 — Taste view, Lexicon sheet, shared helpers. Data layer: logic.js, store.js, google.js. */
-var VERSION_LABEL = 'v3.0';
+var VERSION_LABEL = 'v3.1';
 var S = {}, ALL = [], WINES = [], LISTS = {};
 var rec = {}, orig = null, dirty = false, view = 'taste';
 var DRAFT_KEY = 'btn2-draft', NB_KEY = 'btn2-notebook';
@@ -188,6 +188,7 @@ function identityHTML() {
   var s = score();
   var h = '<div class="f" id="f-identity"><label>Tasted open<small class="mu">' + (open ? 'No guess, no score' : 'Off for a blind tasting') + '</small></label>' +
     '<button type="button" class="switch' + (open ? ' on' : '') + '" id="openBtn" role="switch" aria-label="Tasted open" aria-checked="' + open + '"><i></i></button></div>';
+  if (!open) h += '<div class="ded" id="ded">' + (window.dedInner ? dedInner() : '') + '</div>';   // the deduction trainer: opt-in, before your guess
   h += '<div class="gtab' + (open ? ' open' : '') + '"><span></span>' + (open ? '' : '<span class="h">My guess</span>') + '<span class="h">Actual</span>';
   rows.forEach(function (r, i) {
     var st = !open && s && s.per[i] !== null && low(rec[r[1]]) ? (s.per[i] === true ? ' hit' : s.per[i] === 0.5 ? ' half' : ' miss') : '';
@@ -533,8 +534,8 @@ document.addEventListener('click', function (e) {
 document.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('#taste .sh')) { e.preventDefault(); e.target.click(); } });
 ['click', 'focusin'].forEach(function (ev) {
   document.addEventListener(ev, function (e) {
-    var st = e.target.closest && e.target.closest('#taste .stage'); if (!st || e.target.closest('.sh')) return;
+    var st = e.target.closest && e.target.closest('#taste .stage'); if (!st || e.target.closest('.sh') || e.target.closest('#ded')) return;   // the deduction panel doesn't fold the page under your tap
     foldAbove(+st.getAttribute('data-i'), e.target);
   }, true);
 });
-/*build*/(window.__V = window.__V || {})['app'] = 'v3.0';
+/*build*/(window.__V = window.__V || {})['app'] = 'v3.1';
