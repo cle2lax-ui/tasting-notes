@@ -1,5 +1,5 @@
 /* Tasting Notes 2 — Taste view, Lexicon sheet, shared helpers. Data layer: logic.js, store.js, google.js. */
-var VERSION_LABEL = 'v2.83';
+var VERSION_LABEL = 'v2.84';
 var S = {}, ALL = [], WINES = [], LISTS = {};
 var rec = {}, orig = null, dirty = false, view = 'taste';
 var DRAFT_KEY = 'btn2-draft', NB_KEY = 'btn2-notebook';
@@ -58,11 +58,12 @@ function sheet(id, on) { $(id).classList.toggle('show', on !== false); document.
 
 /* ====================================================================== Taste: structure */
 function STAGES() { return [
-  { t: 'Appearance', need: ['clarity', 'appInt', 'type', 'color'], sum: function () { return [nice(rec.clarity), [rec.appInt, rec.color].filter(Boolean).join(' ').toLowerCase()].filter(Boolean).join(' · '); },
-    rows: [['chips', 'clarity', 'Clarity', S.clarity], ['rail', 'appInt', 'Intensity', S.appInt], ['chips', 'type', 'Wine type', S.type], ['color'],
+  // v2.84: no Clarity or Condition rows; the WSET Diploma grid no longer has them (older notes keep any fault they recorded)
+  { t: 'Appearance', need: ['appInt', 'type', 'color'], sum: function () { return [rec.appInt, rec.color].filter(Boolean).join(' ').toLowerCase(); },
+    rows: [['rail', 'appInt', 'Intensity', S.appInt], ['chips', 'type', 'Wine type', S.type], ['color'],
       ['comment', 'appNotes', 'Add an appearance note', 'Legs, deposit, rim, bubbles…']] },
-  { t: 'Nose', need: ['condition', 'noseInt', 'development', 'aromas'], sum: function () { var n = toks('aromas').length; return [nice(rec.noseInt), rec.development, n ? n + ' aromas' : ''].filter(Boolean).join(' · '); },
-    rows: [['chips', 'condition', 'Condition', S.condition], ['rail', 'noseInt', 'Intensity', S.intensity], ['rail', 'development', 'Development', S.development],
+  { t: 'Nose', need: ['noseInt', 'development', 'aromas'], sum: function () { var n = toks('aromas').length; return [nice(rec.noseInt), rec.development, n ? n + ' aromas' : ''].filter(Boolean).join(' · '); },
+    rows: [['rail', 'noseInt', 'Intensity', S.intensity], ['rail', 'development', 'Development', S.development],
       ['desc', 'aromas', 'Aromas'], ['comment', 'noseNotes', 'Add a nose comment', 'How it changes in the glass, what stands out…']] },
   { t: 'Palate', need: ['sweetness', 'acidity', 'tannin', 'alcohol', 'body', 'flavInt', 'finish', 'flavors'], sum: function () { return [rec.sweetness, rec.acidity && 'acid ' + nice(rec.acidity).toLowerCase(), rec.finish && nice(rec.finish).toLowerCase() + ' finish'].filter(Boolean).join(' · '); },
     rows: [['rail', 'sweetness', 'Sweetness', S.sweetness], ['rail', 'acidity', 'Acidity', S.five], ['rail', 'tannin', 'Tannin', S.five],
@@ -536,4 +537,4 @@ document.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.
     foldAbove(+st.getAttribute('data-i'), e.target);
   }, true);
 });
-/*build*/(window.__V = window.__V || {})['app'] = 'v2.83';
+/*build*/(window.__V = window.__V || {})['app'] = 'v2.84';
