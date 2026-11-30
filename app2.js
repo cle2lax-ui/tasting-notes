@@ -109,8 +109,8 @@ setInterval(function () { var sh = $('showing'); if (sh && sh.querySelector('.sy
 function rowHTMLnb(w) {
   var title = w.producer || w.aGrape || 'Not yet revealed', sub = w.producer ? idLine(w) : !w.aGrape && w.gGrape ? 'My guess: ' + [w.gGrape, w.gRegion].filter(Boolean).join(' · ') : idLine(w);
   var acts = selecting || !w.ymd ? '' : '<div class="ract" aria-hidden="true"><button type="button" class="ra edit" tabindex="-1" data-edit="' + w.ymd + '|' + w.wineNo + '"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 2.5l3 3L6 13H3v-3z"/></svg>Edit</button><button type="button" class="ra share" tabindex="-1" data-pdf1="' + esc(w.id) + '"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10V2M5 4.8L8 2l3 2.8M4.5 7H3.5v7h9V7h-1"/></svg>PDF</button><button type="button" class="ra del" tabindex="-1" data-del="' + esc(w.id) + '"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5"/></svg>Delete</button></div>';
-  var photo = !!THUMBS[w.id] || !!PHOTO_IDS[w.id], wc = wineColor(w), cols = 2 + (selecting ? 1 : 0) + (photo ? 1 : 0);   // the wine's own color runs down the row's edge; a label photo shows when there is one
-  return '<div class="rw2">' + acts + '<button type="button" class="row c' + cols + (wc ? ' wc' : '') + (SEL[w.id] ? ' sel' : '') + '" data-id="' + esc(w.id) + '"' + (wc ? ' style="--wcol:' + wc + '"' : '') + '>' + (selecting ? '<span class="pick">' + (SEL[w.id] ? '✓' : '') + '</span>' : '') + (photo ? labHTML(w) : '') +
+  var photo = !!THUMBS[w.id] || !!PHOTO_IDS[w.id], cols = 2 + (selecting ? 1 : 0) + (photo ? 1 : 0);   // a label photo shows when there is one (v3.2: no color stripe)
+  return '<div class="rw2">' + acts + '<button type="button" class="row c' + cols + (SEL[w.id] ? ' sel' : '') + '" data-id="' + esc(w.id) + '">' + (selecting ? '<span class="pick">' + (SEL[w.id] ? '✓' : '') + '</span>' : '') + (photo ? labHTML(w) : '') +
     '<span class="w"><b' + (w.producer || w.aGrape ? '' : ' class="un"') + '>' + esc(title) + '</b>' + (sub ? '<span>' + esc(sub) + '</span>' : '') + '<small>' + esc(['Wine ' + w.wineNo, w.color].filter(Boolean).join(' · ')) + '</small></span>' +
     '<span class="sc b-col">' + badgesHTML(w) + '</span></button></div>';
 }
@@ -1205,4 +1205,4 @@ document.addEventListener('click', function (e) {
   flightSummary(ALL.filter(function (x) { return k[0] === 'd' ? x.ymd === v : (x.event || '') === v; }).sort(function (a, b) { return (a.ymd || '').localeCompare(b.ymd || '') || a.wineNo - b.wineNo; }));
 });
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var o = document.querySelector('.mo.show'); if (o) o.close(); } });
-/*build*/(window.__V = window.__V || {})['app2'] = 'v3.1';
+/*build*/(window.__V = window.__V || {})['app2'] = 'v3.2';
