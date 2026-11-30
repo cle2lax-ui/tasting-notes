@@ -37,6 +37,7 @@ var LEAD = {
   White: { fruit: ['Citrus fruit', 'Green fruit', 'Stone fruit', 'Tropical fruit'] },
   'Rosé': { fruit: ['Red fruit', 'Citrus fruit', 'Stone fruit'] },
   Sparkling: { fruit: ['Citrus fruit', 'Green fruit', 'Red fruit', 'Stone fruit'] },
+  Fortified: { fruit: ['Dried and cooked fruit', 'Black fruit', 'Citrus fruit', 'Red fruit'] },
   '': { fruit: ['Red fruit', 'Black fruit', 'Citrus fruit', 'Green fruit', 'Stone fruit', 'Tropical fruit', 'Dried and cooked fruit'] }
 };
 var WORDHOME = {};
@@ -66,4 +67,4 @@ var WSET_LISTS = {
     'Tasmania', 'Marlborough', 'Central Otago', "Hawke's Bay", 'Martinborough', 'Stellenbosch', 'Swartland', 'Constantia', 'Walker Bay', 'Okanagan Valley', 'Niagara Peninsula',
     'Bekaa Valley', 'Santorini', 'Naoussa', 'Nemea']
 };
-/*build*/(window.__V = window.__V || {})['lexicon'] = 'v3.2';
+/*build*/(window.__V = window.__V || {})['lexicon'] = 'v3.3';

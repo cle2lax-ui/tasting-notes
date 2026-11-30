@@ -127,6 +127,7 @@ function rangeText(c, r) { var n = LV_NAME[c]; return r[0] === r[1] ? n[r[0]] : 
 var D3_COUNTRIES = ['France', 'Germany', 'Austria', 'Hungary', 'Greece', 'Italy', 'Spain', 'Portugal', 'USA', 'Canada', 'Chile', 'Argentina', 'South Africa', 'Australia', 'New Zealand', 'China'];
 function wStyle(w) {
   if (w.type === 'Sparkling') return 'Sparkling';
+  if (w.type === 'Fortified') return 'Fortified';
   var txt = [w.producer, w.aRegion, w.aGrape, w.appNotes, w.palate].join(' ');
   if (/\b(port|porto|sherry|jerez|fino|manzanilla|amontillado|oloroso|palo cortado|madeira|marsala|banyuls|maury|vin doux naturel|tawny|lbv|colheita|rutherglen muscat|topaque)\b/i.test(txt)) return 'Fortified';
   if (/\b(champagne|cava|cr[eé]mant|prosecco|franciacorta|sekt|cap classique|trentodoc|sparkling|spumante|brut|p[eé]t[- ]?nat|m[eé]thode)\b/i.test(txt)) return 'Sparkling';
@@ -897,6 +898,7 @@ function dedWord(t) {
 }
 function deduce(r) {
   var type = r.type || '', words = String(r.aromas || '').split(/\s*,\s*/).map(dedWord).filter(Boolean).filter(function (w, i, A) { return A.indexOf(w) === i; });
+  if (type === 'Fortified') return null;                                        // fortified wines are read by style, not grape
   var spk = type === 'Sparkling', rose = type === 'Rosé', red = type === 'Red';
   var pool = Object.keys(DED).filter(function (k) { return rose ? DED_ROSE.indexOf(k) >= 0 : spk ? DED_SPK.indexOf(k) >= 0 : red ? DED[k].t === 'R' : type === 'White' ? DED[k].t === 'W' : true; });
   var ci = { pale: 0, medium: 1, deep: 2 }[low(r.appInt)], sweet = /off-dry|medium/i.test(r.sweetness || '');
@@ -944,6 +946,7 @@ function dedInner() {
   if (rec.open) return '';
   var head = '<button type="button" class="ded-tog" id="dedTog" aria-expanded="' + DED_OPEN + '"><span><b>What your note points to</b><small>' + (DED_OPEN ? 'Ranked from your color, structure and aromas' : 'Try your own call first, then check your reasoning') + '</small></span><i aria-hidden="true"></i></button>';
   if (!DED_OPEN) return head;
+  if (rec.type === 'Fortified') return head + '<p class="ded-empty">The trainer ranks grapes for still and sparkling wines. For a fortified wine, reason from style: use the Fortified style block in Conclusions.</p>';
   var list = deduce(rec);
   return head + (list ? dedListHTML(list, rec, 5) : '<p class="ded-empty">Fill in the wine type, structure and a few aromas, and the likely grapes appear here.</p>');
 }
@@ -967,4 +970,4 @@ function deduceCardHTML(w) {
   } else line = 'The wine' + (g ? ' (' + esc(g.label) + ')' : '') + ' isn’t among the grapes this trainer knows yet.';
   return '<div class="ded-card"><h6>What your note pointed to</h6>' + dedListHTML(list, w, 3, idx >= 0 && idx < 3 ? key : null) + '<p class="ded-sum">' + line + '</p></div>';
 }
-/*build*/(window.__V = window.__V || {})['dash'] = 'v3.2';
+/*build*/(window.__V = window.__V || {})['dash'] = 'v3.3';

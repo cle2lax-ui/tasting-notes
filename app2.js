@@ -47,7 +47,7 @@ function shownWines() {
   return wines.filter(function (w) { return keys.some(function (k) { return String(w[k] || '').toLowerCase().indexOf(q) >= 0; }); });
 }
 /* ---- quick filters: one tap, pinned under the search */
-function nbStyle(w) { return w.type === 'Sparkling' || (window.wStyle && wStyle(w) === 'Sparkling') ? 'Sparkling' : w.type || ''; }
+function nbStyle(w) { var s = window.wStyle ? wStyle(w) : w.type; return s === 'Sparkling' || s === 'Fortified' ? s : w.type || ''; }
 function quickOk(w) {
   if (NB.mode === 'blind' && w.open) return false;
   if (NB.mode === 'open' && !w.open) return false;
@@ -61,7 +61,7 @@ function paintQuick() {
   var el = $('nbQuick'); if (!el) return;
   var chip = function (attr, val, label, on) { return '<button type="button" class="qchip' + (on ? ' on' : '') + '" aria-pressed="' + on + '" data-q' + attr + '="' + val + '">' + label + '</button>'; };
   el.innerHTML = chip('mode', 'all', 'All', NB.mode === 'all' && !quickOn()) + chip('mode', 'blind', 'Blind', NB.mode === 'blind') + chip('mode', 'open', 'Open', NB.mode === 'open') + '<i class="qsep" aria-hidden="true"></i>' +
-    ['Red', 'White', 'Rosé', 'Sparkling'].map(function (t) { return chip('style', t, '<i class="qdot q-' + t.replace('é', 'e').toLowerCase() + '"></i>' + t, NB.style === t); }).join('') + '<i class="qsep" aria-hidden="true"></i>' +
+    ['Red', 'White', 'Rosé', 'Sparkling', 'Fortified'].map(function (t) { return chip('style', t, '<i class="qdot q-' + t.replace('é', 'e').toLowerCase() + '"></i>' + t, NB.style === t); }).join('') + '<i class="qsep" aria-hidden="true"></i>' +
     chip('top', '1', 'Outstanding', NB.top) + chip('month', '1', 'This month', NB.month);
 }
 document.addEventListener('click', function (e) {
@@ -291,6 +291,24 @@ function agingReasons(w) {                                              // used 
   }
   return R;
 }
+// v3.3 the style conclusions for sparkling, fortified and sweet wines, in one or two sentences
+function styleNote(w) {
+  var S2 = [];
+  if (w.type === 'Sparkling') {
+    var m = w.spMethod ? (w.spMethod === 'Carbonation' ? 'Made sparkling by carbonation' : w.spMethod + ' method') : '', d = w.dosage, a = w.autolysis;
+    var t = [m, d].filter(Boolean).join(', ');
+    if (t) S2.push(t + '.');
+    if (a) S2.push(a === 'None' ? 'No autolytic character.' : 'The autolytic character is ' + term(a) + '.');
+  }
+  if (w.type === 'Fortified') {
+    var s = w.fortStyle, f = w.fortFamily;
+    if (s || f) S2.push((s ? (/^[AEIOU]/.test(s) ? 'An ' : 'A ') + s + (f && f !== 'Other' && s.indexOf(f.split(' ')[0]) < 0 ? ' ' + f : '') : (/^[AEIOU]/.test(f) ? 'An ' : 'A ') + f) + '.');
+    if (w.fortWhen === 'During fermentation') S2.push('Fortified during fermentation, keeping natural grape sweetness.');
+    else if (w.fortWhen === 'After fermentation') S2.push('Fortified after fermentation, so the wine was dry before any sweetening.');
+    var age = { 'Biological (flor)': 'Aged biologically, under flor.', 'Oxidative': 'Aged oxidatively.', 'Biological, then oxidative': 'Aged first under flor, then oxidatively.', 'Reductive': 'Aged reductively, largely in bottle.' }[w.fortAge]; if (age) S2.push(age);
+  } else if (w.sweetSrc) S2.push('Sweetness from ' + ({ 'Noble rot': 'noble rot (botrytis)', 'Late harvest': 'late-harvested grapes', 'Dried grapes': 'dried grapes', 'Ice wine': 'grapes frozen on the vine (ice wine)', 'Stopped fermentation': 'a stopped fermentation' }[w.sweetSrc] || w.sweetSrc.toLowerCase()) + '.');
+  return S2.join(' ');
+}
 function prose(w) {
   var out = [], A = [];
   // Appearance: intensity and color (clarity only when it points to a fault), then other observations
@@ -325,7 +343,9 @@ function prose(w) {
   var fs = descSentences(same ? [String(w.aromas || ''), more].filter(Boolean).join(', ') : more, 'flavors'); if (fs) P.push(fs);
   if (w.palate) P.push(sent(w.palate));                                 // other observations (texture, pétillance…)
   if (w.finish) P.push('The finish is ' + term(w.finish) + '.');
+  if (w.type === 'Sparkling' && w.mousse) P.push('The mousse is ' + term(w.mousse) + '.');
   if (P.length) out.push({ h: 'Palate', m: P.join(' ') });
+  var ST = styleNote(w); if (ST) out.push({ h: 'Style', m: ST });
   // Quality: the level stands alone (bold, larger); then reasons specific to this wine
   var Q = qualityReasons(w); if (w.qReason) Q.push(sent(w.qReason));
   if (w.quality || Q.length) out.push({ h: 'Quality', q: w.quality ? term(w.quality) : '', m: Q.join(' ') });
@@ -1205,4 +1225,4 @@ document.addEventListener('click', function (e) {
   flightSummary(ALL.filter(function (x) { return k[0] === 'd' ? x.ymd === v : (x.event || '') === v; }).sort(function (a, b) { return (a.ymd || '').localeCompare(b.ymd || '') || a.wineNo - b.wineNo; }));
 });
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var o = document.querySelector('.mo.show'); if (o) o.close(); } });
-/*build*/(window.__V = window.__V || {})['app2'] = 'v3.2';
+/*build*/(window.__V = window.__V || {})['app2'] = 'v3.3';

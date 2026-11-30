@@ -1,5 +1,5 @@
 /* Tasting Notes 2 — Taste view, Lexicon sheet, shared helpers. Data layer: logic.js, store.js, google.js. */
-var VERSION_LABEL = 'v3.2';
+var VERSION_LABEL = 'v3.3';
 var S = {}, ALL = [], WINES = [], LISTS = {};
 var rec = {}, orig = null, dirty = false, view = 'taste';
 var DRAFT_KEY = 'btn2-draft', NB_KEY = 'btn2-notebook';
@@ -13,8 +13,9 @@ var CHIPC = {
   'Rosé': { 'Pink':['#F9D3DB','#EDA4B5','Youthful'], 'Pink-Orange':['#F8CBB2','#E8977A','Developing'], 'Orange':['#F2B479','#D98038','Mature'] },
   Red: { 'Purple':['#6A2A5E','#380C31','Very youthful'], 'Ruby':['#B02C47','#741129','Youthful'], 'Garnet':['#97363C','#5C1920','Developing'],
     'Tawny':['#B6713F','#7D4220','Mature'], 'Brown':['#88553A','#4C2A17','Fully mature'] } };
+CHIPC.Fortified = {}; ['Lemon', 'Gold', 'Amber', 'Brown'].forEach(function (c) { CHIPC.Fortified[c] = CHIPC.White[c]; }); ['Purple', 'Ruby', 'Garnet', 'Tawny'].forEach(function (c) { CHIPC.Fortified[c] = CHIPC.Red[c]; });
 CHIPC.Sparkling = {}; ['Lemon-Green', 'Lemon', 'Gold', 'Amber'].forEach(function (c) { CHIPC.Sparkling[c] = CHIPC.White[c]; }); ['Pink', 'Pink-Orange', 'Orange'].forEach(function (c) { CHIPC.Sparkling[c] = CHIPC['Rosé'][c]; });
-function colorsFor(t) { return t === 'White' ? S.white : t === 'Rosé' ? S.rose : t === 'Red' ? S.red : t === 'Sparkling' ? S.sparkling : null; }   // Sparkling: white and rosé colors together
+function colorsFor(t) { return t === 'White' ? S.white : t === 'Rosé' ? S.rose : t === 'Red' ? S.red : t === 'Sparkling' ? S.sparkling : t === 'Fortified' ? S.fortified : null; }   // Sparkling: white and rosé colors together
 var SHORTR = { 'Pronounced': 'Pronounced', 'Medium-Dry': 'Medium-dry', 'Medium-Sweet': 'Medium-sweet',
   'Off-Dry': 'Off-dry', 'Luscious': 'Luscious', 'Acceptable': 'Acceptable', 'Very Good': 'Very Good', 'Outstanding': 'Outstanding' };
 var SAME = 'Palate confirms the aromas listed above';
@@ -68,13 +69,27 @@ function STAGES() { return [
   { t: 'Palate', need: ['sweetness', 'acidity', 'tannin', 'alcohol', 'body', 'flavInt', 'finish', 'flavors'], sum: function () { return [rec.sweetness, rec.acidity && 'acid ' + nice(rec.acidity).toLowerCase(), rec.finish && nice(rec.finish).toLowerCase() + ' finish'].filter(Boolean).join(' · '); },
     rows: [['rail', 'sweetness', 'Sweetness', S.sweetness], ['rail', 'acidity', 'Acidity', S.five], ['rail', 'tannin', 'Tannin', S.five],
       ['comment', 'tanNature', 'Describe the tannin', 'Ripe, fine-grained, grippy, green…', 1], ['rail', 'alcohol', 'Alcohol', S.alcohol], ['rail', 'body', 'Body', S.body],
-      ['rail', 'flavInt', 'Flavor intensity', S.intensity], ['rail', 'finish', 'Finish', S.finish], ['desc', 'flavors', 'Flavors'],
-      ['comment', 'palate', 'Add a palate note', 'Texture, pétillance, residual sugar…']] },
+      ['rail', 'flavInt', 'Flavor intensity', S.intensity], ['rail', 'finish', 'Finish', S.finish]].concat(rec.type === 'Sparkling' ? [['chips', 'mousse', 'Mousse', S.mousse]] : []).concat([['desc', 'flavors', 'Flavors'],
+      ['comment', 'palate', 'Add a palate note', 'Texture, pétillance, residual sugar…']]) },
   { t: 'Conclusions', need: ['quality', 'aging'], sum: function () { return [rec.quality, rec.aging && (rec.aging === 'Suitable' ? 'for aging' : 'drink now')].filter(Boolean).join(' · '); },
     rows: [['rail', 'quality', 'Quality', S.quality], ['chips', 'blic', 'Why', S.blic, 1], ['comment', 'qReason', 'Add your reasoning', 'Balance, length, intensity, complexity…'],
-      ['chips', 'aging', 'Bottle aging', S.aging], ['comment', 'aReason', 'Add aging reasoning', 'Structure, fruit, development…']] },
+      ['chips', 'aging', 'Bottle aging', S.aging], ['comment', 'aReason', 'Add aging reasoning', 'Structure, fruit, development…']].concat(styleRows()) },
   { t: 'Wine Identity and Photo', need: [], sum: function () { var s = score(); return rec.open ? 'Tasted open' : [rec.gGrape, s ? fmtScore(s.hits) + ' of 4' : ''].filter(Boolean).join(' · '); }, rows: [['identity']] }
 ]; }
+/* v3.3 style blocks: sparkling, fortified and sweet wines get their own conclusions */
+var FORT_STYLES = { 'Sherry': ['Fino', 'Manzanilla', 'Amontillado', 'Palo Cortado', 'Oloroso', 'Medium', 'Cream', 'Pedro Ximénez'], 'Port': ['Ruby', 'Reserve Ruby', 'LBV', 'Vintage', 'Tawny', 'Aged Tawny', 'Colheita', 'White', 'Rosé'],
+  'Madeira': ['Sercial', 'Verdelho', 'Bual', 'Malmsey', 'Rainwater', 'Colheita'], 'Vin Doux Naturel': ['Muscat VDN', 'Banyuls', 'Maury', 'Rivesaltes'], 'Rutherglen Muscat': ['Rutherglen', 'Classic', 'Grand', 'Rare'] };
+function isSweet(r) { return /^(Medium-Sweet|Sweet|Luscious)$/.test((r || rec).sweetness || ''); }
+function styleRows() {
+  var R = [];
+  if (rec.type === 'Sparkling') R.push(['sub', 'Sparkling style'], ['chips', 'spMethod', 'Method', S.spMethod], ['chips', 'dosage', 'Dosage', S.dosage], ['rail', 'autolysis', 'Autolytic character', S.autolysis]);
+  if (rec.type === 'Fortified') {
+    R.push(['sub', 'Fortified style'], ['chips', 'fortFamily', 'Family', S.fortFamily]);
+    if (FORT_STYLES[rec.fortFamily]) R.push(['chips', 'fortStyle', 'Style', FORT_STYLES[rec.fortFamily]]);
+    R.push(['chips', 'fortWhen', 'Fortified', S.fortWhen], ['chips', 'fortAge', 'Maturation', S.fortAge]);
+  } else if (isSweet()) R.push(['sub', 'Sweet wine'], ['chips', 'sweetSrc', 'Sweetness from', S.sweetSrc]);
+  return R;
+}
 function stageDone(st) {
   if (st.t === 'Wine Identity and Photo') return !!(rec.open ? rec.aGrape || rec.producer : rec.gGrape);
   return st.need.every(function (k) { return k === 'aromas' || k === 'flavors' ? toks(k).length : !!rec[k]; });
@@ -83,6 +98,7 @@ function isOn(k, v, multi) { return multi ? String(rec[k] || '').split(/\s*,\s*/
 
 function rowHTML(r) {
   var kind = r[0], k = r[1];
+  if (kind === 'sub') return '<h4 class="subh stsub">' + esc(r[1]) + '</h4>';
   if (kind === 'chips') return '<div class="f" id="f-' + k + '"><label>' + r[2] + '</label><div class="chips" data-k="' + k + '"' + (r[4] ? ' data-multi="1"' : '') + '>' +
     r[3].map(function (v) { return '<button type="button" class="chip' + (isOn(k, v, r[4]) ? ' on' : '') + '" data-v="' + esc(v) + '">' + esc(nice(v)) + '</button>'; }).join('') + '</div></div>';
   if (kind === 'rail') {
@@ -358,9 +374,11 @@ document.addEventListener('click', function (e) {
       rec[k] = S[k] ? S[k].filter(function (x) { return cur.indexOf(x) >= 0; }).join(', ') : cur.join(', '); }
     else rec[k] = rec[k] === v ? '' : v;
     if (k === 'type') { var ok = colorsFor(rec.type) || []; if (ok.indexOf(rec.color) < 0) rec.color = ''; rerow('color'); }
+    if (k === 'fortFamily' && FORT_STYLES[rec.fortFamily] && FORT_STYLES[rec.fortFamily].indexOf(rec.fortStyle) < 0) rec.fortStyle = '';
+    if (k === 'type' || k === 'fortFamily') { touch(); renderTaste(); return; }   // the style blocks follow the wine type
     rerow(k); touch(); return; }
   var r = t.closest('#taste .rail button');
-  if (r) { var k2 = r.parentNode.getAttribute('data-k'), v2 = r.getAttribute('data-v'); rec[k2] = rec[k2] === v2 ? '' : v2; rerow(k2); touch(); return; }
+  if (r) { var k2 = r.parentNode.getAttribute('data-k'), v2 = r.getAttribute('data-v'), sw0 = isSweet(); rec[k2] = rec[k2] === v2 ? '' : v2; if (k2 === 'sweetness' && sw0 !== isSweet()) { touch(); renderTaste(); return; } rerow(k2); touch(); return; }
   var sw = t.closest('#taste .sw button');
   if (sw) { var v3 = sw.getAttribute('data-v'); rec.color = rec.color === v3 ? '' : v3; rerow('color'); touch(); return; }
   var op = t.closest('[data-open]');
@@ -538,4 +556,4 @@ document.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.
     foldAbove(+st.getAttribute('data-i'), e.target);
   }, true);
 });
-/*build*/(window.__V = window.__V || {})['app'] = 'v3.2';
+/*build*/(window.__V = window.__V || {})['app'] = 'v3.3';

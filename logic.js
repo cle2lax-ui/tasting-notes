@@ -3,11 +3,22 @@
 const L = {
   clarity: ['Clear', 'Hazy (Faulty?)'],
   appInt: ['Pale', 'Medium', 'Deep'],
-  type: ['White', 'Rosé', 'Red', 'Sparkling'],
+  type: ['White', 'Rosé', 'Red', 'Sparkling', 'Fortified'],
   white: ['Lemon-Green', 'Lemon', 'Gold', 'Amber', 'Brown'],
   rose: ['Pink', 'Pink-Orange', 'Orange'],
   red: ['Purple', 'Ruby', 'Garnet', 'Tawny', 'Brown'],
   sparkling: ['Lemon-Green', 'Lemon', 'Gold', 'Amber', 'Pink', 'Pink-Orange', 'Orange'],   // white and rosé sparkling colors
+  fortified: ['Lemon', 'Gold', 'Amber', 'Brown', 'Purple', 'Ruby', 'Garnet', 'Tawny'],          // pale Fino to deep Ruby Port
+  mousse: ['Delicate', 'Creamy', 'Aggressive'],
+  spMethod: ['Traditional', 'Transfer', 'Tank', 'Ancestral', 'Carbonation'],
+  dosage: ['Brut Nature', 'Extra Brut', 'Brut', 'Extra Dry', 'Sec', 'Demi-Sec', 'Doux'],
+  autolysis: ['None', 'Light', 'Pronounced'],
+  fortFamily: ['Sherry', 'Port', 'Madeira', 'Vin Doux Naturel', 'Rutherglen Muscat', 'Other'],
+  fortStyle: ['Fino', 'Manzanilla', 'Amontillado', 'Palo Cortado', 'Oloroso', 'Medium', 'Cream', 'Pedro Ximénez', 'Ruby', 'Reserve Ruby', 'LBV', 'Vintage', 'Tawny', 'Aged Tawny', 'Colheita', 'White', 'Rosé',
+    'Sercial', 'Verdelho', 'Bual', 'Malmsey', 'Rainwater', 'Muscat VDN', 'Banyuls', 'Maury', 'Rivesaltes', 'Rutherglen', 'Classic', 'Grand', 'Rare'],
+  fortWhen: ['During fermentation', 'After fermentation'],
+  fortAge: ['Biological (flor)', 'Oxidative', 'Biological, then oxidative', 'Reductive'],
+  sweetSrc: ['Noble rot', 'Late harvest', 'Dried grapes', 'Ice wine', 'Stopped fermentation'],
   condition: ['Clean', 'Unclean (Faulty?)'],
   intensity: ['Light', 'Medium Minus', 'Medium', 'Medium Plus', 'Pronounced'],
   development: ['Youthful', 'Developing', 'Fully Developed'],
@@ -63,6 +74,16 @@ const Q = [
   { key: 'qReason', title: 'Quality Reasoning', kind: 'para' },
   { key: 'aging', title: 'Bottle Aging', kind: 'mc', list: L.aging },
   { key: 'aReason', title: 'Aging Reasoning', kind: 'para' },
+  { page: 'Sparkling, Fortified and Sweet', help: 'Only for those styles.' },
+  { key: 'mousse', title: 'Mousse', kind: 'mc', list: L.mousse },
+  { key: 'spMethod', title: 'Sparkling Method', kind: 'mc', list: L.spMethod },
+  { key: 'dosage', title: 'Dosage', kind: 'mc', list: L.dosage },
+  { key: 'autolysis', title: 'Autolytic Character', kind: 'mc', list: L.autolysis },
+  { key: 'fortFamily', title: 'Fortified Family', kind: 'mc', list: L.fortFamily },
+  { key: 'fortStyle', title: 'Fortified Style', kind: 'mc', list: L.fortStyle },
+  { key: 'fortWhen', title: 'Fortified When', kind: 'mc', list: L.fortWhen },
+  { key: 'fortAge', title: 'Maturation', kind: 'mc', list: L.fortAge },
+  { key: 'sweetSrc', title: 'Sweetness From', kind: 'mc', list: L.sweetSrc },
   { page: 'My Guess', help: 'Commit before the reveal.' },
   { key: 'open', title: 'Tasted Open', kind: 'check', list: ['Tasted Open, Not Blind'], help: 'Tick if you knew the wine — no guess, no score.' },
   { key: 'gGrape', title: 'Grape(s) — My Guess', kind: 'text' },
@@ -238,6 +259,8 @@ function normalize(rows) {
       flavInt: canon(r.flavInt, L.intensity), finish: canon(r.finish, L.finish), flavors: sentenceCase(r.flavors),
       palate: sentenceCase(r.palate), quality: canon(r.quality, L.quality), blic: clean(r.blic), qReason: clean(r.qReason),
       aging: canon(r.aging, L.aging), aReason: clean(r.aReason),
+      mousse: canon(r.mousse, L.mousse), spMethod: canon(r.spMethod, L.spMethod), dosage: canon(r.dosage, L.dosage), autolysis: canon(r.autolysis, L.autolysis),
+      fortFamily: canon(r.fortFamily, L.fortFamily), fortStyle: canon(r.fortStyle, L.fortStyle), fortWhen: canon(r.fortWhen, L.fortWhen), fortAge: canon(r.fortAge, L.fortAge), sweetSrc: canon(r.sweetSrc, L.sweetSrc),
       gGrape: clean(r.gGrape), gCountry: clean(r.gCountry), gRegion: clean(r.gRegion), gVintage: clean(r.gVintage),
       producer: clean(r.producer), aGrape: clean(r.aGrape), aCountry: clean(r.aCountry), aRegion: clean(r.aRegion),
       aVintage: clean(r.aVintage), editLink: clean(r.editLink), event: clean(r.event), photo: clean(r.photo),
@@ -335,4 +358,4 @@ const LEXICON = [
 /* A web link or email address is never an aroma or flavor (iOS can drop a recently copied link into a text field). */
 function isJunkTok(t) { t = String(t || '').trim(); return /^(https?:|www\.)|:\/\/|\.(com|io|net|org|app|dev|co|uk)(\/|$)|\S+@\S+\.\S+/i.test(t); }
 function cleanDescs(v) { var a = String(v || '').split(/\s*,\s*/).filter(function (t) { return t.trim(); }), b = a.filter(function (t) { return !isJunkTok(t); }); return b.length === a.length ? v : b.join(', '); }
-/*build*/(window.__V = window.__V || {})['logic'] = 'v3.2';
+/*build*/(window.__V = window.__V || {})['logic'] = 'v3.3';

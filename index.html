@@ -1206,6 +1206,9 @@ body[data-view="dash"] #dbView{display:block}
 [data-theme="dim"] .ded-sum{color:var(--ink)}
 @media (max-width:599px){ .ded-list li{grid-template-columns:22px minmax(0,1fr) 36px} .ded-bar{display:none} }
 .sc .b-sc small{color:inherit;opacity:.85}
+/* v3.3 sparkling, fortified and sweet style blocks */
+.stsub{margin:18px 0 2px;padding-top:14px;border-top:1px solid var(--line);font:600 12px/1.2 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--sig)}
+.q-fortified{background:linear-gradient(135deg,#C98A2E 50%,#7D4220 50%)}
 
 </style>
 </head>
@@ -1330,7 +1333,7 @@ body[data-view="dash"] #dbView{display:block}
     <h3 class="eyebrow">Appearance</h3>
     <div class="thrRow"><span>Light or Dark</span><div class="seg" id="themeSeg"><button type="button" class="opt" data-t="auto">Automatic</button><button type="button" class="opt" data-t="light">Light</button><button type="button" class="opt" data-t="dark">Dark</button></div></div><p class="about" style="margin:8px 2px 0">Automatic follows your iPhone, iPad or computer setting.</p>
   </section>
-  <p class="about" style="margin:18px 4px 0">Tasting Notes v3.2. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
+  <p class="about" style="margin:18px 4px 0">Tasting Notes v3.3. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
 </div></div>
 
 <div class="welcome" id="welcome" role="dialog" aria-labelledby="wTitle"><div class="wc">
@@ -1366,14 +1369,14 @@ body[data-view="dash"] #dbView{display:block}
 <div class="toast" id="toast"></div>
 <datalist id="dl-event"></datalist><datalist id="dl-grape"></datalist><datalist id="dl-country"></datalist><datalist id="dl-region"></datalist>
 
-<script>var BUILD = 'v3.2';</script>
-<script src="logic.js?v=3.2"></script>
-<script src="store.js?v=3.2"></script>
-<script src="google.js?v=3.2"></script>
-<script src="lexicon.js?v=3.2"></script>
-<script src="app.js?v=3.2"></script>
-<script src="app2.js?v=3.2"></script>
-<script src="dash.js?v=3.2"></script>
+<script>var BUILD = 'v3.3';</script>
+<script src="logic.js?v=3.3"></script>
+<script src="store.js?v=3.3"></script>
+<script src="google.js?v=3.3"></script>
+<script src="lexicon.js?v=3.3"></script>
+<script src="app.js?v=3.3"></script>
+<script src="app2.js?v=3.3"></script>
+<script src="dash.js?v=3.3"></script>
 <script>
 function openSettings(){ Sync.preload(); paintGoogle(); paintThemeSeg(); $('settings').classList.add('show'); }
 document.addEventListener('click', function(e){ if (e.target.closest('.opensettings')) { e.preventDefault(); openSettings(); } });
