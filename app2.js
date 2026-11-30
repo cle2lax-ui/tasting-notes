@@ -74,13 +74,13 @@ document.addEventListener('click', function (e) {
 });
 /* ---- a row's right side: the blind score as a colored chip, your quality call, the critics' average */
 var QCLS = { 'Outstanding': 'q-out', 'Very Good': 'q-vg', 'Good': 'q-g', 'Acceptable': 'q-a', 'Poor': 'q-p', 'Faulty': 'q-p' };
-function badgesHTML(w) {
+function badgesHTML(w) {                                                // your quality call and the critics first, then the blind result
   var h = '';
-  if (w.open) h += '<em class="b-open">Open</em>';
-  else if (w.score === '') h += '<b class="b-sc">–</b>';
-  else { var sc = Number(w.score); h += '<span class="b-row"><b class="b-sc ' + (sc >= 3 ? 's-hi' : sc >= 2 ? 's-mid' : 's-lo') + '">' + fmtScore(w.score) + '<small>/4</small></b>' + dotsHTML(w) + '</span>'; }
   if (w.quality) h += '<span class="b-q ' + (QCLS[w.quality] || '') + '">' + esc(w.quality) + '</span>';
   var cs = window.criticScore ? criticScore(w) : null; if (cs !== null) h += '<span class="b-cr">Critics ' + Math.round(cs) + '</span>';
+  if (w.open) h += '<em class="b-open">Tasted open</em>';
+  else if (w.score === '') h += '<em class="b-open">Blind \u00b7 not revealed</em>';
+  else { var sc = Number(w.score); h += '<span class="b-row"><b class="b-sc ' + (sc >= 3 ? 's-hi' : sc >= 2 ? 's-mid' : 's-lo') + '" aria-label="Blind score ' + fmtScore(w.score) + ' of 4">' + fmtScore(w.score) + '<small>/4</small></b>' + dotsHTML(w) + '</span>'; }
   return h;
 }
 function scoreBand(s) { if (s === '' || s == null) return ''; s = Number(s); return s >= 3 ? 's-hi' : s >= 2 ? 's-mid' : 's-lo'; }   // the same green, gold and pink as the Notebook chips and the Dashboard
@@ -1225,4 +1225,4 @@ document.addEventListener('click', function (e) {
   flightSummary(ALL.filter(function (x) { return k[0] === 'd' ? x.ymd === v : (x.event || '') === v; }).sort(function (a, b) { return (a.ymd || '').localeCompare(b.ymd || '') || a.wineNo - b.wineNo; }));
 });
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var o = document.querySelector('.mo.show'); if (o) o.close(); } });
-/*build*/(window.__V = window.__V || {})['app2'] = 'v3.3';
+/*build*/(window.__V = window.__V || {})['app2'] = 'v3.4';
