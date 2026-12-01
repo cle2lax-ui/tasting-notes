@@ -1,5 +1,5 @@
 /* Tasting Notes 2 — Notebook, tasting card, PDF, sync status, start-up. */
-var NB = { field: '(no filter)', value: '(all)', sort: 'Date & Wine #', desc: true, q: '', mode: 'all', style: '', top: false, month: false };   // mode/style/top/month: the quick-filter chips
+var NB = { field: '(no filter)', value: '(all)', sort: 'Date & Wine #', desc: true, q: '', mode: 'all', style: '', top: false, month: false, fav: false };   // mode/style/top/month: the quick-filter chips
 var SEL = {}, selecting = false;
 
 function setView(v) {
@@ -54,26 +54,42 @@ function quickOk(w) {
   if (NB.style && nbStyle(w) !== NB.style) return false;
   if (NB.top && w.quality !== 'Outstanding') return false;
   if (NB.month) { var t = today().slice(0, 7); if ((w.ymd || '').slice(0, 7) !== t) return false; }
+  if (NB.fav && !w.fav) return false;
   return true;
 }
-function quickOn() { return NB.mode !== 'all' || !!NB.style || NB.top || NB.month; }
+function quickOn() { return NB.mode !== 'all' || !!NB.style || NB.top || NB.month || NB.fav; }
 function paintQuick() {
   var el = $('nbQuick'); if (!el) return;
   var chip = function (attr, val, label, on) { return '<button type="button" class="qchip' + (on ? ' on' : '') + '" aria-pressed="' + on + '" data-q' + attr + '="' + val + '">' + label + '</button>'; };
   el.innerHTML = chip('mode', 'all', 'All', NB.mode === 'all' && !quickOn()) + chip('mode', 'blind', 'Blind', NB.mode === 'blind') + chip('mode', 'open', 'Open', NB.mode === 'open') + '<i class="qsep" aria-hidden="true"></i>' +
     ['Red', 'White', 'Rosé', 'Sparkling', 'Fortified'].map(function (t) { return chip('style', t, '<i class="qdot q-' + t.replace('é', 'e').toLowerCase() + '"></i>' + t, NB.style === t); }).join('') + '<i class="qsep" aria-hidden="true"></i>' +
-    chip('top', '1', 'Outstanding', NB.top) + chip('month', '1', 'This month', NB.month);
+    chip('fav', '1', STAR_ICON + 'Favorites', NB.fav) + chip('top', '1', 'Outstanding', NB.top) + chip('month', '1', 'This month', NB.month);
 }
 document.addEventListener('click', function (e) {
   var b = e.target.closest('#nbQuick .qchip, #list [data-qmode]'); if (!b) return;
-  if (b.hasAttribute('data-qmode')) { var m = b.getAttribute('data-qmode'); if (m === 'all') { NB.mode = 'all'; NB.style = ''; NB.top = false; NB.month = false; } else NB.mode = NB.mode === m ? 'all' : m; }
+  if (b.hasAttribute('data-qmode')) { var m = b.getAttribute('data-qmode'); if (m === 'all') { NB.mode = 'all'; NB.style = ''; NB.top = false; NB.month = false; NB.fav = false; } else NB.mode = NB.mode === m ? 'all' : m; }
   else if (b.hasAttribute('data-qstyle')) { var s = b.getAttribute('data-qstyle'); NB.style = NB.style === s ? '' : s; }
   else if (b.hasAttribute('data-qtop')) NB.top = !NB.top;
   else if (b.hasAttribute('data-qmonth')) NB.month = !NB.month;
+  else if (b.hasAttribute('data-qfav')) NB.fav = !NB.fav;
   saveNb();
 });
 /* ---- a row's right side: the blind score as a colored chip, your quality call, the critics' average */
 var QCLS = { 'Outstanding': 'q-out', 'Very Good': 'q-vg', 'Good': 'q-g', 'Acceptable': 'q-a', 'Poor': 'q-p', 'Faulty': 'q-p' };
+/* ---- v3.5 favorites: a gold star on the row and the card; the card's button adds or removes it */
+var STAR = '<svg class="fav-star" viewBox="0 0 20 20" role="img" aria-label="Favorite"><path d="M10 1.8l2.5 5.2 5.7.8-4.1 4 1 5.7L10 14.8l-5.1 2.7 1-5.7-4.1-4 5.7-.8z"/></svg>';
+var STAR_ICON = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.8l2.5 5.2 5.7.8-4.1 4 1 5.7L10 14.8l-5.1 2.7 1-5.7-4.1-4 5.7-.8z"/></svg>';
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('[data-fav]'); if (!b) return;
+  var id = b.getAttribute('data-fav'), w = ALL.filter(function (x) { return x.id === id; })[0]; if (!w) return;
+  var on = !w.fav;
+  api('appSetFav', id, on).then(function (x) {
+    if (!x) return; setData(x.all);
+    var nw = ALL.filter(function (y) { return y.id === id; })[0];
+    if (nw && $('cardSheet').classList.contains('show')) { var hd = $('cardBody').querySelector('.tc-head'), tmp = document.createElement('div'); tmp.innerHTML = cardHTML(nw); var nh = tmp.querySelector('.tc-head'); if (hd && nh) hd.outerHTML = nh.outerHTML; }
+    toast(on ? 'Added to Favorites' : 'Removed from Favorites');
+  });
+});
 function badgesHTML(w) {                                                // your quality call and the critics first, then the blind result
   var h = '';
   if (w.quality) h += '<span class="b-q ' + (QCLS[w.quality] || '') + '">' + esc(w.quality) + '</span>';
@@ -111,7 +127,7 @@ function rowHTMLnb(w) {
   var acts = selecting || !w.ymd ? '' : '<div class="ract" aria-hidden="true"><button type="button" class="ra edit" tabindex="-1" data-edit="' + w.ymd + '|' + w.wineNo + '"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 2.5l3 3L6 13H3v-3z"/></svg>Edit</button><button type="button" class="ra share" tabindex="-1" data-pdf1="' + esc(w.id) + '"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10V2M5 4.8L8 2l3 2.8M4.5 7H3.5v7h9V7h-1"/></svg>PDF</button><button type="button" class="ra del" tabindex="-1" data-del="' + esc(w.id) + '"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5"/></svg>Delete</button></div>';
   var photo = !!THUMBS[w.id] || !!PHOTO_IDS[w.id], cols = 2 + (selecting ? 1 : 0) + (photo ? 1 : 0);   // a label photo shows when there is one (v3.2: no color stripe)
   return '<div class="rw2">' + acts + '<button type="button" class="row c' + cols + (SEL[w.id] ? ' sel' : '') + '" data-id="' + esc(w.id) + '">' + (selecting ? '<span class="pick">' + (SEL[w.id] ? '✓' : '') + '</span>' : '') + (photo ? labHTML(w) : '') +
-    '<span class="w"><b' + (w.producer || w.aGrape ? '' : ' class="un"') + '>' + esc(title) + '</b>' + (sub ? '<span>' + esc(sub) + '</span>' : '') + '<small>' + esc(['Wine ' + w.wineNo, w.color].filter(Boolean).join(' · ')) + '</small></span>' +
+    '<span class="w"><b' + (w.producer || w.aGrape ? '' : ' class="un"') + '>' + (w.fav ? STAR + ' ' : '') + esc(title) + '</b>' + (sub ? '<span>' + esc(sub) + '</span>' : '') + '<small>' + esc(['Wine ' + w.wineNo, w.color].filter(Boolean).join(' · ')) + '</small></span>' +
     '<span class="sc b-col">' + badgesHTML(w) + '</span></button></div>';
 }
 function renderNotebook() {
@@ -169,7 +185,7 @@ $('filterBtn').onclick = function () {
 };
 function fillValues() { var o = filterOptions(ALL, NB.field); if (o.indexOf(NB.value) < 0) NB.value = '(all)'; $('fValue').innerHTML = o.map(function (v) { return '<option>' + esc(v) + '</option>'; }).join(''); $('fValue').value = NB.value; $('fValue').disabled = NB.field === '(no filter)'; }
 function paintOrd() { $$('#ordSeg button').forEach(function (b) { b.classList.toggle('on', (b.getAttribute('data-o') === 'd') === NB.desc); }); }
-function saveNb() { store(NB_KEY, { field: NB.field, value: NB.value, sort: NB.sort, desc: NB.desc, mode: NB.mode, style: NB.style, top: NB.top, month: NB.month, dv: 2 }); renderNotebook(); }
+function saveNb() { store(NB_KEY, { field: NB.field, value: NB.value, sort: NB.sort, desc: NB.desc, mode: NB.mode, style: NB.style, top: NB.top, month: NB.month, fav: NB.fav, dv: 2 }); renderNotebook(); }
 $('fField').onchange = function () { NB.field = this.value; NB.value = '(all)'; fillValues(); saveNb(); };
 $('fValue').onchange = function () { NB.value = this.value; saveNb(); };
 $('sField').onchange = function () { NB.sort = this.value; saveNb(); };
@@ -364,7 +380,8 @@ function profRows(w) {                                                 // white 
 function cardHTML(w) {
   var pr = prose(w), when = w.ymd ? new Date(w.ymd + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
   var h = '<article class="card"><header class="tc-head">' + labHTML(w, 'big') + '<div><div class="k">' + esc([when, 'Wine ' + w.wineNo, w.event].filter(Boolean).join(' · ')) + '</div>' +
-    '<h2' + (w.producer || w.aGrape ? '' : ' class="un"') + '>' + esc(w.producer || w.aGrape || 'Not yet revealed') + '</h2>' + (w.producer && idLine(w) ? '<div class="id"><div class="idw">' + idParts(w) + '</div></div>' : '') + '</div></header>';
+    '<h2' + (w.producer || w.aGrape ? '' : ' class="un"') + '>' + (w.fav ? STAR + ' ' : '') + esc(w.producer || w.aGrape || 'Not yet revealed') + '</h2>' + (w.producer && idLine(w) ? '<div class="id"><div class="idw">' + idParts(w) + '</div></div>' : '') + '</div>' +
+    (w.id ? '<button type="button" class="favbtn' + (w.fav ? ' on' : '') + '" data-fav="' + esc(w.id) + '" aria-pressed="' + !!w.fav + '" aria-label="' + (w.fav ? 'Favorite, tap to remove' : 'Add to Favorites') + '">' + STAR_ICON + '<span>' + (w.fav ? 'Favorite' : 'Add to Favorites') + '</span></button>' : '') + '</header>';
   h += '<div class="tc-body"><div class="prose">' + (pr.length ? pr.map(function (p) {
     return '<p><b>' + p.h + '</b>' + (p.q ? '<strong class="q"><span class="b-q ' + (QCLS[p.q] || '') + '">' + esc(p.q) + '</span></strong>' : '') + esc(p.m) + '</p>';
   }).join('') : '<p class="hint">No tasting note yet.</p>') + '</div><div class="side">';
@@ -1225,4 +1242,4 @@ document.addEventListener('click', function (e) {
   flightSummary(ALL.filter(function (x) { return k[0] === 'd' ? x.ymd === v : (x.event || '') === v; }).sort(function (a, b) { return (a.ymd || '').localeCompare(b.ymd || '') || a.wineNo - b.wineNo; }));
 });
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var o = document.querySelector('.mo.show'); if (o) o.close(); } });
-/*build*/(window.__V = window.__V || {})['app2'] = 'v3.4';
+/*build*/(window.__V = window.__V || {})['app2'] = 'v3.5';

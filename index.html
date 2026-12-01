@@ -1209,6 +1209,16 @@ body[data-view="dash"] #dbView{display:block}
 /* v3.3 sparkling, fortified and sweet style blocks */
 .stsub{margin:18px 0 2px;padding-top:14px;border-top:1px solid var(--line);font:600 12px/1.2 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--sig)}
 .q-fortified{background:linear-gradient(135deg,#C98A2E 50%,#7D4220 50%)}
+/* v3.5 favorites */
+.fav-star{display:inline-block;width:.85em;height:.85em;vertical-align:-.06em;fill:#E3A21A}
+[data-theme="dim"] .fav-star{fill:#FFC23D}
+.card .tc-head{grid-template-columns:auto minmax(0,1fr) auto}
+.favbtn{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line-2);background:var(--card);color:var(--ink-2);font:600 13.5px/1 var(--sans);cursor:pointer;white-space:nowrap}
+.favbtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+.favbtn.on{background:#FBEBC4;border-color:#F0CD7A;color:#6B4A07}.favbtn.on svg{fill:#E3A21A;stroke:#E3A21A}
+[data-theme="dim"] .favbtn.on{background:#3B2F14;border-color:#5A4A22;color:#FFD98A}
+.qchip svg{width:13px;height:13px;fill:#E3A21A}
+@media (max-width:599px){ .favbtn span{display:none} .favbtn{padding:0 11px;width:44px;height:44px;justify-content:center} .card .tc-head{gap:10px} }
 
 </style>
 </head>
@@ -1333,7 +1343,7 @@ body[data-view="dash"] #dbView{display:block}
     <h3 class="eyebrow">Appearance</h3>
     <div class="thrRow"><span>Light or Dark</span><div class="seg" id="themeSeg"><button type="button" class="opt" data-t="auto">Automatic</button><button type="button" class="opt" data-t="light">Light</button><button type="button" class="opt" data-t="dark">Dark</button></div></div><p class="about" style="margin:8px 2px 0">Automatic follows your iPhone, iPad or computer setting.</p>
   </section>
-  <p class="about" style="margin:18px 4px 0">Tasting Notes v3.4. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
+  <p class="about" style="margin:18px 4px 0">Tasting Notes v3.5. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
 </div></div>
 
 <div class="welcome" id="welcome" role="dialog" aria-labelledby="wTitle"><div class="wc">
@@ -1369,14 +1379,14 @@ body[data-view="dash"] #dbView{display:block}
 <div class="toast" id="toast"></div>
 <datalist id="dl-event"></datalist><datalist id="dl-grape"></datalist><datalist id="dl-country"></datalist><datalist id="dl-region"></datalist>
 
-<script>var BUILD = 'v3.4';</script>
-<script src="logic.js?v=3.4"></script>
-<script src="store.js?v=3.4"></script>
-<script src="google.js?v=3.4"></script>
-<script src="lexicon.js?v=3.4"></script>
-<script src="app.js?v=3.4"></script>
-<script src="app2.js?v=3.4"></script>
-<script src="dash.js?v=3.4"></script>
+<script>var BUILD = 'v3.5';</script>
+<script src="logic.js?v=3.5"></script>
+<script src="store.js?v=3.5"></script>
+<script src="google.js?v=3.5"></script>
+<script src="lexicon.js?v=3.5"></script>
+<script src="app.js?v=3.5"></script>
+<script src="app2.js?v=3.5"></script>
+<script src="dash.js?v=3.5"></script>
 <script>
 function openSettings(){ Sync.preload(); paintGoogle(); paintThemeSeg(); $('settings').classList.add('show'); }
 document.addEventListener('click', function(e){ if (e.target.closest('.opensettings')) { e.preventDefault(); openSettings(); } });
