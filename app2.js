@@ -226,7 +226,7 @@ var RIPE = { 'unripe fruit': 'Unripe', 'ripe fruit': 'Ripe', 'dried fruit': 'Dri
 var ORIGIN_WORD = { p: 'primary', s: 'secondary', t: 'tertiary' };
 /* ---- the written note, following the WSET L4 Tasting Guidance (Issue 1.4, 2023):
    - every structural component is named with its single SAT level ("The acidity is Medium Plus.")
-   - clarity and condition carry no marks (exam wines are clear and clean), so they are only written when they point to a fault
+   - clarity and condition are written first in their sections ("The wine is Clear." "The nose is Clean."); a fault is flagged
    - aromas and flavors follow the Lexicon: specific descriptors grouped by type, in Lexicon order, without cluster names
      ("primary aromas of blackcurrant, black cherry and mint; secondary aromas of vanilla"); "autolysis" is never
      written for a still wine (say "lees contact"),
@@ -328,7 +328,7 @@ function styleNote(w) {
 function prose(w) {
   var out = [], A = [];
   // Appearance: intensity and color (clarity only when it points to a fault), then other observations
-  if (/hazy/i.test(w.clarity || '')) A.push('The wine is Hazy, which may indicate a fault.');
+  if (/hazy/i.test(w.clarity || '')) A.push('The wine is Hazy, which may indicate a fault.'); else if (w.clarity) A.push('The wine is ' + term(w.clarity) + '.');
   if (w.appInt && w.color) A.push('The color intensity is ' + term(w.appInt) + ' and the color is ' + term(w.color) + '.');
   else if (w.color) A.push('The color is ' + term(w.color) + '.');
   else if (w.appInt) A.push('The color intensity is ' + term(w.appInt) + '.');
@@ -336,7 +336,7 @@ function prose(w) {
   if (A.length) out.push({ h: 'Appearance', m: A.join(' ') });
   // Nose: intensity, aroma characteristics, development (condition only when unclean)
   var N = [];
-  if (/unclean/i.test(w.condition || '')) N.push('The nose is Unclean, which may indicate a fault.');
+  if (/unclean/i.test(w.condition || '')) N.push('The nose is Unclean, which may indicate a fault.'); else if (w.condition) N.push('The nose is ' + term(w.condition) + '.');
   if (w.noseInt) N.push('The aroma intensity is ' + term(w.noseInt) + '.');
   var ar = descSentences(w.aromas, 'aromas'); if (ar) N.push(ar);
   if (w.development) N.push('The wine is ' + term(w.development) + '.');
@@ -1242,4 +1242,4 @@ document.addEventListener('click', function (e) {
   flightSummary(ALL.filter(function (x) { return k[0] === 'd' ? x.ymd === v : (x.event || '') === v; }).sort(function (a, b) { return (a.ymd || '').localeCompare(b.ymd || '') || a.wineNo - b.wineNo; }));
 });
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var o = document.querySelector('.mo.show'); if (o) o.close(); } });
-/*build*/(window.__V = window.__V || {})['app2'] = 'v3.5';
+/*build*/(window.__V = window.__V || {})['app2'] = 'v3.6';
