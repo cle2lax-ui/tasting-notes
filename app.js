@@ -1,5 +1,5 @@
 /* Tasting Notes 2 — Taste view, Lexicon sheet, shared helpers. Data layer: logic.js, store.js, google.js. */
-var VERSION_LABEL = 'v3.7';
+var VERSION_LABEL = 'v3.8';
 var S = {}, ALL = [], WINES = [], LISTS = {};
 var rec = {}, orig = null, dirty = false, view = 'taste';
 var DRAFT_KEY = 'btn2-draft', NB_KEY = 'btn2-notebook';
@@ -507,6 +507,7 @@ function paintLx() {
   $('lxTitle').textContent = k === 'flavors' ? 'Flavors' : 'Aromas';
   $('lxSub').textContent = [rec.type ? rec.type + ' wine' : '', n ? n + ' chosen' : 'Tap to choose'].filter(Boolean).join(' · ');
   $('lxPicks').innerHTML = n ? toks(k).map(function (t) { return tokHTML(t, k); }).join('') : '<span class="ph0">Your ' + (k === 'flavors' ? 'flavors' : 'aromas') + ' appear here</span>';
+  var pk = $('lxPicks'); pk.scrollTop = pk.scrollHeight;   // v3.8 picks wrap; keep the newest one in view
   $('lxSame').hidden = k !== 'flavors'; $('lxSame').textContent = toks('flavors').some(isSame) ? '✓ Same as the nose' : 'Same as the nose';
   $('lxTabs').innerHTML = LEXFAM.map(function (f) { var c = famCount(f); return '<button type="button" data-jump="' + f.k + '">' + esc(f.name) + (c ? '<b>' + c + '</b>' : '') + '</button>'; }).join('');
   paintLxBody();
@@ -560,4 +561,4 @@ document.addEventListener('pointerup', function () { setTimeout(function () { PD
     foldAbove(+st.getAttribute('data-i'), e.target);
   }, true);
 });
-/*build*/(window.__V = window.__V || {})['app'] = 'v3.7';
+/*build*/(window.__V = window.__V || {})['app'] = 'v3.8';
