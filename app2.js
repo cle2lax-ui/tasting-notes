@@ -242,6 +242,19 @@ var CLUSTER_NAME = { 'Red fruit': 'red fruit', 'Black fruit': 'black fruit', 'Ci
   'Lees and autolysis': 'lees contact', 'Malolactic': 'malolactic', 'Earth and savory': 'bottle age', 'Nut, honey and caramel': 'nut and honey',
   'Mineral': 'mineral', 'Flor': 'flor', 'Fruit style': '' };
 var CLUSTER_ORDER = []; LEXFAM.forEach(function (f) { f.clusters.forEach(function (c) { CLUSTER_ORDER.push(c[0]); }); });
+/* v3.29 descriptors in sentences: common words lowercase, proper nouns keep their capital (Meyer lemon, Earl Grey, Bing cherry) */
+var PROPER_W = {}, PROPER_P = { 'dr pepper': 'Dr Pepper', 'coca cola': 'Coca-Cola', 'coca-cola': 'Coca-Cola', 'jolly rancher': 'Jolly Rancher', 'earl grey': 'Earl Grey', 'granny smith': 'Granny Smith',
+  'herbes de provence': 'herbes de Provence', 'turkish delight': 'Turkish delight', 'black forest': 'Black Forest', 'key lime': 'key lime', 'christmas cake': 'Christmas cake', 'christmas pudding': 'Christmas pudding', 'pink lady': 'Pink Lady', 'grand marnier': 'Grand Marnier' };
+['Meyer', 'Bing', 'Rainier', 'Morello', 'Marasca', 'Amarena', 'Montmorency', 'Bosc', 'Bartlett', 'Anjou', 'Comice', 'Concord', 'Mission', 'Medjool', 'Seville', 'Valencia', 'Marcona', 'Kalamata', 'Cavaillon',
+ 'Darjeeling', 'Assam', 'Sichuan', 'Szechuan', 'Tahitian', 'Madagascar', 'Mexican', 'Thai', 'Chinese', 'Indian', 'Turkish', 'Sicilian', 'Spanish', 'Moroccan', 'Italian', 'French', 'English', 'Asian',
+ 'Mediterranean', 'Provençal', 'Provence', 'Christmas', 'Cox', 'Fuji', 'Gala', 'Honeycrisp', 'Bramley', 'Calvados', 'Cointreau', 'Chartreuse', 'Amaretto', 'Nutella', 'Werther'].forEach(function (n) { PROPER_W[n.toLowerCase()] = n; });
+function descWord(t) {
+  t = String(t || '').trim().replace(/[.;:]+$/, ''); var l = t.toLowerCase();
+  if (window.WORDHOME && WORDHOME[l]) return wordLabel(WORDHOME[l].w).toLowerCase();
+  var out = t.split(/(\s+|-)/).map(function (w) { var k = w.toLowerCase(); if (PROPER_W[k]) return PROPER_W[k]; if (/[A-Z]/.test(w.slice(1)) || (w.length > 1 && w === w.toUpperCase() && /[A-Z]/.test(w))) return w; return k; }).join('');
+  Object.keys(PROPER_P).forEach(function (ph) { out = out.replace(new RegExp('\\b' + ph.replace(/[-]/g, '[- ]') + '\\b', 'i'), PROPER_P[ph]); });
+  return out;
+}
 function descParts(raw, noun) {                                        // noun: 'aromas' or 'flavors'
   var seen = {}, toksIn = String(raw || '').split(/\s*,\s*/).map(function (t) { return t.trim().replace(/[.;:]+$/, ''); }).filter(function (t) { var k = t.toLowerCase(); if (!t || seen[k]) return false; seen[k] = 1; return true; });
   var byType = { p: {}, s: {}, t: {} }, own = [], ripe = [], simple = false, words = { p: [], s: [], t: [] };
@@ -249,7 +262,7 @@ function descParts(raw, noun) {                                        // noun: 
     var k = t.toLowerCase();
     if (k === 'simple') { simple = true; return; }
     if (RIPE[k]) { ripe.push(RIPE[k]); return; }
-    var h = WORDHOME[k]; if (!h) { own.push(t.split(' ').every(function (x) { return x.charAt(0) === x.charAt(0).toUpperCase() && x.slice(1) === x.slice(1).toLowerCase(); }) ? t.toLowerCase() : t); return; }
+    var h = WORDHOME[k]; if (!h) { own.push(descWord(t)); return; }
     var lab = wordLabel(h.w).toLowerCase(); (byType[h.t][h.c] = byType[h.t][h.c] || []).push(lab); words[h.t].push(lab);
   });
   var used = ['p', 's', 't'].filter(function (o) { return Object.keys(byType[o]).length; });
@@ -360,7 +373,7 @@ function prose(w) {
   String(w.flavors || '').split(/\s*,\s*/).filter(Boolean).forEach(function (x) { var m = x.match(/^same as (the )?nose\b[.;:!]*\s*(.*)$/i); if (m) { fl.push(SAME); if (m[2]) fl.push(m[2].replace(/[.]+$/, '')); } else fl.push(x); });
   var same = fl.some(isSame), more = fl.filter(function (x) { return !isSame(x); }).join(', ');
   // v3.28 "Same as the nose": The Palate confirms the Nose (flavors of …), and additional flavors of … (only the new ones)
-  var word = function (x) { x = String(x).trim().replace(/[.;:]+$/, ''); var l = x.toLowerCase(); return window.ALLWORDS && ALLWORDS.indexOf(l) >= 0 ? l : x.charAt(0).toLowerCase() + x.slice(1); };
+  var word = descWord;
   var uniq = function (list) { var seen = {}; return list.filter(function (x) { var k = x.toLowerCase(); if (!x || seen[k]) return false; seen[k] = 1; return true; }); };
   var arL = uniq(String(w.aromas || '').split(/\s*,\s*/).filter(function (x) { return x && !isSame(x); }).map(word));
   if (same && arL.length) {
@@ -1345,4 +1358,4 @@ document.addEventListener('click', function (e) {
   flightSummary(ALL.filter(function (x) { return k[0] === 'd' ? x.ymd === v : (x.event || '') === v; }).sort(function (a, b) { return (a.ymd || '').localeCompare(b.ymd || '') || a.wineNo - b.wineNo; }));
 });
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var o = document.querySelector('.mo.show'); if (o) o.close(); } });
-/*build*/(window.__V = window.__V || {})['app2'] = 'v3.28';
+/*build*/(window.__V = window.__V || {})['app2'] = 'v3.29';
