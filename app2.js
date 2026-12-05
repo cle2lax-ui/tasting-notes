@@ -356,9 +356,18 @@ function prose(w) {
   if (w.alcohol) P.push('The alcohol is ' + term(w.alcohol) + '.');
   if (w.body) P.push('The body is ' + term(w.body) + '.');
   if (w.flavInt) P.push('The flavor intensity is ' + term(w.flavInt) + '.');
-  var fl = String(w.flavors || '').split(/\s*,\s*/).filter(Boolean), same = fl.some(isSame), more = fl.filter(function (x) { return !isSame(x); }).join(', ');
-  // "Same as the nose" re-lists the aromas as flavors (plus any extra flavors), written like any other flavor list
-  var fs = descSentences(same ? [String(w.aromas || ''), more].filter(Boolean).join(', ') : more, 'flavors'); if (fs) P.push(fs);
+  var fl = [];                                                         // the Same-as-the-nose button, or "Same as (the) nose" typed at the start of the flavors
+  String(w.flavors || '').split(/\s*,\s*/).filter(Boolean).forEach(function (x) { var m = x.match(/^same as (the )?nose\b[.;:!]*\s*(.*)$/i); if (m) { fl.push(SAME); if (m[2]) fl.push(m[2].replace(/[.]+$/, '')); } else fl.push(x); });
+  var same = fl.some(isSame), more = fl.filter(function (x) { return !isSame(x); }).join(', ');
+  // v3.28 "Same as the nose": The Palate confirms the Nose (flavors of …), and additional flavors of … (only the new ones)
+  var word = function (x) { x = String(x).trim().replace(/[.;:]+$/, ''); var l = x.toLowerCase(); return window.ALLWORDS && ALLWORDS.indexOf(l) >= 0 ? l : x.charAt(0).toLowerCase() + x.slice(1); };
+  var uniq = function (list) { var seen = {}; return list.filter(function (x) { var k = x.toLowerCase(); if (!x || seen[k]) return false; seen[k] = 1; return true; }); };
+  var arL = uniq(String(w.aromas || '').split(/\s*,\s*/).filter(function (x) { return x && !isSame(x); }).map(word));
+  if (same && arL.length) {
+    var onNose = {}; arL.forEach(function (x) { onNose[x.toLowerCase()] = 1; });
+    var extra = uniq(fl.filter(function (x) { return !isSame(x); }).map(word)).filter(function (x) { return !onNose[x.toLowerCase()]; });
+    P.push('The Palate confirms the Nose (flavors of ' + arL.join(', ') + ')' + (extra.length ? ', and additional flavors of ' + extra.join(', ') : '') + '.');
+  } else { var fs = descSentences(same ? [String(w.aromas || ''), more].filter(Boolean).join(', ') : more, 'flavors'); if (fs) P.push(fs); }
   if (w.palate) P.push(sent(w.palate));                                 // other observations (texture, pétillance…)
   if (w.finish) P.push('The finish is ' + term(w.finish) + '.');
   if (w.type === 'Sparkling' && w.mousse) P.push('The mousse is ' + term(w.mousse) + '.');
@@ -1336,4 +1345,4 @@ document.addEventListener('click', function (e) {
   flightSummary(ALL.filter(function (x) { return k[0] === 'd' ? x.ymd === v : (x.event || '') === v; }).sort(function (a, b) { return (a.ymd || '').localeCompare(b.ymd || '') || a.wineNo - b.wineNo; }));
 });
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var o = document.querySelector('.mo.show'); if (o) o.close(); } });
-/*build*/(window.__V = window.__V || {})['app2'] = 'v3.27';
+/*build*/(window.__V = window.__V || {})['app2'] = 'v3.28';
