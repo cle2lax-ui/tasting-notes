@@ -1331,6 +1331,26 @@ html{touch-action:manipulation}
 .db-apr details[open] summary{margin-bottom:6px}
 .db-apr details>div{display:grid;gap:7px}
 @media (max-width:599px){ .db-ar{grid-template-columns:minmax(0,1fr) 64px;row-gap:4px} .db-ar .t{grid-column:1/-1;grid-row:2} }
+/* v3.19 Grapes card */
+.db-gch{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.db-gc{display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border-radius:16px;border:1.5px dashed var(--line-2);color:var(--muted);font-size:13px;font-weight:500}
+.db-gc b{font-weight:700;font-size:12px}
+.db-gc.on{border:1.5px solid transparent;background:var(--ch-plum);color:#fff}
+[data-theme="dim"] .db-gc.on{color:#fff}
+.db-ghs{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;margin-top:10px}
+.db-gh{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.db-gh p{margin:0 0 5px;font-size:13.5px;line-height:1.4;color:var(--ink-2)}
+.db-gh p:last-child{margin:0}
+.db-gh .k{display:block;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+.db-ghn{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.db-ghn b{font:700 16px/1.2 var(--serif);color:var(--ink)}
+.db-ghn span{font-size:12.5px;color:var(--muted)}
+.db-gnx{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:8px;counter-reset:gn}
+.db-gnx li{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;row-gap:2px;align-items:baseline;counter-increment:gn}
+.db-gnx li::before{content:counter(gn);grid-row:1/3;grid-column:1;width:22px;height:22px;border-radius:11px;background:var(--sig-tint);color:var(--sig);font:700 12px/22px var(--sans);text-align:center}
+.db-gnx p{margin:0;grid-column:2}.db-gnx b{font-size:14.5px}.db-gnx span{font-size:12.5px;color:var(--muted);margin-left:8px}
+.db-gnx em{grid-column:2;font-style:normal;font-size:13px;color:var(--ink-2)}
+.db-card .db-h4{margin-top:18px}
 </style>
 </head>
 <body data-view="notebook">
@@ -1466,7 +1486,7 @@ html{touch-action:manipulation}
     <h3 class="eyebrow">Appearance</h3>
     <div class="thrRow"><span>Light or Dark</span><div class="seg" id="themeSeg"><button type="button" class="opt" data-t="auto">Automatic</button><button type="button" class="opt" data-t="light">Light</button><button type="button" class="opt" data-t="dark">Dark</button></div></div><p class="about" style="margin:8px 2px 0">Automatic follows your iPhone, iPad or computer setting.</p>
   </section>
-  <p class="about" style="margin:18px 4px 0">Tasting Notes v3.18. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
+  <p class="about" style="margin:18px 4px 0">Tasting Notes v3.19. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
 </div></div>
 
 <div class="welcome" id="welcome" role="dialog" aria-labelledby="wTitle"><div class="wc">
@@ -1502,15 +1522,15 @@ html{touch-action:manipulation}
 <div class="toast" id="toast"></div>
 <datalist id="dl-event"></datalist><datalist id="dl-grape"></datalist><datalist id="dl-country"></datalist><datalist id="dl-region"></datalist>
 
-<script>var BUILD = 'v3.18';</script>
-<script src="logic.js?v=3.18"></script>
-<script src="store.js?v=3.18"></script>
-<script src="google.js?v=3.18"></script>
-<script src="lexicon.js?v=3.18"></script>
-<script src="d3data.js?v=3.18"></script>
-<script src="app.js?v=3.18"></script>
-<script src="app2.js?v=3.18"></script>
-<script src="dash.js?v=3.18"></script>
+<script>var BUILD = 'v3.19';</script>
+<script src="logic.js?v=3.19"></script>
+<script src="store.js?v=3.19"></script>
+<script src="google.js?v=3.19"></script>
+<script src="lexicon.js?v=3.19"></script>
+<script src="d3data.js?v=3.19"></script>
+<script src="app.js?v=3.19"></script>
+<script src="app2.js?v=3.19"></script>
+<script src="dash.js?v=3.19"></script>
 <script>
 function openSettings(){ Sync.preload(); paintGoogle(); paintThemeSeg(); $('settings').classList.add('show'); }
 document.addEventListener('click', function(e){ if (e.target.closest('.opensettings')) { e.preventDefault(); openSettings(); } });
