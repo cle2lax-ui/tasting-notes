@@ -795,7 +795,7 @@ function dashPdf() {
     function panel(x, y, w, h, eb, title) {
       fill(DP.card); stroke(DP.line, .6); D.roundedRect(x, y, w, h, 7, 7, 'FD');
       font('b', 6.2, DP.muted); D.setCharSpace(.9); txt(eb.toUpperCase(), x + 11, y + 14); D.setCharSpace(0);
-      if (title) { font('serif', 10.5, DP.ink); txt(title, x + 11, y + 28); }
+      if (title) { var tz = 10.5; font('serif', tz, DP.ink); while (tz > 8 && D.getTextWidth(T(title)) > w - 22) { tz -= 0.25; font('serif', tz, DP.ink); } txt(fit(title, w - 22), x + 11, y + 28); }   // titles never run past the box
       return { x: x + 11, y: y + (title ? 38 : 24), w: w - 22, b: y + h - 9 };
     }
     function bars(P, rows, labW, valW, rowH) {                          // rows: [label, fraction, value text, color]
@@ -1001,7 +1001,7 @@ function dashPdf() {
         font('n', 6.6, DP.ink2); D.splitTextToSize(T('Tasted from: ' + (h.at.join(', ') || '–')), wl - 30).forEach(function (l) { txt(l, P.x + 8, y3b); y3b += lineH; });
         if (h.pick.length) { font('n', 6.6, DP.sig); D.splitTextToSize(T('Classic homes to try: ' + h.pick.join(', ')), wl - 30).forEach(function (l) { txt(l, P.x + 8, y3b); y3b += lineH; }); }
         y3b += 6; });
-      P = panel(M + wl + 8, yy2, wr, hC, 'Grapes to taste next', 'The most important D3 grapes not yet logged');
+      P = panel(M + wl + 8, yy2, wr, hC, 'Grapes to taste next', 'Top D3 grapes not yet logged');
       var y3c = P.y + 2; GD.next.forEach(function (x, i) { fill(x.red ? REDC : WHC); D.circle(P.x + 5, y3c - 2.6, 5, 'F'); font('b', 6.4, x.red ? '#FFFFFF' : DP.ink); txt(String(i + 1), P.x + 5, y3c - .4, { align: 'center' });
         font('b', 7.8, DP.ink); txt(x.name, P.x + 15, y3c); font('n', 6.2, DP.muted); txt(fit('in ' + x.n + ' D3 appellation' + (x.n === 1 ? '' : 's'), P.w - 15 - D.getTextWidth(T(x.name)) - 8), P.x + P.w, y3c, { align: 'right' });
         font('n', 6.6, DP.ink2); txt(fit('Try: ' + x.place + (x.prod ? ' · ' + x.prod : ''), P.w - 15), P.x + 15, y3c + 9); y3c += 24; });
@@ -1166,4 +1166,4 @@ function deduceCardHTML(w) {
   } else line = 'The wine' + (g ? ' (' + esc(g.label) + ')' : '') + ' isn’t among the grapes this trainer knows yet.';
   return '<div class="ded-card"><h6>What your note pointed to</h6>' + dedListHTML(list, w, 3, idx >= 0 && idx < 3 ? key : null) + '<p class="ded-sum">' + line + '</p></div>';
 }
-/*build*/(window.__V = window.__V || {})['dash'] = 'v3.23';
+/*build*/(window.__V = window.__V || {})['dash'] = 'v3.24';
