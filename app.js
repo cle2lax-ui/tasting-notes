@@ -1,5 +1,5 @@
 /* Tasting Notes 2 — Taste view, Lexicon sheet, shared helpers. Data layer: logic.js, store.js, google.js. */
-var VERSION_LABEL = 'v3.10';
+var VERSION_LABEL = 'v3.11';
 var S = {}, ALL = [], WINES = [], LISTS = {};
 var rec = {}, orig = null, dirty = false, view = 'taste';
 var DRAFT_KEY = 'btn2-draft', NB_KEY = 'btn2-notebook';
@@ -405,7 +405,7 @@ function label() { var d = rec.date ? rec.date.split('-') : null; return (d ? (+
 function paintId() {
   $('idWine').textContent = 'Wine ' + (rec.wineNo || '?');
   $('idSub').textContent = [dateNice(rec.date), rec.event].filter(Boolean).join(' · ');
-  var st = $('state'); st.className = 'state' + (dirty ? ' dirty' : ''); st.textContent = dirty ? 'Unsaved' : orig ? 'Saved' : 'New'; $('saveBtn').classList.toggle('quiet', !dirty);
+  var st = $('state'); st.className = 'state' + (dirty ? ' dirty' : ''); st.textContent = dirty ? 'Unsaved' : orig ? 'Saved' : 'New'; 
 }
 function touch(quiet) { dirty = true; paintId(); if (!quiet) paintStages(); clearTimeout(touch.t); touch.t = setTimeout(keepDraft, 300); }   // the draft is written once typing pauses
 function keepDraft() { clearTimeout(touch.t); touch.t = 0; if (dirty) store(DRAFT_KEY, { rec: rec, orig: orig, t: Date.now() }); }
@@ -423,7 +423,32 @@ $('cUp').onclick = function () { rec.wineNo = (+rec.wineNo || 0) + 1; $('cNo').t
 $('cDn').onclick = function () { rec.wineNo = Math.max(1, (+rec.wineNo || 1) - 1); $('cNo').textContent = rec.wineNo; touch(); };
 function newWine() { guard('Start a new wine?').then(function (go) { if (!go) return; var d = today(), ev = rec.date === d ? rec.event : ''; clearDraft(); show({ date: d, wineNo: nextNo(d), event: ev || '' }, null, false); sheet('changeSheet', false); window.scrollTo(0, 0); toast('New wine: ' + label()); }); }
 $('cNew').onclick = newWine;
-$('newBtn').onclick = newWine;   // v2.66: New Wine in the bar, so a new wine can start at any time
+/* v3.11: start a new wine at any saved date or event (it takes the next wine number there) */
+function startAt(d, ev) {
+  return guard('Start a new wine?').then(function (go) {
+    if (!go) return false; clearDraft(); show({ date: d, wineNo: nextNo(d), event: ev || '' }, null, false);
+    sheet('addSheet', false); sheet('changeSheet', false); if (window.setView) setView('taste'); window.scrollTo(0, 0);
+    toast('New wine: ' + label() + (ev ? ' · ' + ev : '')); return true;
+  });
+}
+window.startAt = startAt;
+function paintAdd() {
+  var q = $('addQ').value.trim().toLowerCase(), groups = {}, keys = [], td = today();
+  ALL.forEach(function (w) { if (!w.ymd) return; var k = w.ymd; if (!groups[k]) { groups[k] = { d: w.ymd, ev: '', n: 0 }; keys.push(k); } var g = groups[k]; g.n++; if (w.event && !g.ev) g.ev = w.event; });
+  keys.sort(function (a, b) { return a < b ? 1 : a > b ? -1 : 0; });
+  var rows = keys.map(function (k) { return groups[k]; });
+  if (!groups[td]) rows.unshift({ d: td, ev: '', n: 0, today: true });
+  var h = rows.filter(function (g) { return !q || [dateNice(g.d), g.d, g.ev, g.today ? 'today' : ''].join(' ').toLowerCase().indexOf(q) >= 0; }).map(function (g) {
+    var nx = nextNo(g.d);
+    return '<button type="button" class="orow arow" data-ad="' + g.d + '" data-ev="' + esc(g.ev) + '"><b>' + esc(g.d === td ? 'Today · ' + dateNice(g.d) : dateNice(g.d)) + '</b>' +
+      '<span>' + esc([g.ev || (g.today ? 'A new tasting' : ''), g.n ? g.n + ' wine' + (g.n === 1 ? '' : 's') : ''].filter(Boolean).join(' · ')) + '</span><em>+ Wine ' + nx + '</em></button>';
+  }).join('');
+  $('addList').innerHTML = h || '<p class="hint">No dates match.</p>';
+}
+$('idAddTo').onclick = function () { $('addQ').value = ''; paintAdd(); sheet('addSheet'); };
+$('addDone').onclick = function () { sheet('addSheet', false); };
+$('addQ').addEventListener('input', paintAdd);
+$('addList').addEventListener('click', function (e) { var b = e.target.closest('[data-ad]'); if (b) startAt(b.getAttribute('data-ad'), b.getAttribute('data-ev')); });
 $('openQ').addEventListener('input', paintOpen);
 function paintOpen() {
   var q = $('openQ').value.trim().toLowerCase(), h = '', last = '';
@@ -447,7 +472,7 @@ function openWine(d, n) {
   }).catch(fail);
 }
 function save(force, next) {
-  if (PHOTO_BUSY) { var bb = next ? $('nextBtn') : $('saveBtn'); bb.disabled = true; bb.textContent = 'Adding photo…'; var lbl = next ? 'Save & Next Wine' : 'Save and View Entry';
+  if (PHOTO_BUSY) { var bb = next ? $('nextBtn') : $('saveBtn'); bb.disabled = true; bb.textContent = 'Adding photo…'; var lbl = next ? 'Save and Add Another Wine' : 'Save and View Note';
     PHOTO_BUSY.then(function () { bb.disabled = false; bb.textContent = lbl; save(force, next); }); return; }   // wait for the photo, then save it with the wine
   if (!rec.date) { toast('Choose a date first'); return; }
   if (!rec.wineNo) { toast('Set the wine number'); return; }
@@ -459,7 +484,7 @@ function save(force, next) {
     var sw = ALL.filter(function (x) { return x.id === r.id; })[0]; if (sw && next && window.findPrice) { findPrice(sw); findReviews(sw); }   // look up a retail price once the wine is revealed (the detail page does this itself)
     if (next) { var d = rec.date, ev = rec.event || '', saved = label(); show({ date: d, wineNo: nextNo(d), event: ev }, null, false); window.scrollTo(0, 0);
       if (!(window.saveMoment && saveMoment(sw, true, rec.wineNo))) toast('Saved ' + saved + ' · now Wine ' + rec.wineNo); }
-    else {                                         // Save and View Entry: open the wine's page in the Notebook
+    else {                                         // Save and View Note: open the wine's page in the Notebook
       var lb = label();
       if (sw) { setView('notebook'); openCard(sw); } 
       if (!(window.saveMoment && saveMoment(sw, false))) toast('Saved ' + lb);
@@ -561,4 +586,4 @@ document.addEventListener('pointerup', function () { setTimeout(function () { PD
     foldAbove(+st.getAttribute('data-i'), e.target);
   }, true);
 });
-/*build*/(window.__V = window.__V || {})['app'] = 'v3.10';
+/*build*/(window.__V = window.__V || {})['app'] = 'v3.11';
