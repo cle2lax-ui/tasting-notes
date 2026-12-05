@@ -26,7 +26,7 @@ function setData(all) {
   LISTS = { grape: pick(['gGrape', 'aGrape']), country: pick(['gCountry', 'aCountry']), region: pick(['gRegion', 'aRegion']), event: pick(['event']) };
   ['grape', 'country', 'region', 'event'].forEach(function (k) {
     var seen = {}, all = (LISTS[k] || []).concat(WSET_LISTS[k] || []).filter(function (v) { var key = answerKey(v); if (seen[key]) return false; seen[key] = 1; return true; });
-    $('dl-' + k).innerHTML = all.map(function (v) { return '<option value="' + esc(v) + '">'; }).join(''); });
+    $('dl-' + k).innerHTML = all.map(function (v) { var lb = k === 'region' && window.D3LBL ? D3LBL[answerKey(v)] : ''; return '<option value="' + esc(v) + '"' + (lb ? ' label="' + esc(lb) + '"' : '') + '>'; }).join(''); });
   if (view === 'notebook') renderNotebook();
   if (view === 'dash' && window.renderDash) renderDash();
   if (ALL.length && typeof rvSweepStart === 'function') rvSweepStart();
@@ -400,6 +400,7 @@ function cardHTML(w) {
   h += window.deduceCardHTML ? deduceCardHTML(w) : '';   // where the real grape sat on the list the note made
   h += '<div class="tc-guess">' + (w.open ? '<span>Tasted open</span><b class="op">Not scored</b>' : '<span>Blind Tasting Guess</span><b class="' + scoreBand(w.score) + '">' + (w.score === '' ? '–' : fmtScore(w.score) + '<small>/4</small>') + '</b>') + '</div>';
   h += reviewsHTML(w);
+  h += window.d3CardHTML ? d3CardHTML(w) : '';   // v3.17: the appellation, from the D3 grids
   h += '</div></div>';
   h += '<footer class="tc-foot">' + (w.ymd ? '<button type="button" class="btn pri addto" data-addto="' + w.ymd + '" data-ev="' + esc(w.event || '') + '"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>Add a New Wine to this Date</button>' : '') + (w.ymd ? '<button type="button" class="btn" data-edit="' + w.ymd + '|' + w.wineNo + '"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 2.5l3 3L6 13H3v-3z"/></svg>Edit</button>' : '') + '<button type="button" class="btn" data-pdf1="' + esc(w.id) + '"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10V2M5 4.8L8 2l3 2.8M4.5 7H3.5v7h9V7h-1"/></svg>Share PDF</button><button type="button" class="btn danger" data-del="' + esc(w.id) + '"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5"/></svg>Delete</button></footer></article>';
   return h;
@@ -466,6 +467,18 @@ function pdfCard(D, w, x, y, W, draw, K, img) {
     if (p.m) { font('Archivo', 'normal', 8, PC.ink); D.splitTextToSize(pdfText(p.m), LW).forEach(function (line) { txt(line, x, ly); ly += 10.4 * K; }); }
     ly += 4.5 * K;
   });
+  // left, under the note: the appellation guide (v3.17)
+  var d3a = window.d3Find && String(w.aRegion || '').trim() ? d3Find(w.aRegion, w.aCountry) : null;
+  if (d3a) {
+    ly += 3 * K; if (draw) { D.setDrawColor(PC.line); D.setLineWidth(.6 * K); D.line(x, ly - 6 * K, x + LW, ly - 6 * K); }
+    font('Archivo', 'bold', 6, PC.sig); txt('APPELLATION GUIDE', x, ly + 2 * K, { charSpace: 1 }); ly += 11.5 * K;
+    font('Archivo', 'bold', 8.6, PC.ink); txt(pdfText(d3a.name + (d3a.level ? '  ·  ' + d3a.level : '')), x, ly); ly += 9.6 * K;
+    font('Archivo', 'normal', 6.8, PC.muted); txt(pdfText(d3Path(d3a).join('  >  ')), x, ly); ly += 10.5 * K;
+    d3Fields(d3a).forEach(function (f) {
+      font('Archivo', 'bold', 5.6, PC.muted); txt(f[0].toUpperCase(), x, ly, { charSpace: .6 }); ly += 8 * K;
+      font('Archivo', 'normal', 7.4, PC.ink); D.splitTextToSize(pdfText(f[1]), LW).forEach(function (line) { txt(line, x, ly); ly += 9.6 * K; }); ly += 2.6 * K;
+    });
+  }
   // right: fingerprint, structure, guess and actual
   var rx = x + LW + 22 * K, RW = W - LW - 22 * K, ry = top + 4 * K;
   var sx = rx, sy = ry + 6 * K;
@@ -664,6 +677,64 @@ function dailyCheck(reg) {
 }
 (function () { var w = ''; try { w = sessionStorage.getItem('btn-updated') || ''; sessionStorage.removeItem('btn-updated'); } catch (e) {}
   if (w) setTimeout(function () { toast('Updated to Tasting Notes ' + VERSION_LABEL + (dirty ? '. Your note is right where you left it' : '')); }, 1500); })();
+/* ====================================================================== v3.17 D3 appellation guide (Steve's D3 grids: 901 appellations) */
+var D3I = null, D3LBL = {};
+function d3On() { return !!window.D3G; }
+function d3Study() { return recall('btn-d3study') === true; }   // climate, soil and D3 facts: off unless turned on in Settings
+function d3Index() {
+  if (D3I) return D3I; D3I = {}; if (!d3On()) return D3I;
+  D3G.rows.forEach(function (r, i) { [r[4]].concat(r[5] || []).forEach(function (n) { var k = regionKey(n); if (k) (D3I[k] = D3I[k] || []).push(i); }); });
+  return D3I;
+}
+function d3Obj(r) { return { country: D3G.countries[r[0]], region: r[1], sub: r[2], area: r[3], name: r[4], alts: r[5] || [], level: r[6], climate: r[7], soil: r[8], grapes: r[9], styles: r[10], facts: r[11], producers: r[12] }; }
+function d3Hits(region) {
+  var k = regionKey(region); if (!k || !d3On()) return [];
+  var I = d3Index(), hits = I[k] || I[{ tokaj: 'tokaji', 'tokaj hegyalja': 'tokaji' }[k]];
+  if (!hits) [k + ' valley', k.replace(/ valley$/, ''), k + ' district', k.replace(/ district$/, '')].forEach(function (a) { if (!hits && a !== k && I[a]) hits = I[a]; });
+  if (!hits && typeof regionNode === 'function') { var n = regionNode(region); if (n && n.name && I[regionKey(n.name)]) hits = I[regionKey(n.name)]; }
+  return hits || [];
+}
+// the appellation a wine comes from: its region, checked against its country when there is one
+function d3Find(region, country) {
+  var hits = d3Hits(region); if (!hits.length) return null;
+  var ck = answerKey(country || '');
+  if (ck) { var m = hits.filter(function (i) { return answerKey(D3G.countries[D3G.rows[i][0]]) === ck; }); return m.length ? d3Obj(D3G.rows[m[0]]) : null; }
+  return d3Obj(D3G.rows[hits[0]]);
+}
+function d3Country(region) {                                 // a region's country, only when the grid is sure
+  var hits = d3Hits(region); if (!hits.length) return '';
+  var cs = hits.map(function (i) { return D3G.countries[D3G.rows[i][0]]; }).filter(function (c, j, a) { return a.indexOf(c) === j; });
+  return cs.length === 1 ? cs[0] : '';
+}
+function d3Path(a) { return [a.country, a.region, a.sub, a.area].filter(function (x, j, arr) { return x && !/^Regional appellations$/i.test(x) && arr.indexOf(x) === j; }); }
+function d3Fields(a) {
+  var f = [['Main grapes', a.grapes], ['Styles', a.styles], ['Benchmark producers', a.producers]];
+  if (d3Study()) f = [['Climate', a.climate], ['Soil & terroir', a.soil]].concat(f).concat([['D3 facts to know', a.facts]]);
+  return f.filter(function (x) { return x[1]; });
+}
+function d3CardHTML(w) {
+  if (!String(w.aRegion || '').trim()) return '';
+  var a = d3Find(w.aRegion, w.aCountry); if (!a) return '';
+  return '<div class="d3g"><h6>Appellation guide</h6><div class="d3h"><b>' + esc(a.name) + '</b>' + (a.level ? '<span class="lv">' + esc(a.level) + '</span>' : '') + '</div>' +
+    '<div class="d3p">' + d3Path(a).map(esc).join(' <i>›</i> ') + '</div><dl>' + d3Fields(a).map(function (x) { return '<dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join('') + '</dl>' +
+    (d3Study() ? '' : '<p class="d3more">Climate, soil and D3 facts: turn on D3 study notes in Settings.</p>') + '</div>';
+}
+// every appellation joins the Region suggestions, labeled with where it is
+if (d3On()) {
+  var d3names = [];
+  D3G.rows.forEach(function (r) { var lbl = [r[1], D3G.countries[r[0]]].filter(Boolean).join(' · '); [r[4]].concat(r[5] || []).forEach(function (n) { var k = answerKey(n); if (!k || D3LBL[k]) return; D3LBL[k] = lbl; d3names.push(n); }); });
+  WSET_LISTS.region = (WSET_LISTS.region || []).concat(d3names);
+}
+// picking a region fills in an empty country beside it
+document.addEventListener('change', function (e) {
+  var k = e.target.getAttribute && e.target.getAttribute('data-k'); if (!k || !/^[ga]Region$/.test(k) || !d3On()) return;
+  var ck = k.charAt(0) + 'Country'; if (String(rec[ck] || '').trim()) return;
+  var c = d3Country(e.target.value); if (!c) return;
+  rec[ck] = c; var inp = document.querySelector('input[data-k="' + ck + '"]'); if (inp) inp.value = c;
+  paintScore(); touch(true);
+});
+$('d3Study').checked = d3Study();
+$('d3Study').addEventListener('change', function () { store('btn-d3study', this.checked); toast(this.checked ? 'D3 study notes on' : 'D3 study notes off'); });
 /*build*/(window.__V = window.__V || {})['app2'] = 'v2.14';
 
 document.addEventListener('click', function (e) { if (e.target.closest('[data-go="taste"]')) { setView('taste'); window.scrollTo(0, 0); } });
@@ -1244,4 +1315,4 @@ document.addEventListener('click', function (e) {
   flightSummary(ALL.filter(function (x) { return k[0] === 'd' ? x.ymd === v : (x.event || '') === v; }).sort(function (a, b) { return (a.ymd || '').localeCompare(b.ymd || '') || a.wineNo - b.wineNo; }));
 });
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var o = document.querySelector('.mo.show'); if (o) o.close(); } });
-/*build*/(window.__V = window.__V || {})['app2'] = 'v3.16';
+/*build*/(window.__V = window.__V || {})['app2'] = 'v3.17';

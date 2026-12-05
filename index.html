@@ -1304,6 +1304,17 @@ html{touch-action:manipulation}
 @media (max-width:374px){ .nb-title h2{font-size:23px;white-space:nowrap} }
 @media (min-width:900px){ .nb-title .in{max-width:980px} }
 
+/* v3.17 D3 appellation guide on the wine page */
+.d3g{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.d3h{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px}
+.d3h b{font:700 19px/1.15 var(--serif)}
+.d3h .lv{font-size:12px;font-weight:700;color:var(--sig);background:var(--sig-tint);border-radius:9px;padding:3px 8px}
+.d3p{color:var(--muted);font-size:13px;margin:5px 0 10px}
+.d3p i{font-style:normal;color:var(--faint);margin:0 2px}
+.d3g dl{margin:0;display:grid;gap:3px}
+.d3g dt{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:8px}
+.d3g dd{margin:0;font-size:14px;line-height:1.4;color:var(--ink)}
+.d3more{margin:12px 0 0;font-size:12.5px;color:var(--muted)}
 </style>
 </head>
 <body data-view="notebook">
@@ -1431,10 +1442,15 @@ html{touch-action:manipulation}
     <p class="about" id="tvState" style="margin:8px 2px 0"></p>
   </section>
   <section>
+    <h3 class="eyebrow">D3 Appellation Guide</h3>
+    <p>Wine pages and PDFs show the appellation from the D3 grids: where it sits, its main grapes, styles and benchmark producers.</p>
+    <label class="chk"><input type="checkbox" id="d3Study"> Also show D3 study notes (climate, soil, D3 facts)</label>
+  </section>
+  <section>
     <h3 class="eyebrow">Appearance</h3>
     <div class="thrRow"><span>Light or Dark</span><div class="seg" id="themeSeg"><button type="button" class="opt" data-t="auto">Automatic</button><button type="button" class="opt" data-t="light">Light</button><button type="button" class="opt" data-t="dark">Dark</button></div></div><p class="about" style="margin:8px 2px 0">Automatic follows your iPhone, iPad or computer setting.</p>
   </section>
-  <p class="about" style="margin:18px 4px 0">Tasting Notes v3.16. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
+  <p class="about" style="margin:18px 4px 0">Tasting Notes v3.17. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
 </div></div>
 
 <div class="welcome" id="welcome" role="dialog" aria-labelledby="wTitle"><div class="wc">
@@ -1470,14 +1486,15 @@ html{touch-action:manipulation}
 <div class="toast" id="toast"></div>
 <datalist id="dl-event"></datalist><datalist id="dl-grape"></datalist><datalist id="dl-country"></datalist><datalist id="dl-region"></datalist>
 
-<script>var BUILD = 'v3.16';</script>
-<script src="logic.js?v=3.16"></script>
-<script src="store.js?v=3.16"></script>
-<script src="google.js?v=3.16"></script>
-<script src="lexicon.js?v=3.16"></script>
-<script src="app.js?v=3.16"></script>
-<script src="app2.js?v=3.16"></script>
-<script src="dash.js?v=3.16"></script>
+<script>var BUILD = 'v3.17';</script>
+<script src="logic.js?v=3.17"></script>
+<script src="store.js?v=3.17"></script>
+<script src="google.js?v=3.17"></script>
+<script src="lexicon.js?v=3.17"></script>
+<script src="d3data.js?v=3.17"></script>
+<script src="app.js?v=3.17"></script>
+<script src="app2.js?v=3.17"></script>
+<script src="dash.js?v=3.17"></script>
 <script>
 function openSettings(){ Sync.preload(); paintGoogle(); paintThemeSeg(); $('settings').classList.add('show'); }
 document.addEventListener('click', function(e){ if (e.target.closest('.opensettings')) { e.preventDefault(); openSettings(); } });
