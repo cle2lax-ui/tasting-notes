@@ -222,7 +222,7 @@ function lw(v) { return nice(v).toLowerCase(); }
    Each assessed term is stated as a sentence ("The acidity is Medium Plus.") with the SAT term capitalized;
    descriptors are grouped by where they come from (primary, secondary, tertiary) using the Lexicon;
    the taster's own comments follow in the same voice. */
-function andList(a) { a = a.filter(Boolean); return a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
+function andList(a) { a = a.filter(Boolean); return a.length < 2 ? (a[0] || '') : a.length === 2 ? a[0] + ' and ' + a[1] : a.slice(0, -1).join(', ') + ', and ' + a[a.length - 1]; }   // v3.30: serial comma for three or more
 function term(v) { return nice(v); }                                   // SAT terms keep their capitals: Pale, Medium Plus, Off-Dry
 var RIPE = { 'unripe fruit': 'Unripe', 'ripe fruit': 'Ripe', 'dried fruit': 'Dried', 'cooked fruit': 'Cooked' };
 var ORIGIN_WORD = { p: 'primary', s: 'secondary', t: 'tertiary' };
@@ -273,7 +273,7 @@ function descParts(raw, noun) {                                        // noun: 
   var list = '';
   if (used.length > 1 || (used.length === 1 && used[0] !== 'p')) {
     var parts = used.map(function (o, i) { return ORIGIN_WORD[o] + ' ' + noun + ' of ' + andList(groups[i]); });
-    list = parts.length === 1 ? parts[0] : parts.slice(0, -1).join('; ') + '; and ' + parts[parts.length - 1];
+    list = parts.length === 1 ? parts[0] : parts.length === 2 ? parts[0] + ' and ' + parts[1] : parts.slice(0, -1).join('; ') + '; and ' + parts[parts.length - 1];   // semicolons only when three groups carry their own commas
   } else if (used.length) list = noun + ' of ' + andList(groups[0]);
   if (simple && list) list = 'simple ' + list;
   return { list: list, own: own, ripe: ripe, simple: simple && !list, words: words, types: used };
@@ -379,7 +379,7 @@ function prose(w) {
   if (same && arL.length) {
     var onNose = {}; arL.forEach(function (x) { onNose[x.toLowerCase()] = 1; });
     var extra = uniq(fl.filter(function (x) { return !isSame(x); }).map(word)).filter(function (x) { return !onNose[x.toLowerCase()]; });
-    P.push('The Palate confirms the Nose (flavors of ' + arL.join(', ') + ')' + (extra.length ? ', and additional flavors of ' + extra.join(', ') : '') + '.');
+    P.push('The Palate confirms the Nose (flavors of ' + andList(arL) + ')' + (extra.length ? ', and additional flavors of ' + andList(extra) : '') + '.');
   } else { var fs = descSentences(same ? [String(w.aromas || ''), more].filter(Boolean).join(', ') : more, 'flavors'); if (fs) P.push(fs); }
   if (w.palate) P.push(sent(w.palate));                                 // other observations (texture, pétillance…)
   if (w.finish) P.push('The finish is ' + term(w.finish) + '.');
@@ -1358,4 +1358,4 @@ document.addEventListener('click', function (e) {
   flightSummary(ALL.filter(function (x) { return k[0] === 'd' ? x.ymd === v : (x.event || '') === v; }).sort(function (a, b) { return (a.ymd || '').localeCompare(b.ymd || '') || a.wineNo - b.wineNo; }));
 });
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var o = document.querySelector('.mo.show'); if (o) o.close(); } });
-/*build*/(window.__V = window.__V || {})['app2'] = 'v3.29';
+/*build*/(window.__V = window.__V || {})['app2'] = 'v3.30';
