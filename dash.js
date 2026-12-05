@@ -762,13 +762,13 @@ function consistencyData(B) {
   if (!rows.length) return null;
   var ok = rows.filter(function (r) { return r.ok; }), bad = rows.filter(function (r) { return !r.ok; });
   var rp = function (list) { var s = 0, n = 0; list.forEach(function (r) { var p = wPts(r.w)[2]; if (p !== null) { s += p; n++; } }); return n ? [s, n] : null; }, a = rp(ok), b = rp(bad);
-  var note = bad.length ? 'They didn’t fit on ' + bad.length + ' wine' + (bad.length === 1 ? '' : 's') + ', e.g. ' + bad.slice(-2).reverse().map(function (r) { return r.app + ' with ' + String(r.w.gGrape).split(',')[0].trim() + ' (' + r.app + ' is ' + r.main.join(', ') + ')'; }).join('; ') + '.' : 'Every grape you named is a main grape of the region you named. Good deduction discipline.';
+  var note = bad.length ? 'They didn’t fit on ' + bad.length + ' wine' + (bad.length === 1 ? '' : 's') + ', e.g. ' + bad.slice(-2).reverse().map(function (r) { return r.app + ' with ' + String(r.w.gGrape).split(',')[0].trim() + ' (' + r.app + ' is ' + r.main.join(', ') + ')'; }).join('; ') + '.' : 'Every grape you guessed is a main grape of the region you guessed, so your calls hang together; the misses come from reading the wine, not from mismatched guesses.';
   if (a && b) note += ' Region points when they fit: ' + half(a[0]) + ' of ' + a[1] + '; when they didn’t: ' + half(b[0]) + ' of ' + b[1] + '.';
   return { ok: ok.length, n: rows.length, note: note };
 }
 function guessConsistency(B) {
   var C = consistencyData(B); if (!C) return '';
-  return '<h4 class="db-h4">Do your guesses fit together?</h4><div class="db-bars">' + bar('Grape fits region', C.ok / C.n, C.ok + ' of ' + C.n + ' · ' + pct(C.ok, C.n) + '%', C.ok / C.n < 0.7 ? 'gold' : '') + '</div>' + coach(C.note);
+  return '<h4 class="db-h4">Do your guesses fit together?</h4><p class="db-sub">Not whether you were right, but whether the grape you guessed is grown in the region you guessed (e.g. Tempranillo with Rioja), so your deduction holds together.</p><div class="db-bars">' + bar('Guesses agree', C.ok / C.n, C.ok + ' of ' + C.n + ' · ' + pct(C.ok, C.n) + '%', C.ok / C.n < 0.7 ? 'gold' : '') + '</div>' + coach(C.note);
 }
 /*build*/(window.__V = window.__V || {})['dash'] = 'v2.71';
 
@@ -1011,8 +1011,8 @@ function dashPdf() {
     var CD = window.consistencyData ? consistencyData(B) : null, OD = window.originData ? originData(B) : null;
     if (CD || OD) {
       var hD = Math.max(96, Math.min(PH - 26 - yy2, 130)), hw = (CW - 8) / 2;
-      if (CD) { P = panel(M, yy2, hw, hD, 'Do your guesses fit together?', 'Your grape guess against the region you named');
-        var yc = bars(P, [['Grape fits region', CD.ok / CD.n, CD.ok + ' of ' + CD.n + ' · ' + pct(CD.ok, CD.n) + '%', CD.ok / CD.n < 0.7 ? CH.gold : CH.red]], 70, 62, 13); note(P, CD.note, yc + 6, 6.4); }
+      if (CD) { P = panel(M, yy2, hw, hD, 'Do your guesses fit together?', 'Is your guessed grape grown in your guessed region?');
+        var yc = bars(P, [['Guesses agree', CD.ok / CD.n, CD.ok + ' of ' + CD.n + ' · ' + pct(CD.ok, CD.n) + '%', CD.ok / CD.n < 0.7 ? CH.gold : CH.red]], 70, 62, 13); note(P, CD.note, yc + 6, 6.4); }
       if (OD) { P = panel(M + (CD ? hw + 8 : 0), yy2, CD ? hw : CW, hD, 'Grape accuracy by climate', 'Climate of the wine’s actual appellation');
         var yo = bars(P, OD.rows.map(function (r) { return [r[0], r[1], r[2], r[3] ? CH.gold : CH.red]; }), 70, 62, 13); if (OD.note) note(P, OD.note, yo + 4, 6.2); }
     }
@@ -1166,4 +1166,4 @@ function deduceCardHTML(w) {
   } else line = 'The wine' + (g ? ' (' + esc(g.label) + ')' : '') + ' isn’t among the grapes this trainer knows yet.';
   return '<div class="ded-card"><h6>What your note pointed to</h6>' + dedListHTML(list, w, 3, idx >= 0 && idx < 3 ? key : null) + '<p class="ded-sum">' + line + '</p></div>';
 }
-/*build*/(window.__V = window.__V || {})['dash'] = 'v3.24';
+/*build*/(window.__V = window.__V || {})['dash'] = 'v3.25';
