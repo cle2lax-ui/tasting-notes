@@ -598,15 +598,25 @@ function words(W) {
 function coverage(W) {
   var cn = {}; W.forEach(function (w) { var c = String(w.aCountry || '').trim(); if (!c) return; var k = answerKey(c), hit = D3_COUNTRIES.filter(function (d) { return answerKey(d) === k; })[0]; if (hit) cn[hit] = (cn[hit] || 0) + 1; });
   var mx = Math.max.apply(null, [1].concat(Object.keys(cn).map(function (k) { return cn[k]; }))), got = Object.keys(cn).length;
+  var AC = window.d3Coverage ? d3Coverage(W) : { total: 0 };
   var tiles = D3_COUNTRIES.slice().sort(function (a, b) { return (cn[b] || 0) - (cn[a] || 0); }).map(function (c) { var n = cn[c] || 0, lvl = n ? Math.min(4, Math.ceil(n / mx * 4)) : 0;
-    return '<div class="db-ct c' + lvl + '"><span>' + flagSvg(c, 12) + c + '</span><b>' + n + '</b></div>'; }).join('');
+    return '<div class="db-ct c' + lvl + '"><span>' + flagSvg(c, 12) + c + '</span><b>' + n + '</b>' + (AC.total ? '<small>' + (AC.byC[c] || 0) + ' of ' + (AC.totC[c] || 0) + '</small>' : '') + '</div>'; }).join('');
   var st = {}; W.forEach(function (w) { var s = wStyle(w); st[s] = (st[s] || 0) + 1; });
   var order = [['Red', 'Still red', 'sr'], ['White', 'Still white', 'sw2'], ['Rosé', 'Rosé', 'sro'], ['Sparkling', 'Sparkling', 'ssp'], ['Fortified', 'Fortified', 'sfo'], ['Sweet', 'Sweet', 'ssw']];
   var seg = '<div class="db-styles">' + order.filter(function (o) { return st[o[0]]; }).map(function (o) { return '<i class="' + o[2] + '" style="flex:' + st[o[0]] + ' 1 0"><span>' + o[1] + ' ' + st[o[0]] + '</span></i>'; }).join('') + '</div>';
   var none = order.filter(function (o) { return !st[o[0]] && o[0] !== 'Rosé'; }).map(function (o) { return o[1]; });
   var gaps = []; if (!st.Sparkling) gaps.push('D4'); if (!st.Fortified) gaps.push('D5');
   var note = order.filter(function (o) { return st[o[0]]; }).map(function (o) { return o[1] + ' ' + st[o[0]]; }).join(' · ') + (none.length ? ' · ' + none.map(function (x) { return x + ' 0'; }).join(' · ') : '') + '.' + (gaps.length ? ' ' + gaps.join(' and ') + (gaps.length > 1 ? ' have' : ' has') + ' no tastings logged yet.' : '');
-  return card('db-wide', 'Diploma coverage', 'D3 countries and styles you’ve tasted<span class="db-hn">' + got + ' of 16 countries</span>', '<div class="db-cts">' + tiles + '</div>' + seg + '<p class="db-sub">' + note + '</p>');
+  var apr = '';
+  if (AC.total) {                                              // regions: the appellations you've tasted out of each region's total in the grids
+    var rows = Object.keys(AC.byR).sort(function (a, b) { return AC.byR[b] - AC.byR[a] || AC.byR[b] / AC.totR[b] - AC.byR[a] / AC.totR[a] || a.localeCompare(b); });
+    var rowH = function (rk) { var p = rk.split('|'), n = AC.byR[rk], t = AC.totR[rk];
+      return '<div class="db-ar"><span>' + flagSvg(p[0], 12) + esc(p[1]) + '<em>' + esc(AC.names[rk].join(', ')) + '</em></span><span class="t"><i style="width:' + (100 * n / t).toFixed(1) + '%"></i></span><b>' + n + ' of ' + t + '</b></div>'; };
+    apr = '<div class="db-apr"><h5>Appellations by region</h5>' + (rows.length ? rows.slice(0, 6).map(rowH).join('') + (rows.length > 6 ? '<details><summary>Show all ' + rows.length + ' regions</summary><div>' + rows.slice(6).map(rowH).join('') + '</div></details>' : '') :
+      '<p class="db-sub">Appellations appear here once a wine’s actual region is filled in.</p>') + '</div>';
+  }
+  return card('db-wide', 'Diploma coverage', 'D3 countries, appellations and styles you’ve tasted<span class="db-hn">' + got + ' of 16 countries' + (AC.total ? ' · ' + AC.n + ' of ' + AC.total + ' appellations' : '') + '</span>',
+    '<div class="db-cts">' + tiles + '</div>' + (AC.total ? '<p class="db-sub">Big number: wines tasted. Small: appellations tasted of the D3 total.</p>' : '') + seg + '<p class="db-sub">' + note + '</p>' + apr);
 }
 
 /* ---- Dashboard events */
@@ -752,7 +762,8 @@ function dashPdf() {
     var cov = {}; W.forEach(function (w) { var k = answerKey(String(w.aCountry || '')), hit = D3_COUNTRIES.filter(function (d) { return answerKey(d) === k; })[0]; if (hit) cov[hit] = (cov[hit] || 0) + 1; });
     var got = Object.keys(cov).length, cmx = Math.max.apply(null, [1].concat(Object.keys(cov).map(function (k) { return cov[k]; })));
     P = panel(M, y4, CW, h4, 'Diploma coverage', 'D3 countries and styles you’ve tasted');
-    font('b', 7.4, DP.ink2); txt(got + ' of 16 countries', P.x + P.w, P.y - 10, { align: 'right' });
+    var ACp = window.d3Coverage ? d3Coverage(W) : { total: 0 };
+    font('b', 7.4, DP.ink2); txt(got + ' of 16 countries' + (ACp.total ? '  ·  ' + ACp.n + ' of ' + ACp.total + ' appellations' : ''), P.x + P.w, P.y - 10, { align: 'right' });
     var tw8 = (P.w - 7 * 4) / 8, CL = ['#FFFFFF', '#FDE2EA', '#F7A6BD', '#DB4772', '#A8143F'];
     D3_COUNTRIES.slice().sort(function (a, b) { return (cov[b] || 0) - (cov[a] || 0); }).forEach(function (c, i) { var x = P.x + (i % 8) * (tw8 + 4), yy = P.y - 4 + Math.floor(i / 8) * 19, v = cov[c] || 0, lvl = v ? Math.min(4, Math.ceil(v / cmx * 4)) : 0;
       if (lvl) rect(x, yy, tw8, 16, CL[lvl], 3); else { stroke('#DDD3C5', .6); D.setLineDashPattern([1.5, 1.5], 0); D.roundedRect(x, yy, tw8, 16, 3, 3, 'S'); D.setLineDashPattern([], 0); }
@@ -970,4 +981,4 @@ function deduceCardHTML(w) {
   } else line = 'The wine' + (g ? ' (' + esc(g.label) + ')' : '') + ' isn’t among the grapes this trainer knows yet.';
   return '<div class="ded-card"><h6>What your note pointed to</h6>' + dedListHTML(list, w, 3, idx >= 0 && idx < 3 ? key : null) + '<p class="ded-sum">' + line + '</p></div>';
 }
-/*build*/(window.__V = window.__V || {})['dash'] = 'v3.17';
+/*build*/(window.__V = window.__V || {})['dash'] = 'v3.18';

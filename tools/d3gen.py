@@ -1,6 +1,8 @@
 import json,re,sys
 rows=json.load(open('raw.json'))
 C=[]; out=[]
+# the workbook's Region column cuts some names off at 10 letters
+FIX={'Northern A':'Northern Argentina','South Easte':'South Eastern Australia','Niederöste':'Niederösterreich','Northern C':'Northern Chile','Northern G':'Northern Greece','North Islan':'North Island','Northern P':'Northern Portugal','Western Ca':'Western Cape'}
 def cl(s):
     s=(s or '').strip()
     return '' if s in ('—','-','–') else s
@@ -12,6 +14,7 @@ for r in rows:
     c=r[0]
     if c not in C: C.append(c)
     reg,sub,ar=cl(r[1]),area(r[2]),area(r[3])
+    reg=FIX.get(reg,reg); reg=re.sub(r'(?<= )(Of|And|The)(?= )',lambda m:m.group(1).lower(),reg)
     if sub==reg: sub=''
     if ar in (sub,reg): ar=''
     name=cl(r[4])

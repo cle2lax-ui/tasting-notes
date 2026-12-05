@@ -680,19 +680,28 @@ function dailyCheck(reg) {
 /* ====================================================================== v3.17 D3 appellation guide (Steve's D3 grids: 901 appellations) */
 var D3I = null, D3LBL = {};
 function d3On() { return !!window.D3G; }
-function d3Study() { return recall('btn-d3study') === true; }   // climate, soil and D3 facts: off unless turned on in Settings
+function d3Study() { return recall('btn-d3study') !== false; }   // climate, soil and D3 facts: on unless turned off in Settings (v3.18)
 function d3Index() {
   if (D3I) return D3I; D3I = {}; if (!d3On()) return D3I;
   D3G.rows.forEach(function (r, i) { [r[4]].concat(r[5] || []).forEach(function (n) { var k = regionKey(n); if (k) (D3I[k] = D3I[k] || []).push(i); }); });
   return D3I;
 }
 function d3Obj(r) { return { country: D3G.countries[r[0]], region: r[1], sub: r[2], area: r[3], name: r[4], alts: r[5] || [], level: r[6], climate: r[7], soil: r[8], grapes: r[9], styles: r[10], facts: r[11], producers: r[12] }; }
+var D3ALIAS = { tokaj: 'tokaji', 'tokaj hegyalja': 'tokaji', tuscano: 'toscana', tuscany: 'toscana', dolomiti: 'vigneti delle dolomiti', napa: 'napa valley', sonoma: 'sonoma county' };
 function d3Hits(region) {
-  var k = regionKey(region); if (!k || !d3On()) return [];
-  var I = d3Index(), hits = I[k] || I[{ tokaj: 'tokaji', 'tokaj hegyalja': 'tokaji' }[k]];
-  if (!hits) [k + ' valley', k.replace(/ valley$/, ''), k + ' district', k.replace(/ district$/, '')].forEach(function (a) { if (!hits && a !== k && I[a]) hits = I[a]; });
-  if (!hits && typeof regionNode === 'function') { var n = regionNode(region); if (n && n.name && I[regionKey(n.name)]) hits = I[regionKey(n.name)]; }
-  return hits || [];
+  if (!d3On()) return [];
+  var I = d3Index(), raw = String(region || '').trim(); if (!raw) return [];
+  var one = function (txt) {                                   // one spelling, with the usual small differences
+    var k = regionKey(txt); if (!k) return null; if (I[k]) return I[k]; if (D3ALIAS[k] && I[D3ALIAS[k]]) return I[D3ALIAS[k]];
+    var alt = [k + ' valley', k.replace(/ valley$/, ''), k + ' county', k + ' district', k.replace(/ district$/, '')]; for (var a = 0; a < alt.length; a++) if (alt[a] !== k && I[alt[a]]) return I[alt[a]];
+    var c = k.replace(/\b(premier|1er|grand) cru\b|\bvieilles vignes\b/g, ' ').replace(/\s+/g, ' ').trim(); if (c && c !== k && I[c]) return I[c];
+    if (k.length >= 6) for (var x in I) if (Math.abs(x.length - k.length) <= 1 && levClose(x, k)) return I[x];   // one letter out ("Naossa")
+    return null;
+  };
+  var tries = [raw, raw.replace(/\s*\([^)]*\)\s*/g, ' ')].concat(raw.split(/\s*,\s*/));   // "Burgundy (Region level)", "Cornas, Upper Rhône"
+  for (var t = 0; t < tries.length; t++) { var h = one(tries[t]); if (h) return h; }
+  if (typeof regionNode === 'function') { var n = regionNode(raw); if (n && n.name && I[regionKey(n.name)]) return I[regionKey(n.name)]; }
+  return [];
 }
 // the appellation a wine comes from: its region, checked against its country when there is one
 function d3Find(region, country) {
@@ -717,7 +726,7 @@ function d3CardHTML(w) {
   var a = d3Find(w.aRegion, w.aCountry); if (!a) return '';
   return '<div class="d3g"><h6>Appellation guide</h6><div class="d3h"><b>' + esc(a.name) + '</b>' + (a.level ? '<span class="lv">' + esc(a.level) + '</span>' : '') + '</div>' +
     '<div class="d3p">' + d3Path(a).map(esc).join(' <i>›</i> ') + '</div><dl>' + d3Fields(a).map(function (x) { return '<dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join('') + '</dl>' +
-    (d3Study() ? '' : '<p class="d3more">Climate, soil and D3 facts: turn on D3 study notes in Settings.</p>') + '</div>';
+    '</div>';
 }
 // every appellation joins the Region suggestions, labeled with where it is
 if (d3On()) {
@@ -735,6 +744,18 @@ document.addEventListener('change', function (e) {
 });
 $('d3Study').checked = d3Study();
 $('d3Study').addEventListener('change', function () { store('btn-d3study', this.checked); toast(this.checked ? 'D3 study notes on' : 'D3 study notes off'); });
+// D3 coverage: the different appellations among these wines, by country and by region, against the grids' totals (v3.18)
+function d3Coverage(W) {
+  var out = { n: 0, total: d3On() ? D3G.rows.length : 0, byC: {}, totC: {}, byR: {}, totR: {}, names: {} }; if (!d3On()) return out;
+  D3G.rows.forEach(function (r) { var c = D3G.countries[r[0]], rk = c + '|' + r[1]; out.totC[c] = (out.totC[c] || 0) + 1; out.totR[rk] = (out.totR[rk] || 0) + 1; });
+  var seen = {};
+  W.forEach(function (w) {
+    if (!String(w.aRegion || '').trim()) return; var a = d3Find(w.aRegion, w.aCountry); if (!a) return;
+    var key = a.country + '|' + a.name; if (seen[key]) return; seen[key] = 1; out.n++;
+    var rk = a.country + '|' + a.region; out.byC[a.country] = (out.byC[a.country] || 0) + 1; out.byR[rk] = (out.byR[rk] || 0) + 1; (out.names[rk] = out.names[rk] || []).push(a.name);
+  });
+  return out;
+}
 /*build*/(window.__V = window.__V || {})['app2'] = 'v2.14';
 
 document.addEventListener('click', function (e) { if (e.target.closest('[data-go="taste"]')) { setView('taste'); window.scrollTo(0, 0); } });
@@ -1315,4 +1336,4 @@ document.addEventListener('click', function (e) {
   flightSummary(ALL.filter(function (x) { return k[0] === 'd' ? x.ymd === v : (x.event || '') === v; }).sort(function (a, b) { return (a.ymd || '').localeCompare(b.ymd || '') || a.wineNo - b.wineNo; }));
 });
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var o = document.querySelector('.mo.show'); if (o) o.close(); } });
-/*build*/(window.__V = window.__V || {})['app2'] = 'v3.17';
+/*build*/(window.__V = window.__V || {})['app2'] = 'v3.18';

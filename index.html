@@ -1315,6 +1315,22 @@ html{touch-action:manipulation}
 .d3g dt{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:8px}
 .d3g dd{margin:0;font-size:14px;line-height:1.4;color:var(--ink)}
 .d3more{margin:12px 0 0;font-size:12.5px;color:var(--muted)}
+/* v3.18 D3 appellation coverage on the Dashboard */
+.db-ct small{font:500 11px/1.2 var(--sans);opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.db-apr{margin-top:14px;display:grid;gap:7px}
+.db-apr h5{margin:4px 0 2px;font:700 11px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.db-ar{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) 70px;gap:10px;align-items:center;font-size:13.5px}
+.db-ar>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.db-ar .db-flagsvg{margin-right:6px;vertical-align:-1px}
+.db-ar .t{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.db-ar .t i{display:block;height:100%;background:var(--ch-plum);border-radius:5px;min-width:4px}
+.db-ar b{text-align:right;font-weight:600;white-space:nowrap}
+.db-ar em{display:block;font-style:normal;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.db-apr details summary{cursor:pointer;color:var(--sig);font-weight:600;font-size:13.5px;padding:6px 0;list-style:none}
+.db-apr details summary::-webkit-details-marker{display:none}
+.db-apr details[open] summary{margin-bottom:6px}
+.db-apr details>div{display:grid;gap:7px}
+@media (max-width:599px){ .db-ar{grid-template-columns:minmax(0,1fr) 64px;row-gap:4px} .db-ar .t{grid-column:1/-1;grid-row:2} }
 </style>
 </head>
 <body data-view="notebook">
@@ -1443,14 +1459,14 @@ html{touch-action:manipulation}
   </section>
   <section>
     <h3 class="eyebrow">D3 Appellation Guide</h3>
-    <p>Wine pages and PDFs show the appellation from the D3 grids: where it sits, its main grapes, styles and benchmark producers.</p>
-    <label class="chk"><input type="checkbox" id="d3Study"> Also show D3 study notes (climate, soil, D3 facts)</label>
+    <p>Wine pages, PDFs and the Dashboard use the D3 grids: where each appellation sits, its main grapes, styles and benchmark producers, and how many of the 901 appellations you’ve tasted.</p>
+    <label class="chk"><input type="checkbox" id="d3Study"> Include D3 study notes (climate, soil, D3 facts)</label>
   </section>
   <section>
     <h3 class="eyebrow">Appearance</h3>
     <div class="thrRow"><span>Light or Dark</span><div class="seg" id="themeSeg"><button type="button" class="opt" data-t="auto">Automatic</button><button type="button" class="opt" data-t="light">Light</button><button type="button" class="opt" data-t="dark">Dark</button></div></div><p class="about" style="margin:8px 2px 0">Automatic follows your iPhone, iPad or computer setting.</p>
   </section>
-  <p class="about" style="margin:18px 4px 0">Tasting Notes v3.17. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
+  <p class="about" style="margin:18px 4px 0">Tasting Notes v3.18. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
 </div></div>
 
 <div class="welcome" id="welcome" role="dialog" aria-labelledby="wTitle"><div class="wc">
@@ -1486,15 +1502,15 @@ html{touch-action:manipulation}
 <div class="toast" id="toast"></div>
 <datalist id="dl-event"></datalist><datalist id="dl-grape"></datalist><datalist id="dl-country"></datalist><datalist id="dl-region"></datalist>
 
-<script>var BUILD = 'v3.17';</script>
-<script src="logic.js?v=3.17"></script>
-<script src="store.js?v=3.17"></script>
-<script src="google.js?v=3.17"></script>
-<script src="lexicon.js?v=3.17"></script>
-<script src="d3data.js?v=3.17"></script>
-<script src="app.js?v=3.17"></script>
-<script src="app2.js?v=3.17"></script>
-<script src="dash.js?v=3.17"></script>
+<script>var BUILD = 'v3.18';</script>
+<script src="logic.js?v=3.18"></script>
+<script src="store.js?v=3.18"></script>
+<script src="google.js?v=3.18"></script>
+<script src="lexicon.js?v=3.18"></script>
+<script src="d3data.js?v=3.18"></script>
+<script src="app.js?v=3.18"></script>
+<script src="app2.js?v=3.18"></script>
+<script src="dash.js?v=3.18"></script>
 <script>
 function openSettings(){ Sync.preload(); paintGoogle(); paintThemeSeg(); $('settings').classList.add('show'); }
 document.addEventListener('click', function(e){ if (e.target.closest('.opensettings')) { e.preventDefault(); openSettings(); } });
