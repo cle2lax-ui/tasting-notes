@@ -468,7 +468,7 @@ function pdfCard(D, w, x, y, W, draw, K, img) {
     ly += 4.5 * K;
   });
   // left, under the note: the appellation guide (v3.17)
-  var d3a = window.d3Find && String(w.aRegion || '').trim() ? d3Find(w.aRegion, w.aCountry) : null;
+  var d3a = null;   // v3.23: the appellation guide stays on the wine page, not in the tasting-note PDF
   if (d3a) {
     ly += 3 * K; if (draw) { D.setDrawColor(PC.line); D.setLineWidth(.6 * K); D.line(x, ly - 6 * K, x + LW, ly - 6 * K); }
     font('Archivo', 'bold', 6, PC.sig); txt('APPELLATION GUIDE', x, ly + 2 * K, { charSpace: 1 }); ly += 11.5 * K;
@@ -1336,4 +1336,4 @@ document.addEventListener('click', function (e) {
   flightSummary(ALL.filter(function (x) { return k[0] === 'd' ? x.ymd === v : (x.event || '') === v; }).sort(function (a, b) { return (a.ymd || '').localeCompare(b.ymd || '') || a.wineNo - b.wineNo; }));
 });
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var o = document.querySelector('.mo.show'); if (o) o.close(); } });
-/*build*/(window.__V = window.__V || {})['app2'] = 'v3.22';
+/*build*/(window.__V = window.__V || {})['app2'] = 'v3.23';
