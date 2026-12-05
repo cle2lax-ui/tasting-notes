@@ -345,7 +345,7 @@ function accuracy(B) {
   var lo = order[3], note = '';
   if (n[lo] >= 5 && names[lo] === 'Region') note = regionInsight(B) || 'Region is the soft spot: ' + half(s[2]) + ' of ' + n[2] + ' points.';
   else if (n[lo] >= 5) note = names[lo] + ' is the soft spot: ' + half(s[lo]) + ' of ' + n[lo] + ' points.';
-  return card('', 'Blind accuracy', 'Where your points come from', body + coach(note) + originAccuracy(B));   // v3.26: the guess-consistency check is gone (it tested theory, not tasting)
+  return card('', 'Blind accuracy', 'Where your points come from', body + coach(note));   // v3.27: climate moved to Diploma coverage as a share of wines tasted
 }
 
 function sessions(B) {
@@ -617,7 +617,7 @@ function coverage(W) {
       '<p class="db-sub">Appellations appear here once a wine’s actual region is filled in.</p>') + '</div>';
   }
   return card('db-wide', 'Diploma coverage', 'D3 countries, appellations and styles you’ve tasted<span class="db-hn">' + got + ' of 16 countries' + (AC.total ? ' · ' + AC.n + ' of ' + AC.total + ' appellations' : '') + '</span>',
-    '<div class="db-cts">' + tiles + '</div>' + (AC.total ? '<p class="db-sub">Big number: wines tasted. Small: appellations tasted of the D3 total.</p>' : '') + seg + '<p class="db-sub">' + note + '</p>' + apr);
+    '<div class="db-cts">' + tiles + '</div>' + (AC.total ? '<p class="db-sub">Big number: wines tasted. Small: appellations tasted of the D3 total.</p>' : '') + seg + '<p class="db-sub">' + note + '</p>' + climatePie(W) + apr);
 }
 
 /* ---- Dashboard events */
@@ -769,6 +769,27 @@ function consistencyData(B) {
 function guessConsistency(B) {
   var C = consistencyData(B); if (!C) return '';
   return '<h4 class="db-h4">Do your guesses fit together?</h4><p class="db-sub">Not whether you were right, but whether the grape you guessed is grown in the region you guessed (e.g. Tempranillo with Rioja), so your deduction holds together.</p><div class="db-bars">' + bar('Guesses agree', C.ok / C.n, C.ok + ' of ' + C.n + ' · ' + pct(C.ok, C.n) + '%', C.ok / C.n < 0.7 ? 'gold' : '') + '</div>' + coach(C.note);
+}
+// v3.27: the wines tasted by climate (cool / moderate / warm, from the D3 grids' climate notes for each wine's actual appellation)
+var CLIM_C = { Cool: '#3A86C8', Moderate: '#2E9B47', Warm: '#E8891C' };
+function climateData(W) {
+  if (!window.D3G) return null;
+  var c = { Cool: 0, Moderate: 0, Warm: 0 }, none = 0;
+  W.forEach(function (w) { if (!String(w.aRegion || '').trim()) return; var ri = d3RowOf(w), cl = ri >= 0 ? climateClass(D3G.rows[ri][7]) : null; if (cl) c[cl]++; else none++; });
+  var n = c.Cool + c.Moderate + c.Warm; if (!n) return null;
+  return { n: n, none: none, parts: ['Cool', 'Moderate', 'Warm'].map(function (k) { return { k: k, v: c[k], f: c[k] / n, col: CLIM_C[k] }; }) };
+}
+function climatePie(W) {
+  var C = climateData(W); if (!C) return '';
+  var R = 62, cx = 70, cy = 70, a0 = -Math.PI / 2, paths = '';
+  C.parts.forEach(function (p) { if (!p.v) return;
+    if (p.f >= 0.9999) { paths += '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" fill="' + p.col + '"></circle>'; return; }
+    var a1 = a0 + p.f * 2 * Math.PI, x0 = cx + R * Math.cos(a0), y0 = cy + R * Math.sin(a0), x1 = cx + R * Math.cos(a1), y1 = cy + R * Math.sin(a1);
+    paths += '<path d="M' + cx + ',' + cy + ' L' + x0.toFixed(2) + ',' + y0.toFixed(2) + ' A' + R + ',' + R + ' 0 ' + (p.f > 0.5 ? 1 : 0) + ' 1 ' + x1.toFixed(2) + ',' + y1.toFixed(2) + ' Z" fill="' + p.col + '" stroke="var(--card)" stroke-width="2"></path>';
+    a0 = a1; });
+  var leg = C.parts.map(function (p) { return '<li><i style="background:' + p.col + '"></i><span>' + p.k + ' climate</span><b>' + pct(p.v, C.n) + '%</b><em>' + p.v + ' wine' + (p.v === 1 ? '' : 's') + '</em></li>'; }).join('');
+  return '<div class="db-clim"><h5>Wines tasted by climate</h5><div class="db-climw"><svg viewBox="0 0 140 140" class="db-pie" role="img" aria-label="' + esc(C.parts.map(function (p) { return p.k + ' ' + pct(p.v, C.n) + '%'; }).join(', ')) + '">' + paths + '</svg><ul>' + leg + '</ul></div>' +
+    '<p class="db-sub">Climate of each wine’s actual appellation, from the D3 grids' + (C.none ? '; ' + C.none + ' wine' + (C.none === 1 ? '' : 's') + ' without a climate in the grids (e.g. Champagne, which is D4) not counted' : '') + '.</p></div>';
 }
 /*build*/(window.__V = window.__V || {})['dash'] = 'v2.71';
 
@@ -1008,13 +1029,19 @@ function dashPdf() {
       yy2 += hC + 8;
     }
     // the deduction checks: guesses that fit | accuracy by climate
-    var CD = null, OD = window.originData ? originData(B) : null;
-    if (CD || OD) {
-      var hD = Math.max(96, Math.min(PH - 26 - yy2, 130)), hw = (CW - 8) / 2;
-      if (CD) { P = panel(M, yy2, hw, hD, 'Do your guesses fit together?', 'Is your guessed grape grown in your guessed region?');
-        var yc = bars(P, [['Guesses agree', CD.ok / CD.n, CD.ok + ' of ' + CD.n + ' · ' + pct(CD.ok, CD.n) + '%', CD.ok / CD.n < 0.7 ? CH.gold : CH.red]], 70, 62, 13); note(P, CD.note, yc + 6, 6.4); }
-      if (OD) { P = panel(M + (CD ? hw + 8 : 0), yy2, CD ? hw : CW, hD, 'Grape accuracy by climate', 'Climate of the wine’s actual appellation');
-        var yo = bars(P, OD.rows.map(function (r) { return [r[0], r[1], r[2], r[3] ? CH.gold : CH.red]; }), 70, 62, 13); if (OD.note) note(P, OD.note, yo + 4, 6.2); }
+    var CLD = window.climateData ? climateData(W) : null;
+    if (CLD) {
+      var hD = Math.max(96, Math.min(PH - 26 - yy2, 130));
+      P = panel(M, yy2, CW, hD, 'Wines tasted by climate', 'Climate of each wine’s actual appellation, from the D3 grids');
+      var pr3 = Math.min(38, (P.b - P.y) / 2 - 2), pcx = P.x + pr3 + 4, pcy = P.y + pr3 + 2, ang = -Math.PI / 2;
+      CLD.parts.forEach(function (p) { if (!p.v) return; var a1 = ang + p.f * 2 * Math.PI, steps = Math.max(2, Math.ceil(p.f * 90)); fill(p.col);
+        var pts = [[pcx, pcy]]; for (var k = 0; k <= steps; k++) { var t = ang + (a1 - ang) * k / steps; pts.push([pcx + pr3 * Math.cos(t), pcy + pr3 * Math.sin(t)]); }   // one filled shape per slice (no seams)
+        D.lines(pts.slice(1).map(function (q, m) { return [q[0] - pts[m][0], q[1] - pts[m][1]]; }), pcx, pcy, [1, 1], 'F', true);
+        stroke(DP.card, 1); D.line(pcx, pcy, pcx + pr3 * Math.cos(ang), pcy + pr3 * Math.sin(ang)); ang = a1; });
+      var lx3 = pcx + pr3 + 26, ly3 = P.y + 12;
+      CLD.parts.forEach(function (p) { rect(lx3, ly3 - 6.5, 8, 8, p.col, 1.5); font('b', 8, DP.ink); txt(p.k + ' climate', lx3 + 14, ly3); font('b', 8, DP.ink); txt(pct(p.v, CLD.n) + '%', lx3 + 140, ly3, { align: 'right' });
+        font('n', 7, DP.muted); txt(p.v + ' wine' + (p.v === 1 ? '' : 's'), lx3 + 150, ly3); ly3 += 16; });
+      if (CLD.none) note({ x: lx3, w: P.x + P.w - lx3 }, CLD.none + ' wine' + (CLD.none === 1 ? '' : 's') + ' without a climate in the grids (e.g. Champagne, which is D4) not counted.', ly3 + 4, 6.4);
     }
     font('n', 6.2, DP.muted); txt('Tasting Notes ' + VERSION_LABEL + '  ·  appellation and grape data from your D3 grids', M, PH - 12); txt('Page 2 of 2', PW - M, PH - 12, { align: 'right' });
     return D.output('blob');
@@ -1166,4 +1193,4 @@ function deduceCardHTML(w) {
   } else line = 'The wine' + (g ? ' (' + esc(g.label) + ')' : '') + ' isn’t among the grapes this trainer knows yet.';
   return '<div class="ded-card"><h6>What your note pointed to</h6>' + dedListHTML(list, w, 3, idx >= 0 && idx < 3 ? key : null) + '<p class="ded-sum">' + line + '</p></div>';
 }
-/*build*/(window.__V = window.__V || {})['dash'] = 'v3.26';
+/*build*/(window.__V = window.__V || {})['dash'] = 'v3.27';

@@ -1375,6 +1375,16 @@ html{touch-action:manipulation}
 .db-gnx li.r::before{background:var(--ch-red);color:#fff}.db-gnx li.w::before{background:var(--chf-fruitw);color:#1F1A1D}
 .db-src{margin:14px 0 0;font-size:11.5px;color:var(--muted)}
 @media (max-width:420px){ .db-gcols{gap:14px} }
+/* v3.27 wines tasted by climate */
+.db-clim{margin-top:16px}
+.db-clim h5{margin:0 0 8px;font:700 11px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.db-climw{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.db-pie{width:140px;height:140px;flex:none}
+.db-climw ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;min-width:200px}
+.db-climw li{display:grid;grid-template-columns:14px minmax(0,1fr) 44px 64px;align-items:center;gap:8px;font-size:14px}
+.db-climw li i{width:12px;height:12px;border-radius:3px}
+.db-climw li b{text-align:right}.db-climw li em{font-style:normal;color:var(--muted);font-size:12.5px}
+.db-clim .db-sub{margin-top:8px}
 </style>
 </head>
 <body data-view="notebook">
@@ -1510,7 +1520,7 @@ html{touch-action:manipulation}
     <h3 class="eyebrow">Appearance</h3>
     <div class="thrRow"><span>Light or Dark</span><div class="seg" id="themeSeg"><button type="button" class="opt" data-t="auto">Automatic</button><button type="button" class="opt" data-t="light">Light</button><button type="button" class="opt" data-t="dark">Dark</button></div></div><p class="about" style="margin:8px 2px 0">Automatic follows your iPhone, iPad or computer setting.</p>
   </section>
-  <p class="about" style="margin:18px 4px 0">Tasting Notes v3.26. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
+  <p class="about" style="margin:18px 4px 0">Tasting Notes v3.27. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
 </div></div>
 
 <div class="welcome" id="welcome" role="dialog" aria-labelledby="wTitle"><div class="wc">
@@ -1546,15 +1556,15 @@ html{touch-action:manipulation}
 <div class="toast" id="toast"></div>
 <datalist id="dl-event"></datalist><datalist id="dl-grape"></datalist><datalist id="dl-country"></datalist><datalist id="dl-region"></datalist>
 
-<script>var BUILD = 'v3.26';</script>
-<script src="logic.js?v=3.26"></script>
-<script src="store.js?v=3.26"></script>
-<script src="google.js?v=3.26"></script>
-<script src="lexicon.js?v=3.26"></script>
-<script src="d3data.js?v=3.26"></script>
-<script src="app.js?v=3.26"></script>
-<script src="app2.js?v=3.26"></script>
-<script src="dash.js?v=3.26"></script>
+<script>var BUILD = 'v3.27';</script>
+<script src="logic.js?v=3.27"></script>
+<script src="store.js?v=3.27"></script>
+<script src="google.js?v=3.27"></script>
+<script src="lexicon.js?v=3.27"></script>
+<script src="d3data.js?v=3.27"></script>
+<script src="app.js?v=3.27"></script>
+<script src="app2.js?v=3.27"></script>
+<script src="dash.js?v=3.27"></script>
 <script>
 function openSettings(){ Sync.preload(); paintGoogle(); paintThemeSeg(); $('settings').classList.add('show'); }
 document.addEventListener('click', function(e){ if (e.target.closest('.opensettings')) { e.preventDefault(); openSettings(); } });
