@@ -1,5 +1,5 @@
 /* Tasting Notes 2 — Taste view, Lexicon sheet, shared helpers. Data layer: logic.js, store.js, google.js. */
-var VERSION_LABEL = 'v3.15';
+var VERSION_LABEL = 'v3.16';
 var S = {}, ALL = [], WINES = [], LISTS = {};
 var rec = {}, orig = null, dirty = false, view = 'taste';
 var DRAFT_KEY = 'btn2-draft', NB_KEY = 'btn2-notebook';
@@ -66,10 +66,10 @@ function STAGES() { return [
   { t: 'Nose', need: ['condition', 'noseInt', 'development', 'aromas'], sum: function () { var n = toks('aromas').length; return [nice(rec.condition), nice(rec.noseInt), rec.development, n ? n + ' aromas' : ''].filter(Boolean).join(' · '); },
     rows: [['chips', 'condition', 'Condition', S.condition], ['rail', 'noseInt', 'Intensity', S.intensity], ['rail', 'development', 'Development', S.development],
       ['desc', 'aromas', 'Aromas'], ['comment', 'noseNotes', 'Add a nose comment', 'How it changes in the glass, what stands out…']] },
-  { t: 'Palate', need: ['sweetness', 'acidity', 'tannin', 'alcohol', 'body', 'flavInt', 'finish', 'flavors'], sum: function () { return [rec.sweetness, rec.acidity && 'acid ' + nice(rec.acidity).toLowerCase(), rec.finish && nice(rec.finish).toLowerCase() + ' finish'].filter(Boolean).join(' · '); },
+  { t: 'Palate', need: ['sweetness', 'acidity', 'tannin', 'alcohol', 'body', 'flavInt', 'flavors', 'finish'], sum: function () { return [rec.sweetness, rec.acidity && 'acid ' + nice(rec.acidity).toLowerCase(), rec.finish && nice(rec.finish).toLowerCase() + ' finish'].filter(Boolean).join(' · '); },
     rows: [['rail', 'sweetness', 'Sweetness', S.sweetness], ['rail', 'acidity', 'Acidity', S.five], ['rail', 'tannin', 'Tannin', S.five],
       ['comment', 'tanNature', 'Describe the tannin', 'Ripe, fine-grained, grippy, green…', 1], ['rail', 'alcohol', 'Alcohol', S.alcohol], ['rail', 'body', 'Body', S.body],
-      ['rail', 'flavInt', 'Flavor intensity', S.intensity], ['rail', 'finish', 'Finish', S.finish]].concat(rec.type === 'Sparkling' ? [['chips', 'mousse', 'Mousse', S.mousse]] : []).concat([['desc', 'flavors', 'Flavors'],
+      ['rail', 'flavInt', 'Flavor intensity', S.intensity]].concat(rec.type === 'Sparkling' ? [['chips', 'mousse', 'Mousse', S.mousse]] : []).concat([['desc', 'flavors', 'Flavors'], ['rail', 'finish', 'Finish', S.finish],   // v3.16: Finish sits under Flavors
       ['comment', 'palate', 'Add a palate note', 'Texture, pétillance, residual sugar…']]) },
   { t: 'Conclusions', need: ['quality', 'aging'], sum: function () { return [rec.quality, rec.aging && (rec.aging === 'Suitable' ? 'for aging' : 'drink now')].filter(Boolean).join(' · '); },
     rows: [['rail', 'quality', 'Quality', S.quality], ['chips', 'blic', 'Why', S.blic, 1], ['comment', 'qReason', 'Add your reasoning', 'Balance, length, intensity, complexity…'],
@@ -590,4 +590,4 @@ document.addEventListener('pointerup', function () { setTimeout(function () { PD
     foldAbove(+st.getAttribute('data-i'), e.target);
   }, true);
 });
-/*build*/(window.__V = window.__V || {})['app'] = 'v3.15';
+/*build*/(window.__V = window.__V || {})['app'] = 'v3.16';
