@@ -345,7 +345,7 @@ function accuracy(B) {
   var lo = order[3], note = '';
   if (n[lo] >= 5 && names[lo] === 'Region') note = regionInsight(B) || 'Region is the soft spot: ' + half(s[2]) + ' of ' + n[2] + ' points.';
   else if (n[lo] >= 5) note = names[lo] + ' is the soft spot: ' + half(s[lo]) + ' of ' + n[lo] + ' points.';
-  return card('', 'Blind accuracy', 'Where your points come from', body + coach(note) + guessConsistency(B) + originAccuracy(B));
+  return card('', 'Blind accuracy', 'Where your points come from', body + coach(note) + originAccuracy(B));   // v3.26: the guess-consistency check is gone (it tested theory, not tasting)
 }
 
 function sessions(B) {
@@ -1008,7 +1008,7 @@ function dashPdf() {
       yy2 += hC + 8;
     }
     // the deduction checks: guesses that fit | accuracy by climate
-    var CD = window.consistencyData ? consistencyData(B) : null, OD = window.originData ? originData(B) : null;
+    var CD = null, OD = window.originData ? originData(B) : null;
     if (CD || OD) {
       var hD = Math.max(96, Math.min(PH - 26 - yy2, 130)), hw = (CW - 8) / 2;
       if (CD) { P = panel(M, yy2, hw, hD, 'Do your guesses fit together?', 'Is your guessed grape grown in your guessed region?');
@@ -1166,4 +1166,4 @@ function deduceCardHTML(w) {
   } else line = 'The wine' + (g ? ' (' + esc(g.label) + ')' : '') + ' isn’t among the grapes this trainer knows yet.';
   return '<div class="ded-card"><h6>What your note pointed to</h6>' + dedListHTML(list, w, 3, idx >= 0 && idx < 3 ? key : null) + '<p class="ded-sum">' + line + '</p></div>';
 }
-/*build*/(window.__V = window.__V || {})['dash'] = 'v3.25';
+/*build*/(window.__V = window.__V || {})['dash'] = 'v3.26';
