@@ -1,5 +1,5 @@
 /* Tasting Notes 2 — Taste view, Lexicon sheet, shared helpers. Data layer: logic.js, store.js, google.js. */
-var VERSION_LABEL = 'v3.13';
+var VERSION_LABEL = 'v3.14';
 var S = {}, ALL = [], WINES = [], LISTS = {};
 var rec = {}, orig = null, dirty = false, view = 'taste';
 var DRAFT_KEY = 'btn2-draft', NB_KEY = 'btn2-notebook';
@@ -476,7 +476,7 @@ function openWine(d, n) {
   }).catch(fail);
 }
 function save(force, next) {
-  if (PHOTO_BUSY) { var bb = next ? $('nextBtn') : $('saveBtn'); bb.disabled = true; bb.textContent = 'Adding photo…'; var lbl = next ? 'Save and Add Another Wine' : 'Save and View Note';
+  if (PHOTO_BUSY) { var bb = next ? $('nextBtn') : $('saveBtn'); bb.disabled = true; bb.textContent = 'Adding photo…'; var lbl = next ? 'Save and Add Another Wine' : 'Save and View Tasting Note';
     PHOTO_BUSY.then(function () { bb.disabled = false; bb.textContent = lbl; save(force, next); }); return; }   // wait for the photo, then save it with the wine
   if (!rec.date) { toast('Choose a date first'); return; }
   if (!rec.wineNo) { toast('Set the wine number'); return; }
@@ -488,7 +488,7 @@ function save(force, next) {
     var sw = ALL.filter(function (x) { return x.id === r.id; })[0]; if (sw && next && window.findPrice) { findPrice(sw); findReviews(sw); }   // look up a retail price once the wine is revealed (the detail page does this itself)
     if (next) { var d = rec.date, ev = rec.event || '', saved = label(); show({ date: d, wineNo: nextNo(d), event: ev }, null, false); window.scrollTo(0, 0);
       if (!(window.saveMoment && saveMoment(sw, true, rec.wineNo))) toast('Saved ' + saved + ' · now Wine ' + rec.wineNo); }
-    else {                                         // Save and View Note: open the wine's page in the Notebook
+    else {                                         // Save and View Tasting Note: open the wine's page in the Notebook
       var lb = label();
       if (sw) { setView('notebook'); openCard(sw); } 
       if (!(window.saveMoment && saveMoment(sw, false))) toast('Saved ' + lb);
@@ -590,4 +590,4 @@ document.addEventListener('pointerup', function () { setTimeout(function () { PD
     foldAbove(+st.getAttribute('data-i'), e.target);
   }, true);
 });
-/*build*/(window.__V = window.__V || {})['app'] = 'v3.13';
+/*build*/(window.__V = window.__V || {})['app'] = 'v3.14';
