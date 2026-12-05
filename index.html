@@ -1299,6 +1299,10 @@ html{touch-action:manipulation}
   .idline .idb svg{width:18px;height:18px}
 }
 @media (max-width:350px){ .idline .idb,.idline .idb.pri{font-size:11.5px;padding:6px 2px} }
+/* v3.15 "My Tasting Notebook" heads the Notebook on every screen */
+@media (min-width:900px){ .nb-title{display:block} }
+@media (max-width:374px){ .nb-title h2{font-size:23px;white-space:nowrap} }
+@media (min-width:900px){ .nb-title .in{max-width:980px} }
 
 </style>
 </head>
@@ -1328,7 +1332,7 @@ html{touch-action:manipulation}
 
 <!-- ============================================================ NOTEBOOK -->
 <div id="nbView">
-  <div class="nb-title"><div class="in"><h2>Notebook</h2><span id="nbCount"></span></div></div>
+  <div class="nb-title"><div class="in"><h2>My Tasting Notebook</h2><span id="nbCount"></span></div></div>
   <div class="nb-tools"><div class="in">
     <div class="search"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><input type="search" id="q" placeholder="Search your notes" autocomplete="off"></div>
     <button type="button" class="fbtn" id="filterBtn">Filter</button>
@@ -1430,7 +1434,7 @@ html{touch-action:manipulation}
     <h3 class="eyebrow">Appearance</h3>
     <div class="thrRow"><span>Light or Dark</span><div class="seg" id="themeSeg"><button type="button" class="opt" data-t="auto">Automatic</button><button type="button" class="opt" data-t="light">Light</button><button type="button" class="opt" data-t="dark">Dark</button></div></div><p class="about" style="margin:8px 2px 0">Automatic follows your iPhone, iPad or computer setting.</p>
   </section>
-  <p class="about" style="margin:18px 4px 0">Tasting Notes v3.14. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
+  <p class="about" style="margin:18px 4px 0">Tasting Notes v3.15. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
 </div></div>
 
 <div class="welcome" id="welcome" role="dialog" aria-labelledby="wTitle"><div class="wc">
@@ -1466,14 +1470,14 @@ html{touch-action:manipulation}
 <div class="toast" id="toast"></div>
 <datalist id="dl-event"></datalist><datalist id="dl-grape"></datalist><datalist id="dl-country"></datalist><datalist id="dl-region"></datalist>
 
-<script>var BUILD = 'v3.14';</script>
-<script src="logic.js?v=3.14"></script>
-<script src="store.js?v=3.14"></script>
-<script src="google.js?v=3.14"></script>
-<script src="lexicon.js?v=3.14"></script>
-<script src="app.js?v=3.14"></script>
-<script src="app2.js?v=3.14"></script>
-<script src="dash.js?v=3.14"></script>
+<script>var BUILD = 'v3.15';</script>
+<script src="logic.js?v=3.15"></script>
+<script src="store.js?v=3.15"></script>
+<script src="google.js?v=3.15"></script>
+<script src="lexicon.js?v=3.15"></script>
+<script src="app.js?v=3.15"></script>
+<script src="app2.js?v=3.15"></script>
+<script src="dash.js?v=3.15"></script>
 <script>
 function openSettings(){ Sync.preload(); paintGoogle(); paintThemeSeg(); $('settings').classList.add('show'); }
 document.addEventListener('click', function(e){ if (e.target.closest('.opensettings')) { e.preventDefault(); openSettings(); } });
