@@ -1,5 +1,5 @@
 /* Tasting Notes 2 — Taste view, Lexicon sheet, shared helpers. Data layer: logic.js, store.js, google.js. */
-var VERSION_LABEL = 'v3.11';
+var VERSION_LABEL = 'v3.12';
 var S = {}, ALL = [], WINES = [], LISTS = {};
 var rec = {}, orig = null, dirty = false, view = 'taste';
 var DRAFT_KEY = 'btn2-draft', NB_KEY = 'btn2-notebook';
@@ -432,6 +432,10 @@ function startAt(d, ev) {
   });
 }
 window.startAt = startAt;
+/* v3.12: Start a New Tasting = today, a blank event, then the sheet opens so you can name it (or change the date) */
+$('idNewT').onclick = function () {
+  startAt(today(), '').then(function (ok) { if (!ok) return; $('idChange').click(); setTimeout(function () { var e = $('cEvent'); if (e) e.focus(); }, 350); });
+};
 function paintAdd() {
   var q = $('addQ').value.trim().toLowerCase(), groups = {}, keys = [], td = today();
   ALL.forEach(function (w) { if (!w.ymd) return; var k = w.ymd; if (!groups[k]) { groups[k] = { d: w.ymd, ev: '', n: 0 }; keys.push(k); } var g = groups[k]; g.n++; if (w.event && !g.ev) g.ev = w.event; });
@@ -586,4 +590,4 @@ document.addEventListener('pointerup', function () { setTimeout(function () { PD
     foldAbove(+st.getAttribute('data-i'), e.target);
   }, true);
 });
-/*build*/(window.__V = window.__V || {})['app'] = 'v3.11';
+/*build*/(window.__V = window.__V || {})['app'] = 'v3.12';
