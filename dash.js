@@ -691,8 +691,9 @@ function grapesCard(W) {
   var top = Object.keys(G.by).map(function (k) { return G.by[k]; }).sort(function (a, b) { return b.n - a.n || a.key.localeCompare(b.key); }).slice(0, 30);
   var got = top.filter(function (o) { return tasted[o.key]; }).length;
   // 1. the D3 grapes, most-named first
-  var chips = '<div class="db-gch">' + top.map(function (o) { var n = (tasted[o.key] || []).length;
-    return '<span class="db-gc' + (n ? ' on' : '') + '" title="' + esc(gName(o.key) + ': named in ' + o.n + ' D3 appellations') + '">' + esc(gName(o.key)) + '<b>' + (n || '·') + '</b></span>'; }).join('') + '</div>';
+  var TICK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var chips = '<ol class="db-gl">' + top.map(function (o) { var n = (tasted[o.key] || []).length;   // v3.20: a plain two-column list, ticked when tasted
+    return '<li class="' + (n ? 'on' : '') + '" title="' + esc(gName(o.key) + ': named in ' + o.n + ' D3 appellations') + '"><span class="tk">' + (n ? TICK : '') + '</span><span class="nm">' + esc(gName(o.key)) + '</span><b>' + (n ? n + '<i> tasted</i>' : '–') + '</b></li>'; }).join('') + '</ol>';
   // 2. where you've tasted each grape, and its classic homes still to taste
   var mine = Object.keys(tasted).filter(function (k) { return G.by[k]; }).sort(function (a, b) { return tasted[b].length - tasted[a].length || G.by[b].n - G.by[a].n; }).slice(0, 6);
   var homes = mine.map(function (k) {
@@ -709,7 +710,7 @@ function grapesCard(W) {
     var r = D3G.rows[ri], prod = String(r[12] || '').split(/\s*,\s*/)[0];
     return '<li><p><b>' + esc(gName(o.key)) + '</b><span>in ' + o.n + ' D3 appellations</span></p><em>Try: ' + esc(r[4] + ', ' + D3G.countries[r[0]]) + (prod ? ' · ' + esc(prod) : '') + '</em></li>';
   }).join('');
-  var body = '<p class="db-sub">The grapes the D3 grids name most often, ranked by how many appellations list them. The number is how many of your wines were made from each.</p>' + chips +
+  var body = '<p class="db-sub">The grapes the D3 grids name most often, ranked by how many appellations list them. A tick marks the ones you’ve tasted, with how many of your wines were made from each.</p>' + chips +
     (homes ? '<h4 class="db-h4">Where you’ve tasted them</h4><div class="db-ghs">' + homes + '</div>' : '') +
     (next ? '<h4 class="db-h4">Grapes to taste next</h4><ol class="db-gnx">' + next + '</ol>' : '');
   return card('db-wide', 'Grapes', 'The D3 grapes you’ve tasted<span class="db-hn">' + got + ' of the top ' + top.length + '</span>', body);
@@ -1079,4 +1080,4 @@ function deduceCardHTML(w) {
   } else line = 'The wine' + (g ? ' (' + esc(g.label) + ')' : '') + ' isn’t among the grapes this trainer knows yet.';
   return '<div class="ded-card"><h6>What your note pointed to</h6>' + dedListHTML(list, w, 3, idx >= 0 && idx < 3 ? key : null) + '<p class="ded-sum">' + line + '</p></div>';
 }
-/*build*/(window.__V = window.__V || {})['dash'] = 'v3.19';
+/*build*/(window.__V = window.__V || {})['dash'] = 'v3.20';
