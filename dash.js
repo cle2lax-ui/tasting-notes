@@ -11,9 +11,9 @@
    improves every past wine too. */
 
 /* ---- grape names */
-var G_EXTRA = ['Meunier', 'Muscadelle', 'Petite Sirah', 'Colombard', 'Macabeo', 'Xarel-lo', 'Parellada', 'Saperavi', 'Cinsault', 'Ugni Blanc',
+var G_EXTRA = ['Airén', 'Bobal', 'Meunier', 'Muscadelle', 'Petite Sirah', 'Colombard', 'Macabeo', 'Xarel-lo', 'Parellada', 'Saperavi', 'Cinsault', 'Ugni Blanc',
   'Melon de Bourgogne', 'Spätburgunder', 'Garnacha Tinta', 'Tinta Roriz', 'Moscato', 'Steen', 'Mataro', 'Pinot Nero', 'Cot', 'Grauburgunder', 'Weissburgunder'];
-var G_SYN2 = { 'cabernet': 'cabernet sauvignon', 'cab': 'cabernet sauvignon', 'cab sav': 'cabernet sauvignon', 'cab franc': 'cabernet franc', 'pinot meunier': 'meunier',
+var G_SYN2 = { 'viura': 'macabeo', 'macabeu': 'macabeo', 'cabernet': 'cabernet sauvignon', 'cab': 'cabernet sauvignon', 'cab sav': 'cabernet sauvignon', 'cab franc': 'cabernet franc', 'pinot meunier': 'meunier',
   'sauv blanc': 'sauvignon blanc', 'chard': 'chardonnay', 'gewurz': 'gewurztraminer', 'gruner': 'gruner veltliner', 'ull de llebre': 'tempranillo', 'mazuelo': 'carignan',
   'garnacha blanca': 'grenache blanc', 'petite syrah': 'petite sirah', 'durif': 'petite sirah', 'carmenere': 'carmenere', 'nerello': 'nerello mascalese', 'melon': 'melon blanc' };
 var G_QUAL = /\b(unfortified|fortified|old vines?|vieilles vignes|off dry|dry|sweet|late harvest|reserve|reserva|blend|blends|rose|sparkling|still|dominant|led|based|cuvee|field)\b/g;
@@ -684,68 +684,91 @@ function climateClass(txt) {
   [['Cool', /\b(cool|cold|alpine|high altitude)/], ['Warm', /\b(hot|warm|mediterranean|arid|semi-arid)/], ['Moderate', /\b(moderate|temperate|maritime|continental|transitional|oceanic)/]].forEach(function (c) { var m = t.match(c[1]); if (m && m.index < at) { at = m.index; best = c[0]; } });
   return best;
 }
-function grapesCard(W) {
-  var G = d3Grapes(); if (!window.D3G || !Object.keys(G.by).length) return '';
+// world vineyard area by grape, 2010 (ha): WSET "Wine production: a global overview" (Sally Easton MW), from OIV and Anderson (2013). Grapes outside this top 20 follow, by how many D3 appellations name them.
+var WORLD_HA = { 'cabernet sauvignon': 290091, merlot: 267169, airen: 252364, tempranillo: 232561, chardonnay: 198793, syrah: 185568, grenache: 184735, 'sauvignon blanc': 110138, trebbiano: 109772,
+  'pinot noir': 86662, carignan: 80178, bobal: 80120, sangiovese: 77709, mourvedre: 69850, grasevina: 61200, rkatsiteli: 58641, 'cabernet franc': 53599, riesling: 50060, 'pinot gris': 43563, macabeo: 41046 };
+var G_REDN = ['Cabernet Sauvignon', 'Merlot', 'Cabernet Franc', 'Malbec', 'Petit Verdot', 'Carmenère', 'Pinot Noir', 'Gamay', 'Syrah', 'Grenache', 'Mourvèdre', 'Carignan', 'Cinsault', 'Tempranillo',
+  'Mencía', 'Graciano', 'Sangiovese', 'Nebbiolo', 'Barbera', 'Dolcetto', 'Montepulciano', 'Aglianico', "Nero d'Avola", 'Primitivo', 'Negroamaro', 'Corvina', 'Nerello Mascalese', 'Sagrantino', 'Lambrusco',
+  'Touriga Nacional', 'Touriga Franca', 'Baga', 'Pinotage', 'Tannat', 'Blaufränkisch', 'Zweigelt', 'Xinomavro', 'Agiorgitiko', 'Meunier', 'Petite Sirah', 'Saperavi', 'Bobal', 'Rondinella', 'Molinara',
+  'Teroldego', 'Lagrein', 'Schiava', 'Frappato', 'Nerello Cappuccio', 'Mandilaria', 'Castelão', 'Trincadeira', 'Alicante Bouschet', 'Bonarda', 'País', 'Marselan', 'Tinta Barroca', 'Tinto Cão', 'Jaen', 'Vranec', 'Kadarka', 'Kékfrankos', 'Poulsard', 'Trousseau', 'Négrette', 'Fer Servadou', 'Duras', 'Mavrodaphne', 'Limnio'];
+var G_RED = null;
+function isRedGrape(k) { if (!G_RED) { G_RED = {}; G_REDN.forEach(function (n) { G_RED[gKeyOf(n)] = 1; }); } return !!G_RED[k]; }
+// everything the Grapes card and its PDF page show, worked out once
+function grapesData(W) {
+  var G = d3Grapes(); if (!window.D3G || !Object.keys(G.by).length) return null;
   var tasted = {};                                                    // grape -> the wines that had it (actual grape)
   W.forEach(function (w) { wGrapeKeys(w.aGrape).forEach(function (k) { (tasted[k] = tasted[k] || []).push(w); }); });
-  var top = Object.keys(G.by).map(function (k) { return G.by[k]; }).sort(function (a, b) { return b.n - a.n || a.key.localeCompare(b.key); }).slice(0, 30);
-  var got = top.filter(function (o) { return tasted[o.key]; }).length;
-  // 1. the D3 grapes, most-named first
-  var TICK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  var chips = '<ol class="db-gl">' + top.map(function (o) { var n = (tasted[o.key] || []).length;   // v3.20: a plain two-column list, ticked when tasted
-    return '<li class="' + (n ? 'on' : '') + '" title="' + esc(gName(o.key) + ': named in ' + o.n + ' D3 appellations') + '"><span class="tk">' + (n ? TICK : '') + '</span><span class="nm">' + esc(gName(o.key)) + '</span><b>' + (n ? n + '<i> tasted</i>' : '–') + '</b></li>'; }).join('') + '</ol>';
-  // 2. where you've tasted each grape, and its classic homes still to taste
+  var rank = function (a, b) { var ha = WORLD_HA[a.key] || 0, hb = WORLD_HA[b.key] || 0; return hb - ha || b.n - a.n || a.key.localeCompare(b.key); };
+  var all = Object.keys(G.by).map(function (k) { var o = G.by[k]; return { key: k, name: gName(k), n: o.n, ha: WORLD_HA[k] || 0, red: isRedGrape(k), wines: (tasted[k] || []).length, o: o }; }).sort(rank);
+  var reds = all.filter(function (x) { return x.red; }).slice(0, 15), whites = all.filter(function (x) { return !x.red; }).slice(0, 15), top = reds.concat(whites);
   var mine = Object.keys(tasted).filter(function (k) { return G.by[k]; }).sort(function (a, b) { return tasted[b].length - tasted[a].length || G.by[b].n - G.by[a].n; }).slice(0, 6);
   var homes = mine.map(function (k) {
-    var ws = tasted[k], seenR = {}, at = [], cs = {};
-    ws.forEach(function (w) { var ri = d3RowOf(w), lab = ri >= 0 ? D3G.rows[ri][4] : String(w.aRegion || '').split(',')[0].trim(); if (ri >= 0) cs[D3G.countries[D3G.rows[ri][0]]] = 1; if (lab && !seenR[lab]) { seenR[lab] = 1; at.push(lab); } });
+    var ws = tasted[k], seenR = {}, at = [];
+    ws.forEach(function (w) { var ri = d3RowOf(w), lab = ri >= 0 ? D3G.rows[ri][4] : String(w.aRegion || '').split(',')[0].trim(); if (lab && !seenR[lab]) { seenR[lab] = 1; at.push(lab); } });
     var pick = [], pc = {};                                           // its strongest homes not yet tasted, one per country
     G.by[k].lead.slice().sort(function (a, b) { return homeScore(b, k) - homeScore(a, k) || a - b; }).forEach(function (ri) { var r = D3G.rows[ri], c = D3G.countries[r[0]]; if (pick.length >= 3 || seenR[r[4]] || pc[c]) return; pc[c] = 1; pick.push(r[4] + ' (' + c + ')'); });
-    return '<div class="db-gh"><p class="db-ghn"><b>' + esc(gName(k)) + '</b><span>' + ws.length + ' wine' + (ws.length === 1 ? '' : 's') + '</span></p>' +
-      '<p><span class="k">Tasted from</span>' + esc(at.join(', ') || '–') + '</p>' + (pick.length ? '<p><span class="k">Classic homes to try</span>' + esc(pick.join(', ')) + '</p>' : '') + '</div>';
-  }).join('');
-  // 5. the most-named D3 grapes you haven't logged, each with a place and a producer to start with
-  var next = top.filter(function (o) { return !tasted[o.key]; }).slice(0, 5).map(function (o) {
-    var ri = (o.lead.length ? o.lead : o.any).slice().sort(function (a, b) { return homeScore(b, o.key) - homeScore(a, o.key) || a - b; })[0];
-    var r = D3G.rows[ri], prod = String(r[12] || '').split(/\s*,\s*/)[0];
-    return '<li><p><b>' + esc(gName(o.key)) + '</b><span>in ' + o.n + ' D3 appellations</span></p><em>Try: ' + esc(r[4] + ', ' + D3G.countries[r[0]]) + (prod ? ' · ' + esc(prod) : '') + '</em></li>';
-  }).join('');
-  var body = '<p class="db-sub">The grapes the D3 grids name most often, ranked by how many appellations list them. A tick marks the ones you’ve tasted, with how many of your wines were made from each.</p>' + chips +
+    return { key: k, name: gName(k), red: isRedGrape(k), wines: ws.length, at: at, pick: pick };
+  });
+  var next = all.filter(function (x) { return !x.wines; }).slice(0, 5).map(function (x) {
+    var o = x.o, ri = (o.lead.length ? o.lead : o.any).slice().sort(function (a, b) { return homeScore(b, o.key) - homeScore(a, o.key) || a - b; })[0], r = D3G.rows[ri];
+    return { name: x.name, red: x.red, n: x.n, ha: x.ha, place: r[4] + ', ' + D3G.countries[r[0]], prod: String(r[12] || '').split(/\s*,\s*/).filter(function (p) { return p && !/^(various|many|several|—)/i.test(p); })[0] || '' };
+  });
+  return { reds: reds, whites: whites, got: top.filter(function (x) { return x.wines; }).length, total: top.length, homes: homes, next: next };
+}
+function haTxt(ha) { return ha ? Math.round(ha / 1000) + 'k ha' : ''; }
+function grapesCard(W) {
+  var D = grapesData(W); if (!D) return '';
+  var TICK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var li = function (x) { return '<li class="' + (x.wines ? 'on' : '') + '" title="' + esc(x.name + (x.ha ? ': about ' + Math.round(x.ha / 1000) + ',000 ha worldwide' : '') + '; named in ' + x.n + ' D3 appellations') + '"><span class="tk">' + (x.wines ? TICK : '') + '</span><span class="nm">' + esc(x.name) + '</span><b>' + (x.wines ? x.wines + '<i> tasted</i>' : '–') + '</b></li>'; };
+  var col = function (cls, label, list) { return '<div class="db-gcol ' + cls + '"><h5><i></i>' + label + '</h5><ol class="db-gl">' + list.map(li).join('') + '</ol></div>'; };
+  var homes = D.homes.map(function (h) { return '<div class="db-gh ' + (h.red ? 'r' : 'w') + '"><p class="db-ghn"><b>' + esc(h.name) + '</b><span>' + h.wines + ' wine' + (h.wines === 1 ? '' : 's') + '</span></p>' +
+    '<p><span class="k">Tasted from</span>' + esc(h.at.join(', ') || '–') + '</p>' + (h.pick.length ? '<p><span class="k">Classic homes to try</span>' + esc(h.pick.join(', ')) + '</p>' : '') + '</div>'; }).join('');
+  var next = D.next.map(function (x) { return '<li class="' + (x.red ? 'r' : 'w') + '"><p><b>' + esc(x.name) + '</b><span>' + (x.ha ? haTxt(x.ha) + ' worldwide · ' : '') + 'in ' + x.n + ' D3 appellation' + (x.n === 1 ? '' : 's') + '</span></p><em>Try: ' + esc(x.place) + (x.prod ? ' · ' + esc(x.prod) : '') + '</em></li>'; }).join('');
+  var body = '<p class="db-sub">Ranked by how widely each grape is planted around the world (vineyard area), then by how many D3 appellations name it. A tick marks the ones you’ve tasted, with how many of your wines were made from each.</p>' +
+    '<div class="db-gcols">' + col('r', 'Red grapes', D.reds) + col('w', 'White grapes', D.whites) + '</div>' +
     (homes ? '<h4 class="db-h4">Where you’ve tasted them</h4><div class="db-ghs">' + homes + '</div>' : '') +
-    (next ? '<h4 class="db-h4">Grapes to taste next</h4><ol class="db-gnx">' + next + '</ol>' : '');
-  return card('db-wide', 'Grapes', 'The D3 grapes you’ve tasted<span class="db-hn">' + got + ' of the top ' + top.length + '</span>', body);
+    (next ? '<h4 class="db-h4">Grapes to taste next</h4><ol class="db-gnx">' + next + '</ol>' : '') +
+    '<p class="db-src">World vineyard area: OIV and Anderson (2013), 2010 figures, via WSET’s “Wine production: a global overview.”</p>';
+  return card('db-wide', 'Grapes', 'The D3 grapes you’ve tasted<span class="db-hn">' + D.got + ' of ' + D.total + '</span>', body);
 }
 // 3 and 4: grape accuracy by climate, and whether your grape and region guesses fit each other
-function originAccuracy(B) {
-  if (!window.D3G) return '';
+function originData(B) {
+  if (!window.D3G) return null;
   var by = { Cool: [0, 0], Moderate: [0, 0], Warm: [0, 0] }, pg = {};
   B.forEach(function (w) {
     if (!String(w.aGrape || '').trim() || !String(w.gGrape || '').trim()) return; var ri = d3RowOf(w); if (ri < 0) return;
     var cl = climateClass(D3G.rows[ri][7]); if (!cl) return; var p = Math.min(1, wPts(w)[0] || 0); by[cl][0] += p; by[cl][1]++;
     var g = grapeGroup(w.aGrape); if (g) { var o = pg[g.key] = pg[g.key] || { label: g.label, c: {} }; (o.c[cl] = o.c[cl] || [0, 0]); o.c[cl][0] += p; o.c[cl][1]++; }
   });
-  var cls = ['Cool', 'Moderate', 'Warm'].filter(function (c) { return by[c][1]; }); if (!cls.length) return '';
-  var bars = '<div class="db-bars">' + cls.map(function (c) { return bar(c + ' climate', by[c][0] / by[c][1], half(by[c][0]) + ' of ' + by[c][1] + ' · ' + pct(by[c][0], by[c][1]) + '%', by[c][0] / by[c][1] < 0.5 ? 'gold' : ''); }).join('') + '</div>';
+  var cls = ['Cool', 'Moderate', 'Warm'].filter(function (c) { return by[c][1]; }); if (!cls.length) return null;
   var split = Object.keys(pg).map(function (k) { return pg[k]; }).filter(function (o) { return Object.keys(o.c).length > 1; }).map(function (o) {
     return o.label + ': ' + ['Cool', 'Moderate', 'Warm'].filter(function (c) { return o.c[c]; }).map(function (c) { return half(o.c[c][0]) + ' of ' + o.c[c][1] + ' ' + c.toLowerCase(); }).join(', '); });
   var lo = cls.slice().sort(function (a, b) { return by[a][0] / by[a][1] - by[b][0] / by[b][1]; })[0], hi = cls.slice().sort(function (a, b) { return by[b][0] / by[b][1] - by[a][0] / by[a][1]; })[0];
   var note = split.length ? 'Same grape, different climates: ' + split.slice(0, 3).join('; ') + '.' :
     (cls.length > 1 && lo !== hi && by[lo][1] >= 3 ? 'You name the grape more often in ' + hi.toLowerCase() + '-climate wines (' + pct(by[hi][0], by[hi][1]) + '%) than ' + lo.toLowerCase() + ' (' + pct(by[lo][0], by[lo][1]) + '%).' : '');
-  return '<h4 class="db-h4">Grape accuracy by climate</h4><p class="db-sub">Climate of the wine’s actual appellation, from the D3 grids.</p>' + bars + coach(note);
+  return { rows: cls.map(function (c) { return [c + ' climate', by[c][0] / by[c][1], half(by[c][0]) + ' of ' + by[c][1] + ' · ' + pct(by[c][0], by[c][1]) + '%', by[c][0] / by[c][1] < 0.5]; }), note: note };
 }
-function guessConsistency(B) {
-  if (!window.D3G) return '';
+function originAccuracy(B) {
+  var O = originData(B); if (!O) return '';
+  return '<h4 class="db-h4">Grape accuracy by climate</h4><p class="db-sub">Climate of the wine’s actual appellation, from the D3 grids.</p><div class="db-bars">' + O.rows.map(function (r) { return bar(r[0], r[1], r[2], r[3] ? 'gold' : ''); }).join('') + '</div>' + coach(O.note);
+}
+function consistencyData(B) {
+  if (!window.D3G) return null;
   var G = d3Grapes(), rows = [];
   B.forEach(function (w) {
     var gk = wGrapeKeys(w.gGrape); if (!gk.length) return; var ri = d3RowOf(w, true); if (ri < 0) return; var ak = G.row[ri] || []; if (!ak.length) return;
     rows.push({ w: w, ok: gk.some(function (k) { return ak.indexOf(k) >= 0; }), app: D3G.rows[ri][4], main: ak.slice(0, 3).map(gName) });
   });
-  if (!rows.length) return '';
+  if (!rows.length) return null;
   var ok = rows.filter(function (r) { return r.ok; }), bad = rows.filter(function (r) { return !r.ok; });
   var rp = function (list) { var s = 0, n = 0; list.forEach(function (r) { var p = wPts(r.w)[2]; if (p !== null) { s += p; n++; } }); return n ? [s, n] : null; }, a = rp(ok), b = rp(bad);
   var note = bad.length ? 'They didn’t fit on ' + bad.length + ' wine' + (bad.length === 1 ? '' : 's') + ', e.g. ' + bad.slice(-2).reverse().map(function (r) { return r.app + ' with ' + String(r.w.gGrape).split(',')[0].trim() + ' (' + r.app + ' is ' + r.main.join(', ') + ')'; }).join('; ') + '.' : 'Every grape you named is a main grape of the region you named. Good deduction discipline.';
   if (a && b) note += ' Region points when they fit: ' + half(a[0]) + ' of ' + a[1] + '; when they didn’t: ' + half(b[0]) + ' of ' + b[1] + '.';
-  return '<h4 class="db-h4">Do your guesses fit together?</h4><div class="db-bars">' + bar('Grape fits region', ok.length / rows.length, ok.length + ' of ' + rows.length + ' · ' + pct(ok.length, rows.length) + '%', ok.length / rows.length < 0.7 ? 'gold' : '') + '</div>' + coach(note);
+  return { ok: ok.length, n: rows.length, note: note };
+}
+function guessConsistency(B) {
+  var C = consistencyData(B); if (!C) return '';
+  return '<h4 class="db-h4">Do your guesses fit together?</h4><div class="db-bars">' + bar('Grape fits region', C.ok / C.n, C.ok + ' of ' + C.n + ' · ' + pct(C.ok, C.n) + '%', C.ok / C.n < 0.7 ? 'gold' : '') + '</div>' + coach(C.note);
 }
 /*build*/(window.__V = window.__V || {})['dash'] = 'v2.71';
 
@@ -929,8 +952,72 @@ function dashPdf() {
       stroke(DP.faint || '#CFC6BE', .6); D.line(cL, cB, cR, cB);
     } else note(P, 'Fills in once three rated wines have a price.', P.y + 8);
 
-    // ---- footer
-    font('n', 6.2, DP.muted); txt('Tasting Notes ' + VERSION_LABEL + '  ·  critic scores and prices come from web searches and are approximate', M, PH - 12);
+    // ---- footer, page 1
+    font('n', 6.2, DP.muted); txt('Tasting Notes ' + VERSION_LABEL + '  ·  critic scores and prices come from web searches and are approximate', M, PH - 12); txt('Page 1 of 2', PW - M, PH - 12, { align: 'right' });
+
+    // ====================================================== page 2 (v3.21): D3 appellations, grapes, and the deduction checks
+    D.addPage('letter', 'portrait');
+    rect(0, 0, PW, 44, DP.bar); font('serif', 16, '#FFFFFF'); txt('D3 appellations and grapes', M, 27);
+    font('n', 7.2, '#EAD7DD'); txt('From your D3 grids (901 appellations)  ·  ' + range + '  ·  ' + view, PW - M, 27, { align: 'right' });
+    rect(0, 44, PW, 2, DP.gold); rect(0, 46, PW, PH - 46, DP.paper);
+    var REDC = CH.red, WHC = '#EDD21F', yy2 = 56;
+    // appellations by region, two columns
+    var AC2 = window.d3Coverage ? d3Coverage(W) : { total: 0, byR: {} };
+    var regs = Object.keys(AC2.byR || {}).sort(function (a, b) { return AC2.byR[b] - AC2.byR[a] || AC2.byR[b] / AC2.totR[b] - AC2.byR[a] / AC2.totR[a] || a.localeCompare(b); });
+    var shownR = regs.slice(0, 14), perC = Math.max(1, Math.ceil(shownR.length / 2)), hA = 44 + perC * 19 + (regs.length > shownR.length ? 14 : 0);
+    P = panel(M, yy2, CW, hA, 'Appellations by region', 'The appellations you’ve tasted, out of each region’s total in the grids');
+    font('b', 7.4, DP.ink2); txt((AC2.n || 0) + ' of ' + (AC2.total || 0) + ' appellations', P.x + P.w, P.y - 10, { align: 'right' });
+    var colW = (P.w - 18) / 2;
+    if (!shownR.length) note(P, 'Appellations appear once a wine’s actual region is filled in.', P.y + 8);
+    shownR.forEach(function (rk, i) { var c = i < perC ? 0 : 1, x = P.x + c * (colW + 18), y = P.y + 4 + (i % perC) * 19, pr2 = rk.split('|'), nn = AC2.byR[rk], tt = AC2.totR[rk];
+      var nx = x; if (flagPdf(D, pr2[0], nx, y - 5, 6)) nx += 11.5; font('b', 7.4, DP.ink); txt(fit(pr2[1], colW * 0.42 - (nx - x)), nx, y + 1);
+      var bx = x + colW * 0.44, bw = colW * 0.38; rect(bx, y - 4, bw, 6, DP.seg, 3); rect(bx, y - 4, Math.max(5, bw * nn / tt), 6, CH.plum, 3);
+      font('b', 7, DP.ink); txt(nn + ' of ' + tt, x + colW, y + 1, { align: 'right' });
+      font('n', 5.9, DP.muted); txt(fit(AC2.names[rk].join(', '), colW), x, y + 9.5); });
+    if (regs.length > shownR.length) { font('n', 6.2, DP.muted); txt('and ' + (regs.length - shownR.length) + ' more region' + (regs.length - shownR.length === 1 ? '' : 's') + ' in the app', P.x, P.b - 2); }
+    yy2 += hA + 8;
+    // grapes: red and white columns, ranked by world vineyard area
+    var GD = window.grapesData ? grapesData(W) : null;
+    if (GD) {
+      var nR = Math.max(GD.reds.length, GD.whites.length), hB = 46 + nR * 10 + 20;
+      P = panel(M, yy2, CW, hB, 'Grapes', 'The D3 grapes you’ve tasted, by how widely each is planted worldwide');
+      font('b', 7.4, DP.ink2); txt(GD.got + ' of ' + GD.total + ' tasted', P.x + P.w, P.y - 10, { align: 'right' });
+      [[GD.reds, 'RED GRAPES', REDC], [GD.whites, 'WHITE GRAPES', WHC]].forEach(function (cc, ci) { var x = P.x + ci * (colW + 18), y = P.y + 2;
+        fill(cc[2]); D.circle(x + 3, y - 2.4, 3, 'F'); font('b', 6.4, DP.ink2); D.setCharSpace(.8); txt(cc[1], x + 10, y); D.setCharSpace(0); y += 11;
+        cc[0].forEach(function (g) { rect(x, y - 7, 2.2, 9, cc[2]);
+          if (g.wines) { fill(CH.ok || '#2E9B47'); D.circle(x + 9, y - 2.5, 3.4, 'F'); stroke('#FFFFFF', 1); D.line(x + 7.3, y - 2.6, x + 8.6, y - 1.2); D.line(x + 8.6, y - 1.2, x + 10.9, y - 4.1); }
+          else { stroke(DP.line, .7); D.circle(x + 9, y - 2.5, 3.4, 'S'); }
+          font(g.wines ? 'b' : 'n', 7.2, g.wines ? DP.ink : DP.muted); txt(fit(g.name, colW * 0.6), x + 17, y);
+          font('n', 6.2, DP.muted); if (g.ha) txt(haTxt(g.ha), x + colW * 0.72, y, { align: 'right' });
+          font(g.wines ? 'b' : 'n', 7, g.wines ? DP.ink : DP.muted); txt(g.wines ? g.wines + ' tasted' : '–', x + colW, y, { align: 'right' });
+          stroke(DP.line, .4); D.line(x + 17, y + 3, x + colW, y + 3); y += 10; }); });
+      font('n', 5.8, DP.muted); txt('World vineyard area: OIV and Anderson (2013), 2010 figures, via WSET’s “Wine production: a global overview.”', P.x, P.b - 1);
+      yy2 += hB + 8;
+      // where you've tasted them | grapes to taste next
+      var wl = CW * 0.6, wr = CW - wl - 8, lineH = 8.2;
+      var hgt = function (h) { font('n', 6.6); return 10 + (D.splitTextToSize(T('Tasted from: ' + (h.at.join(', ') || '–')), wl - 30).length + (h.pick.length ? D.splitTextToSize(T('Classic homes to try: ' + h.pick.join(', ')), wl - 30).length : 0)) * lineH + 5; };
+      var homes4 = GD.homes.slice(0, 4), hC = Math.max(40 + homes4.reduce(function (t, h) { return t + hgt(h); }, 0), 40 + GD.next.length * 24);
+      P = panel(M, yy2, wl, hC, 'Where you’ve tasted them', 'And the classic homes you haven’t');
+      var y3b = P.y + 2; homes4.forEach(function (h) { rect(P.x, y3b - 6.5, 2.4, hgt(h) - 6, h.red ? REDC : WHC); font('b', 7.8, DP.ink); txt(h.name, P.x + 8, y3b); font('n', 6.4, DP.muted); txt(h.wines + ' wine' + (h.wines === 1 ? '' : 's'), P.x + P.w, y3b, { align: 'right' }); y3b += 9;
+        font('n', 6.6, DP.ink2); D.splitTextToSize(T('Tasted from: ' + (h.at.join(', ') || '–')), wl - 30).forEach(function (l) { txt(l, P.x + 8, y3b); y3b += lineH; });
+        if (h.pick.length) { font('n', 6.6, DP.sig); D.splitTextToSize(T('Classic homes to try: ' + h.pick.join(', ')), wl - 30).forEach(function (l) { txt(l, P.x + 8, y3b); y3b += lineH; }); }
+        y3b += 6; });
+      P = panel(M + wl + 8, yy2, wr, hC, 'Grapes to taste next', 'Most planted, not yet logged');
+      var y3c = P.y + 2; GD.next.forEach(function (x, i) { fill(x.red ? REDC : WHC); D.circle(P.x + 5, y3c - 2.6, 5, 'F'); font('b', 6.4, x.red ? '#FFFFFF' : DP.ink); txt(String(i + 1), P.x + 5, y3c - .4, { align: 'center' });
+        font('b', 7.8, DP.ink); txt(x.name, P.x + 15, y3c); font('n', 6.2, DP.muted); txt(fit((x.ha ? haTxt(x.ha) + ' worldwide · ' : '') + 'in ' + x.n + ' D3 appellation' + (x.n === 1 ? '' : 's'), P.w - 15 - D.getTextWidth(T(x.name)) - 8), P.x + P.w, y3c, { align: 'right' });
+        font('n', 6.6, DP.ink2); txt(fit('Try: ' + x.place + (x.prod ? ' · ' + x.prod : ''), P.w - 15), P.x + 15, y3c + 9); y3c += 24; });
+      yy2 += hC + 8;
+    }
+    // the deduction checks: guesses that fit | accuracy by climate
+    var CD = window.consistencyData ? consistencyData(B) : null, OD = window.originData ? originData(B) : null;
+    if (CD || OD) {
+      var hD = Math.max(96, Math.min(PH - 26 - yy2, 130)), hw = (CW - 8) / 2;
+      if (CD) { P = panel(M, yy2, hw, hD, 'Do your guesses fit together?', 'Your grape guess against the region you named');
+        var yc = bars(P, [['Grape fits region', CD.ok / CD.n, CD.ok + ' of ' + CD.n + ' · ' + pct(CD.ok, CD.n) + '%', CD.ok / CD.n < 0.7 ? CH.gold : CH.red]], 70, 62, 13); note(P, CD.note, yc + 6, 6.4); }
+      if (OD) { P = panel(M + (CD ? hw + 8 : 0), yy2, CD ? hw : CW, hD, 'Grape accuracy by climate', 'Climate of the wine’s actual appellation');
+        var yo = bars(P, OD.rows.map(function (r) { return [r[0], r[1], r[2], r[3] ? CH.gold : CH.red]; }), 70, 62, 13); if (OD.note) note(P, OD.note, yo + 4, 6.2); }
+    }
+    font('n', 6.2, DP.muted); txt('Tasting Notes ' + VERSION_LABEL + '  ·  appellation and grape data from your D3 grids', M, PH - 12); txt('Page 2 of 2', PW - M, PH - 12, { align: 'right' });
     return D.output('blob');
   });
 }
@@ -1080,4 +1167,4 @@ function deduceCardHTML(w) {
   } else line = 'The wine' + (g ? ' (' + esc(g.label) + ')' : '') + ' isn’t among the grapes this trainer knows yet.';
   return '<div class="ded-card"><h6>What your note pointed to</h6>' + dedListHTML(list, w, 3, idx >= 0 && idx < 3 ? key : null) + '<p class="ded-sum">' + line + '</p></div>';
 }
-/*build*/(window.__V = window.__V || {})['dash'] = 'v3.20';
+/*build*/(window.__V = window.__V || {})['dash'] = 'v3.21';
