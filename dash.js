@@ -168,7 +168,12 @@ function chipRow(name, opts, cur) {
   return '<div class="db-chips" role="group" aria-label="' + name + '">' + opts.map(function (o) {
     return '<button type="button" class="db-chip' + (o[0] === cur ? ' on' : '') + '" aria-pressed="' + (o[0] === cur) + '" data-db-' + name + '="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>';
 }
-function card(cls, eyebrow, title, body) { return '<section class="db-card ' + (cls || '') + '"><p class="db-eb">' + eyebrow + '</p>' + (title ? '<h3 class="db-h">' + title + '</h3>' : '') + body + '</section>'; }
+var DB_SHUT = recall('btn-dash-shut') || {};                            // v3.32: cards you've folded stay folded
+function dbSlug(t) { return 'db-' + String(t).toLowerCase().replace(/<[^>]*>/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+function card(cls, eyebrow, title, body) { var id = dbSlug(eyebrow), shut = !!DB_SHUT[id];
+  return '<section class="db-card ' + (cls || '') + (shut ? ' shut' : '') + '" id="' + id + '"><div class="db-ebr"><p class="db-eb">' + eyebrow + '</p><button type="button" class="db-fold" data-db-fold="' + id + '" aria-expanded="' + !shut + '" aria-label="' + (shut ? 'Show ' : 'Hide ') + esc(String(eyebrow).replace(/<[^>]*>/g, '')) + '"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>' +
+    (title ? '<h3 class="db-h">' + title + '</h3>' : '') + '<div class="db-cb">' + body + '</div></section>'; }
+var DB_NAV = [['Blind accuracy', 'Accuracy'], ['Blind score per session', 'Sessions'], ['SAT habits', 'Habits'], ['Diploma coverage', 'Coverage'], ['Grapes', 'Grapes'], ['Grape mix-ups', 'Mix-ups'], ['Structure calibration', 'Structure'], ['Quality calibration', 'Critics'], ['Price by your rating', 'Price']];
 function coach(t) { return t ? '<p class="db-coach">' + t + '</p>' : ''; }
 function bar(label, frac, val, cls) { return '<div class="db-bar"><span class="db-bl">' + label + '</span><span class="db-track"><i class="' + (cls || '') + '" style="width:' + Math.max(0, Math.min(100, frac * 100)).toFixed(1) + '%"></i></span><span class="db-bv">' + val + '</span></div>'; }
 
@@ -182,14 +187,18 @@ function renderDash() {
     chipRow('scope', [['all', 'All wines'], ['blind', 'Blind only'], ['recent', 'Last 30 days']], DASH.scope) +
     chipRow('style', [['all', 'All styles'], ['Red', 'Red'], ['White', 'White'], ['Rosé', 'Rosé'], ['Sparkling', 'Sparkling'], ['Fortified', 'Fortified'], ['Sweet', 'Sweet']], DASH.style) + '</div></div>';
   if (!W.length) { el.innerHTML = h + '<div class="db-empty">' + (ALL.length ? 'No wines match these filters.' : 'Taste a few wines and your dashboard fills in here.') + '</div>'; return; }
+  h += '<!--dbnav-->';
   h += kpis(W, B);
   h += '<div class="db-row">' + accuracy(B) + sessions(B) + '</div>';
   h += '<div class="db-row db-35">' + habits(W) + words(W) + '</div>';
   h += coverage(W);
   h += grapesCard(W);                                                   // v3.19: the D3 grapes you've tasted, where, and what's next
   h += mixups(B);                                                        // grape mix-ups and accuracy by grape
+  h += calibration2(W);                                                 // v3.32: structure calls against typical profiles
   h += '<div class="db-row db-35">' + calibration(W) + value(W) + '</div>';   // last: the two that compare with outside sources (critics, prices)
   h += priceByRating(W);
+  var nav = DB_NAV.filter(function (x) { return h.indexOf('id="' + dbSlug(x[0]) + '"') >= 0; }).map(function (x) { return '<a href="#' + dbSlug(x[0]) + '" class="db-jump" data-db-jump="' + dbSlug(x[0]) + '">' + x[1] + '</a>'; }).join('');
+  h = h.replace('<!--dbnav-->', '<nav class="db-nav" aria-label="Dashboard sections"><span class="db-navl">Jump to</span>' + nav + '</nav>');
   el.innerHTML = h;
 }
 
@@ -623,6 +632,9 @@ function coverage(W) {
 /* ---- Dashboard events */
 window.addEventListener('resize', function () { clearTimeout(renderDash.t); renderDash.t = setTimeout(function () { if (view === 'dash' && $('dash') && Math.abs($('dash').clientWidth - DW) > 20) renderDash(); }, 250); });
 document.addEventListener('click', function (e) {
+  var f = e.target.closest('[data-db-fold]'); if (f) { var id = f.getAttribute('data-db-fold'), sec = $(id); if (!sec) return; var shut = !sec.classList.contains('shut'); sec.classList.toggle('shut', shut); f.setAttribute('aria-expanded', String(!shut));
+    if (shut) DB_SHUT[id] = 1; else delete DB_SHUT[id]; store('btn-dash-shut', DB_SHUT); return; }
+  var j = e.target.closest('[data-db-jump]'); if (j) { e.preventDefault(); var t = $(j.getAttribute('data-db-jump')); if (t) { if (t.classList.contains('shut')) t.querySelector('[data-db-fold]').click(); var top = t.getBoundingClientRect().top + window.scrollY - (document.querySelector('.mast').offsetHeight + 12); window.scrollTo({ top: top, behavior: 'smooth' }); } return; }
   var b = e.target.closest('[data-db-scope], [data-db-style], [data-db-open]'); if (!b) return;
   if (b.hasAttribute('data-db-open')) { var w = ALL.filter(function (x) { return x.id === b.getAttribute('data-db-open'); })[0]; if (w) openCard(w); return; }
   if (b.hasAttribute('data-db-scope')) DASH.scope = b.getAttribute('data-db-scope'); else DASH.style = b.getAttribute('data-db-style');
@@ -715,7 +727,6 @@ function grapesData(W) {
   });
   return { reds: reds, whites: whites, got: top.filter(function (x) { return x.wines; }).length, total: top.length, homes: homes, next: next };
 }
-function haTxt(ha) { return ha ? Math.round(ha / 1000) + 'k ha' : ''; }
 function grapesCard(W) {
   var D = grapesData(W); if (!D) return '';
   var TICK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -730,45 +741,6 @@ function grapesCard(W) {
     (next ? '<h4 class="db-h4">Grapes to taste next</h4><ol class="db-gnx">' + next + '</ol>' : '') +
     '';
   return card('db-wide', 'Grapes', 'The D3 grapes you’ve tasted<span class="db-hn">' + D.got + ' of ' + D.total + '</span>', body);
-}
-// 3 and 4: grape accuracy by climate, and whether your grape and region guesses fit each other
-function originData(B) {
-  if (!window.D3G) return null;
-  var by = { Cool: [0, 0], Moderate: [0, 0], Warm: [0, 0] }, pg = {};
-  B.forEach(function (w) {
-    if (!String(w.aGrape || '').trim() || !String(w.gGrape || '').trim()) return; var ri = d3RowOf(w); if (ri < 0) return;
-    var cl = climateClass(D3G.rows[ri][7]); if (!cl) return; var p = Math.min(1, wPts(w)[0] || 0); by[cl][0] += p; by[cl][1]++;
-    var g = grapeGroup(w.aGrape); if (g) { var o = pg[g.key] = pg[g.key] || { label: g.label, c: {} }; (o.c[cl] = o.c[cl] || [0, 0]); o.c[cl][0] += p; o.c[cl][1]++; }
-  });
-  var cls = ['Cool', 'Moderate', 'Warm'].filter(function (c) { return by[c][1]; }); if (!cls.length) return null;
-  var split = Object.keys(pg).map(function (k) { return pg[k]; }).filter(function (o) { return Object.keys(o.c).length > 1; }).map(function (o) {
-    return o.label + ': ' + ['Cool', 'Moderate', 'Warm'].filter(function (c) { return o.c[c]; }).map(function (c) { return half(o.c[c][0]) + ' of ' + o.c[c][1] + ' ' + c.toLowerCase(); }).join(', '); });
-  var lo = cls.slice().sort(function (a, b) { return by[a][0] / by[a][1] - by[b][0] / by[b][1]; })[0], hi = cls.slice().sort(function (a, b) { return by[b][0] / by[b][1] - by[a][0] / by[a][1]; })[0];
-  var note = split.length ? 'Same grape, different climates: ' + split.slice(0, 3).join('; ') + '.' :
-    (cls.length > 1 && lo !== hi && by[lo][1] >= 3 ? 'You name the grape more often in ' + hi.toLowerCase() + '-climate wines (' + pct(by[hi][0], by[hi][1]) + '%) than ' + lo.toLowerCase() + ' (' + pct(by[lo][0], by[lo][1]) + '%).' : '');
-  return { rows: cls.map(function (c) { return [c + ' climate', by[c][0] / by[c][1], half(by[c][0]) + ' of ' + by[c][1] + ' · ' + pct(by[c][0], by[c][1]) + '%', by[c][0] / by[c][1] < 0.5]; }), note: note };
-}
-function originAccuracy(B) {
-  var O = originData(B); if (!O) return '';
-  return '<h4 class="db-h4">Grape accuracy by climate</h4><p class="db-sub">Climate of the wine’s actual appellation, from the D3 grids.</p><div class="db-bars">' + O.rows.map(function (r) { return bar(r[0], r[1], r[2], r[3] ? 'gold' : ''); }).join('') + '</div>' + coach(O.note);
-}
-function consistencyData(B) {
-  if (!window.D3G) return null;
-  var G = d3Grapes(), rows = [];
-  B.forEach(function (w) {
-    var gk = wGrapeKeys(w.gGrape); if (!gk.length) return; var ri = d3RowOf(w, true); if (ri < 0) return; var ak = G.row[ri] || []; if (!ak.length) return;
-    rows.push({ w: w, ok: gk.some(function (k) { return ak.indexOf(k) >= 0; }), app: D3G.rows[ri][4], main: ak.slice(0, 3).map(gName) });
-  });
-  if (!rows.length) return null;
-  var ok = rows.filter(function (r) { return r.ok; }), bad = rows.filter(function (r) { return !r.ok; });
-  var rp = function (list) { var s = 0, n = 0; list.forEach(function (r) { var p = wPts(r.w)[2]; if (p !== null) { s += p; n++; } }); return n ? [s, n] : null; }, a = rp(ok), b = rp(bad);
-  var note = bad.length ? 'They didn’t fit on ' + bad.length + ' wine' + (bad.length === 1 ? '' : 's') + ', e.g. ' + bad.slice(-2).reverse().map(function (r) { return r.app + ' with ' + String(r.w.gGrape).split(',')[0].trim() + ' (' + r.app + ' is ' + r.main.join(', ') + ')'; }).join('; ') + '.' : 'Every grape you guessed is a main grape of the region you guessed, so your calls hang together; the misses come from reading the wine, not from mismatched guesses.';
-  if (a && b) note += ' Region points when they fit: ' + half(a[0]) + ' of ' + a[1] + '; when they didn’t: ' + half(b[0]) + ' of ' + b[1] + '.';
-  return { ok: ok.length, n: rows.length, note: note };
-}
-function guessConsistency(B) {
-  var C = consistencyData(B); if (!C) return '';
-  return '<h4 class="db-h4">Do your guesses fit together?</h4><p class="db-sub">Not whether you were right, but whether the grape you guessed is grown in the region you guessed (e.g. Tempranillo with Rioja), so your deduction holds together.</p><div class="db-bars">' + bar('Guesses agree', C.ok / C.n, C.ok + ' of ' + C.n + ' · ' + pct(C.ok, C.n) + '%', C.ok / C.n < 0.7 ? 'gold' : '') + '</div>' + coach(C.note);
 }
 // v3.27: the wines tasted by climate (cool / moderate / warm, from the D3 grids' climate notes for each wine's actual appellation)
 var CLIM_C = { Cool: '#3A86C8', Moderate: '#2E9B47', Warm: '#E8891C' };
@@ -791,7 +763,6 @@ function climatePie(W) {
   return '<div class="db-clim"><h5>Wines tasted by climate</h5><div class="db-climw"><svg viewBox="0 0 140 140" class="db-pie" role="img" aria-label="' + esc(C.parts.map(function (p) { return p.k + ' ' + pct(p.v, C.n) + '%'; }).join(', ')) + '">' + paths + '</svg><ul>' + leg + '</ul></div>' +
     '<p class="db-sub">Climate of each wine’s actual appellation, from the D3 grids' + (C.none ? '; ' + C.none + ' wine' + (C.none === 1 ? '' : 's') + ' without a climate in the grids (e.g. Champagne, which is D4) not counted' : '') + '.</p></div>';
 }
-/*build*/(window.__V = window.__V || {})['dash'] = 'v2.71';
 
 /* ====================================================================== the Dashboard as a one-page infographic PDF (US Letter), drawn as vector shapes and text */
 function dhex(hex, a) { var n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255].map(function (v) { return Math.round(v * a + 255 * (1 - a)); }); return '#' + c.map(function (v) { return ('0' + v.toString(16)).slice(-2); }).join(''); }
@@ -1055,7 +1026,6 @@ document.addEventListener('click', function (e) {
     readyToShare(blob, 'Tasting Notes dashboard ' + stamp + '.pdf', 'Tasting Notes dashboard', 'Your one-page dashboard PDF is ready. Tap Share to print it, save it to Files, or send it by Messages or Mail.');
   }).catch(function (err) { toast(err.message || 'Could not make the PDF'); });
 });
-/*build*/(window.__V = window.__V || {})['dash'] = 'v3.0';
 
 /* ====================================================================== the deduction trainer
    From the note alone (color, structure, aromas) it ranks the grapes the wine most likely is, the way a
@@ -1193,4 +1163,45 @@ function deduceCardHTML(w) {
   } else line = 'The wine' + (g ? ' (' + esc(g.label) + ')' : '') + ' isn’t among the grapes this trainer knows yet.';
   return '<div class="ded-card"><h6>What your note pointed to</h6>' + dedListHTML(list, w, 3, idx >= 0 && idx < 3 ? key : null) + '<p class="ded-sum">' + line + '</p></div>';
 }
-/*build*/(window.__V = window.__V || {})['dash'] = 'v3.31';
+/* ====================================================================== v3.32 structure calibration
+   After the reveal: each structural call against what the grape usually shows, narrowed by the climate of the wine's appellation
+   (cool: the higher part of the acidity range and the lower part of alcohol and body; warm: the reverse). */
+var CAL_C = ['acidity', 'tannin', 'alcohol', 'body'];
+function calExpect(w) {
+  var g = grapeGroup(w.aGrape); if (!g) return null; var key = G_PRO[g.profile] ? g.profile : G_PRO[g.key] ? g.key : null; if (!key) return null;
+  var ri = window.D3G ? d3RowOf(w) : -1, cl = ri >= 0 ? climateClass(D3G.rows[ri][7]) : null, P = G_PRO[key], out = {};
+  CAL_C.forEach(function (c) { var r = P[c]; if (!r) return; var lo = r[0], hi = r[1], mid = (lo + hi) / 2;
+    if (cl === 'Cool') { if (c === 'acidity') lo = Math.ceil(mid); else if (c === 'alcohol' || c === 'body') hi = Math.floor(mid); }
+    if (cl === 'Warm') { if (c === 'acidity') hi = Math.floor(mid); else if (c === 'alcohol' || c === 'body') lo = Math.ceil(mid); }
+    out[c] = [lo, hi]; });
+  return { label: g.label, climate: cl, r: out };
+}
+function calRows(w) {                                                   // [component, your level, expected range, -1 below / 0 in / 1 above]
+  var E = calExpect(w); if (!E) return null; var rows = [];
+  CAL_C.forEach(function (c) { var v = lvOf(w[c]), r = E.r[c]; if (v === null || !r) return; rows.push({ c: c, v: v, r: r, d: v < r[0] ? v - r[0] : v > r[1] ? v - r[1] : 0 }); });
+  return rows.length ? { E: E, rows: rows } : null;
+}
+function calCardHTML(w) {
+  if (!String(w.aGrape || '').trim()) return ''; var C = calRows(w); if (!C) return '';
+  var who = (C.E.climate ? C.E.climate.toLowerCase() + '-climate ' : '') + C.E.label;
+  var steps = function (n) { n = Math.abs(n); return n === 1 ? 'one step' : n + ' steps'; };
+  var rows = C.rows.map(function (o) { var st = o.d === 0 ? 'ok' : o.d < 0 ? 'lo' : 'hi';
+    return '<li class="' + st + '"><span class="c">' + COMPNAME_C(o.c) + '</span><span class="y">' + esc(LV_NAME[o.c][o.v]) + '</span><span class="e">' + esc(rangeText(o.c, o.r)) + '</span><b>' + (o.d === 0 ? '✓' : (o.d < 0 ? '↓ ' : '↑ ') + Math.abs(o.d) + (o.d < 0 ? ' low' : ' high')) + '</b></li>'; }).join('');
+  var off = C.rows.filter(function (o) { return o.d; });
+  var sum = off.length ? 'Typical ' + esc(who) + ' shows ' + andList(off.map(function (o) { return rangeText(o.c, o.r) + ' ' + COMPNAME_C(o.c).toLowerCase(); })) + '; you noted ' + andList(off.map(function (o) { return LV_NAME[o.c][o.v] + ' ' + COMPNAME_C(o.c).toLowerCase(); })) + '.' : 'Every structural call sits within the usual range for ' + esc(who) + '.';
+  return '<div class="cal-card"><h6>Structure check</h6><p class="cal-k">Your call against typical ' + esc(who) + '</p><ul class="cal-l"><li class="h"><span class="c"></span><span class="y">You</span><span class="e">Typical</span><b></b></li>' + rows + '</ul><p class="cal-sum">' + sum + '</p></div>';
+}
+function COMPNAME_C(c) { return { acidity: 'Acidity', tannin: 'Tannin', alcohol: 'Alcohol', body: 'Body' }[c]; }
+// across the Notebook: which scales you misread, and which way
+function calibration2(W) {
+  var t = {}; CAL_C.forEach(function (c) { t[c] = { n: 0, ok: 0, lo: 0, hi: 0, ex: [] }; });
+  var n = 0; W.forEach(function (w) { var C = calRows(w); if (!C) return; n++; C.rows.forEach(function (o) { var T = t[o.c]; T.n++; if (!o.d) T.ok++; else { if (o.d < 0) T.lo++; else T.hi++; T.ex.push({ w: w, o: o, who: (C.E.climate ? C.E.climate.toLowerCase() + '-climate ' : '') + C.E.label }); } }); });
+  if (n < 3) return card('db-wide', 'Structure calibration', 'Your structure calls against typical profiles', '<p class="db-sub">This fills in once three revealed wines have a grape the app has a profile for.</p>');
+  var bars = '<div class="db-bars">' + CAL_C.filter(function (c) { return t[c].n; }).map(function (c) { var T = t[c];
+    return bar(COMPNAME_C(c), T.ok / T.n, T.ok + ' of ' + T.n + ' in range' + (T.lo || T.hi ? ' · ' + (T.lo ? T.lo + ' low' : '') + (T.lo && T.hi ? ', ' : '') + (T.hi ? T.hi + ' high' : '') : ''), T.ok / T.n < 0.6 ? 'gold' : ''); }).join('') + '</div>';
+  var worst = CAL_C.filter(function (c) { return t[c].n >= 3 && t[c].n - t[c].ok > 0; }).sort(function (a, b) { return t[a].ok / t[a].n - t[b].ok / t[b].n; })[0], note = '';
+  if (worst) { var T = t[worst], dir = T.lo >= T.hi ? 'low' : 'high', e = T.ex.filter(function (x) { return (x.o.d < 0) === (dir === 'low'); }).slice(-1)[0];
+    note = COMPNAME_C(worst) + ' is the scale to recalibrate: you read it ' + dir + ' on ' + (dir === 'low' ? T.lo : T.hi) + ' of ' + T.n + ' wines' + (e ? ', e.g. ' + LV_NAME[worst][e.o.v] + ' for ' + e.who + ' (typically ' + rangeText(worst, e.o.r) + ')' : '') + '. Taste a benchmark side by side and anchor what ' + rangeText(worst, e ? e.o.r : [2, 2]) + ' ' + COMPNAME_C(worst).toLowerCase() + ' feels like.'; }
+  return card('db-wide', 'Structure calibration', 'Your structure calls against typical profiles<span class="db-hn">' + n + ' wines</span>', '<p class="db-sub">Each revealed wine’s acidity, tannin, alcohol and body against what its grape usually shows, adjusted for the climate of its appellation.</p>' + bars + coach(note));
+}
+/*build*/(window.__V = window.__V || {})['dash'] = 'v3.32';

@@ -1,5 +1,5 @@
 /* Tasting Notes 2 — Taste view, Lexicon sheet, shared helpers. Data layer: logic.js, store.js, google.js. */
-var VERSION_LABEL = 'v3.31';
+var VERSION_LABEL = 'v3.32';
 var S = {}, ALL = [], WINES = [], LISTS = {};
 var rec = {}, orig = null, dirty = false, view = 'taste';
 var DRAFT_KEY = 'btn2-draft', NB_KEY = 'btn2-notebook';
@@ -485,6 +485,7 @@ function save(force, next) {
     b.disabled = false; b.textContent = was;
     if (r.conflict) return ask(r.conflict + ' Replace it with this note?', 'Replace', 'Cancel').then(function (go) { if (go) save(true, next); });
     rec.id = r.id; setData(r.all); orig = { date: rec.date, wineNo: rec.wineNo }; dirty = false; clearDraft(); paintId();
+    if (window.bkNudge) bkNudge();   // v3.32: a gentle backup reminder every 10 wines
     var sw = ALL.filter(function (x) { return x.id === r.id; })[0]; if (sw && next && window.findPrice) { findPrice(sw); findReviews(sw); }   // look up a retail price once the wine is revealed (the detail page does this itself)
     if (next) { var d = rec.date, ev = rec.event || '', saved = label(); show({ date: d, wineNo: nextNo(d), event: ev }, null, false); window.scrollTo(0, 0);
       if (!(window.saveMoment && saveMoment(sw, true, rec.wineNo))) toast('Saved ' + saved + ' · now Wine ' + rec.wineNo); }
@@ -590,4 +591,4 @@ document.addEventListener('pointerup', function () { setTimeout(function () { PD
     foldAbove(+st.getAttribute('data-i'), e.target);
   }, true);
 });
-/*build*/(window.__V = window.__V || {})['app'] = 'v3.31';
+/*build*/(window.__V = window.__V || {})['app'] = 'v3.32';

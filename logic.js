@@ -191,7 +191,7 @@ function answerPoints(g, a, kind) {
   if (sameAnswer(g, a)) return 1;
   if (kind === 'region') {                                  // close regions: the same sub-region, or the sub-region named for one of its appellations
     if (regionKey(g) === regionKey(a)) return 1;
-    const gn = regionNode(g), an = regionNode(a);
+    const gn = regionNodeLoose(g), an = regionNodeLoose(a);   // v3.32: "Crozes-Hermitage, Upper Rhône" reads as Crozes-Hermitage
     if (gn && an && gn.key === an.key) return 1;            // the same place, spelled a little differently
     return gn && an && gn.country === an.country && gn.sub === an.sub ? 0.5 : 0;
   }
@@ -223,6 +223,13 @@ function levClose(a, b) {                                   // at most one lette
   if (a === b) return true; const la = a.length, lb = b.length; if (Math.abs(la - lb) > 1) return false;
   let i = 0, j = 0, d = 0; while (i < la && j < lb) { if (a[i] === b[j]) { i++; j++; continue; } if (++d > 1) return false; if (la > lb) i++; else if (lb > la) j++; else { i++; j++; } }
   return d + (la - i) + (lb - j) <= 1;
+}
+// the place in an answer, however it was written: "Cornas, Upper Rhône", "Burgundy (Region level)", "Montagny Premier Cru"
+function regionNodeLoose(v) {
+  const raw = String(v || '').trim(); if (!raw) return null;
+  const tries = [raw, raw.replace(/\s*\([^)]*\)\s*/g, ' ').trim()].concat(raw.split(/\s*,\s*/));
+  for (const t of tries) { if (!t) continue; let n = regionNode(t); if (!n) { const c = t.replace(/\b(premier|1er|grand)\s+cru\b|\b(doc|docg|doca|do|aoc|aop|ava|igt|igp)\b/ig, ' ').replace(/\s+/g, ' ').trim(); if (c && c !== t) n = regionNode(c); } if (n) return n; }
+  return null;
 }
 function regionNode(v) {
   const k = regionKey(v); if (!k) return null; if (REGIONS[k]) return Object.assign({ key: k }, REGIONS[k]);
@@ -360,4 +367,4 @@ const LEXICON = [
 /* A web link or email address is never an aroma or flavor (iOS can drop a recently copied link into a text field). */
 function isJunkTok(t) { t = String(t || '').trim(); return /^(https?:|www\.)|:\/\/|\.(com|io|net|org|app|dev|co|uk)(\/|$)|\S+@\S+\.\S+/i.test(t); }
 function cleanDescs(v) { var a = String(v || '').split(/\s*,\s*/).filter(function (t) { return t.trim(); }), b = a.filter(function (t) { return !isJunkTok(t); }); return b.length === a.length ? v : b.join(', '); }
-/*build*/(window.__V = window.__V || {})['logic'] = 'v3.31';
+/*build*/(window.__V = window.__V || {})['logic'] = 'v3.32';

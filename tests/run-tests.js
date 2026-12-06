@@ -1,0 +1,63 @@
+/* Tasting Notes regression tests.
+   Usage:  node tests/run-tests.js [path/to/Tasting_Notes_backup.json]
+   Needs Node 18+ and Playwright (npm i -D playwright; npx playwright install chromium) unless they are already installed.
+   With a backup file the tests run on real notes (never commit a backup: it holds personal data); without one they use
+   a few built-in sample wines. Prints PASS/FAIL per check and exits 1 on any failure. */
+const http = require('http'), fs = require('fs'), path = require('path');
+const { chromium, devices } = require('playwright');
+const ROOT = path.resolve(__dirname, '..'), PORT = 8799;
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.png': 'image/png', '.webp': 'image/webp', '.webmanifest': 'application/manifest+json' };
+const server = http.createServer((req, res) => { let p = decodeURIComponent(req.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html'; const f = path.join(ROOT, p);
+  if (!f.startsWith(ROOT) || !fs.existsSync(f)) { res.writeHead(404); return res.end(); } res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res); });
+const SAMPLE = [
+  { date: '2026-11-17', wineNo: '1', type: 'Red', color: 'Purple', clarity: 'Clear', condition: 'Clean', appInt: 'Deep', noseInt: 'Medium Plus', development: 'Youthful', aromas: 'Blackberry, black cherry, smoke, Meyer lemon', sweetness: 'Dry', acidity: 'Medium', tannin: 'Medium Plus', alcohol: 'Medium', body: 'Medium Plus', flavInt: 'Medium Plus', finish: 'Medium Plus', flavors: 'Palate confirms the aromas listed above, soy sauce, burnt brown sugar', quality: 'Very Good', gGrape: 'Syrah', gCountry: 'France', gRegion: 'Crozes-Hermitage, Upper Rhône', gVintage: '2021', producer: 'TEST Cornas', aGrape: 'Syrah', aCountry: 'France', aRegion: 'Cornas, Upper Rhône', aVintage: '2022', id: 'test1' },
+  { date: '2026-11-17', wineNo: '2', type: 'White', color: 'Lemon', aromas: 'Lemon, grass, wet stones', acidity: 'High', alcohol: 'Medium', body: 'Medium Minus', flavors: 'Same as nose. Slight phenolic bitterness.', gGrape: 'Sauvignon Blanc', gCountry: 'France', gRegion: 'Sancerre', producer: 'TEST Menetou', aGrape: 'Sauvignon Blanc', aCountry: 'France', aRegion: 'Menetou-Salon, FR', aVintage: '2023', id: 'test2' },
+  { date: '2026-11-18', wineNo: '1', type: 'Red', color: 'Ruby', aromas: 'Red cherry, raspberry', acidity: 'Medium Plus', tannin: 'Medium Minus', alcohol: 'Medium', body: 'Medium', gGrape: 'Pinot Noir', gCountry: 'USA', gRegion: 'Napa Valley', producer: 'TEST Hemel', aGrape: 'Pinot Noir', aCountry: 'South Africa', aRegion: 'Hemel-en-Aarde Valley', aVintage: '2022', id: 'test3' }
+];
+let fails = 0; const ok = (name, cond, info) => { console.log((cond ? 'PASS ' : 'FAIL ') + name + (info !== undefined && !cond ? '  → ' + JSON.stringify(info) : '')); if (!cond) fails++; };
+(async () => {
+  await new Promise(r => server.listen(PORT, r));
+  const wines = process.argv[2] ? JSON.parse(fs.readFileSync(process.argv[2])).wines : SAMPLE;
+  console.log('Testing with ' + wines.length + ' wines' + (process.argv[2] ? ' from ' + path.basename(process.argv[2]) : ' (built-in samples)'));
+  const b = await chromium.launch();
+  const VIEWS = [['iPhone SE', devices['iPhone SE']], ['iPhone 13', devices['iPhone 13']], ['iPad landscape', { viewport: { width: 1180, height: 820 } }]];
+  for (const [vn, opt] of VIEWS) for (const theme of ['light', 'dark']) {
+    const ctx = await b.newContext(opt); await ctx.addInitScript(t => { localStorage.setItem('btn-welcome', JSON.stringify('done')); localStorage.setItem('btn-theme2', JSON.stringify(t)); localStorage.setItem('btn-last-bk', JSON.stringify({ t: Date.now(), n: 9999 })); }, theme);
+    await ctx.route(u => !/localhost/.test(new URL(u).hostname), r => r.fulfill({ status: 200, contentType: 'application/json', body: '{}' }));   // no live web searches in tests
+    const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+    await p.goto('http://localhost:' + PORT + '/'); await p.waitForTimeout(900);
+    await p.evaluate(async ws => { for (const w of ws) await DB.put('wines', w); }, wines); await p.reload(); await p.waitForTimeout(1500);
+    for (const v of ['taste', 'notebook', 'dash']) { await p.click('#tabs [data-view="' + v + '"]'); await p.waitForTimeout(700);
+      ok(`${vn} ${theme}: ${v} has no sideways overflow`, !(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth))); }
+    ok(`${vn} ${theme}: every script on the same version`, await p.evaluate(() => staleScripts().length === 0), await p.evaluate(() => staleScripts()));
+    ok(`${vn} ${theme}: no script errors`, errs.length === 0, errs);
+    if (vn !== 'iPhone 13' || theme !== 'light') { await ctx.close(); continue; }
+    // ---- logic, once
+    const L = await p.evaluate(() => ({
+      close: answerPoints('Crozes-Hermitage, Upper Rhône', 'Cornas, Upper Rhône', 'region'), same: answerPoints('Cornas', 'Cornas, Upper Rhône', 'region'), far: answerPoints('Rioja', 'Saint-Estèphe', 'region'),
+      blend: answerPoints('Syrah', 'Grenache, Syrah, Mourvèdre', 'grape'), vint: answerPoints('2021', '2022', 'vintage'),
+      d3a: (d3Find('Menetou-Salon, FR', 'France') || {}).name, d3b: (d3Find('St Julien', 'France') || {}).name, d3c: d3Find('Mosel', 'France'),
+      list3: andList(['a', 'b', 'c']), list2: andList(['a', 'b']), proper: descWord('Meyer lemon') + '|' + descWord('Black pepper'),
+      sameS: prose(Object.assign({}, ALL[0], { aromas: 'Blackcurrant, blackberry, earth', flavors: SAME + ', soy sauce, burnt brown sugar' })).filter(x => x.h === 'Palate')[0].m,
+      cal: !!calCardHTML(Object.assign({}, ALL[0], { aGrape: 'Pinot Noir', aRegion: 'Hemel-en-Aarde Valley', aCountry: 'South Africa', acidity: 'Medium Plus' }))
+    }));
+    ok('region: same sub-region with extra words scores ½', L.close === 0.5, L.close); ok('region: same place, extra words scores 1', L.same === 1, L.same); ok('region: different region scores 0', L.far === 0, L.far);
+    ok('grape: one grape of a blend scores ½', L.blend === 0.5, L.blend); ok('vintage: one year off scores ½', L.vint === 0.5, L.vint);
+    ok('D3: "Menetou-Salon, FR" matches', L.d3a === 'Menetou-Salon', L.d3a); ok('D3: "St Julien" matches Saint-Julien', L.d3b === 'Saint-Julien', L.d3b); ok('D3: wrong country gives no match', L.d3c === null, L.d3c);
+    ok('grammar: serial comma for three', L.list3 === 'a, b, and c', L.list3); ok('grammar: "and" for two', L.list2 === 'a and b', L.list2); ok('grammar: proper nouns keep capitals', L.proper === 'Meyer lemon|black pepper', L.proper);
+    ok('Same as the nose sentence', /The Palate confirms the Nose \(flavors of blackcurrant, blackberry, and earth\), and additional flavors of soy sauce and burnt brown sugar\./.test(L.sameS), L.sameS);
+    ok('structure check renders', L.cal);
+    // ---- PDFs
+    const pdf = await p.evaluate(async () => { await loadLib('lib/jspdf.min.js'); const a = await makePdf(ALL.slice(0, 3), 'Test'), d = await dashPdf(); const pages = async x => { const t = await (x.blob || x).text(); return (t.match(/\/Type \/Page\b/g) || []).length; }; return [await pages(a), await pages(d)]; });
+    ok('tasting-note PDF builds', pdf[0] >= 1, pdf); ok('Dashboard PDF is two pages', pdf[1] === 2, pdf);
+    // ---- the wine page and the Dashboard show their cards
+    await p.click('#tabs [data-view="notebook"]'); await p.waitForTimeout(400); await p.click('#list .row >> nth=0'); await p.waitForTimeout(700);
+    ok('wine page opens', await p.evaluate(() => document.getElementById('cardSheet').classList.contains('show')));
+    await p.click('#cardClose'); await p.click('#tabs [data-view="dash"]'); await p.waitForTimeout(900);
+    const cards = await p.evaluate(() => [...document.querySelectorAll('.db-card .db-eb')].map(e => e.textContent));
+    ['Blind accuracy', 'Diploma coverage', 'Grapes', 'Structure calibration'].forEach(c => ok('Dashboard card: ' + c, cards.indexOf(c) >= 0, cards));
+    await ctx.close();
+  }
+  await b.close(); server.close();
+  console.log(fails ? fails + ' check(s) failed' : 'All checks passed'); process.exit(fails ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });

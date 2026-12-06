@@ -1,0 +1,4 @@
+*.json.bak
+Tasting_Notes_backup*.json
+Tasting Notes backup*.json
+node_modules/

@@ -287,7 +287,6 @@ function descSentences(raw, noun) {
   return out.join(' ');
 }
 function rank(v, list) { return (S[list] || []).indexOf(v); }
-function low1(v) { return term(v); }
 function qualityReasons(w) {                                           // specific evidence for each reason the taster ticked
   var bl = String(w.blic || '').split(/\s*,\s*/).filter(Boolean).map(function (x) { return x.toLowerCase(); }), R = [];
   var a = descParts(w.aromas, 'aromas'), fl0 = String(w.flavors || '').split(/\s*,\s*/).filter(Boolean), f = descParts((fl0.some(isSame) ? [String(w.aromas || '')] : []).concat(fl0.filter(function (x) { return !isSame(x); })).join(', '), 'flavors');
@@ -419,7 +418,8 @@ function cardHTML(w) {
       return '<span class="l">' + r[0] + '</span>' + (w.open ? '' : '<span class="g' + st + '">' + esc(w[r[1]] || '–') + '</span>') + '<span class="a">' + esc(w[r[2]] || '–') + '</span>'; }).join('') +
     (String(w.producer || '').trim() ? '<span class="l">Approx. price</span>' + (w.open ? '' : '<span class="g"></span>') + '<span class="a" data-prc="' + esc(w.id) + '">' + priceCell(w) + '</span>' : '') + '</div></div>';
   // the blind-tasting result sits with the answers it comes from; the critics close the page
-  h += window.deduceCardHTML ? deduceCardHTML(w) : '';   // where the real grape sat on the list the note made
+  h += window.deduceCardHTML ? deduceCardHTML(w) : '';
+  h += window.calCardHTML ? calCardHTML(w) : '';   // v3.32: structure against the grape's typical profile   // where the real grape sat on the list the note made
   h += '<div class="tc-guess">' + (w.open ? '<span>Tasted open</span><b class="op">Not scored</b>' : '<span>Blind Tasting Guess</span><b class="' + scoreBand(w.score) + '">' + (w.score === '' ? '–' : fmtScore(w.score) + '<small>/4</small>') + '</b>') + '</div>';
   h += reviewsHTML(w);
   h += window.d3CardHTML ? d3CardHTML(w) : '';   // v3.17: the appellation, from the D3 grids
@@ -778,10 +778,8 @@ function d3Coverage(W) {
   });
   return out;
 }
-/*build*/(window.__V = window.__V || {})['app2'] = 'v2.14';
 
 document.addEventListener('click', function (e) { if (e.target.closest('[data-go="taste"]')) { setView('taste'); window.scrollTo(0, 0); } });
-/*build*/(window.__V = window.__V || {})['app2'] = 'v2.19';
 
 /* ---- sync on open: Google's sign-in lasts about an hour and can only be renewed from a tap, so when it has
    lapsed the app asks once, in plain view, instead of leaving it to Settings */
@@ -804,7 +802,6 @@ $('syncNow').onclick = function () {
     .catch(function (err) { $('syncNote').hidden = false; toast(err && err.message === 'signin' ? 'Google sign-in was cancelled' : (err && err.message) || 'Could not sync'); })
     .then(function () { b.disabled = false; b.textContent = 'Sync now'; });
 };
-/*build*/(window.__V = window.__V || {})['app2'] = 'v2.29';
 
 /* ====================================================================== professional reviews
    Once a wine is revealed, the app runs the same keyless Tavily search used for prices ("<wine> <vintage> review")
@@ -1207,13 +1204,6 @@ var PR_STOP = { domaine: 1, dom: 1, chateau: 1, ch: 1, the: 1, and: 1, de: 1, la
 function prNorm(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[‘’'`]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); }
 function prQuery(w) { return [String(w.producer || '').trim(), String(w.aVintage || '').trim()].filter(Boolean).join(' '); }
 function priceText(p) { p = String(p || '').trim(); return /^\d/.test(p) ? '$' + p : p; }
-function priceHTML(w) {
-  if (!w.price && !PR_BUSY[w.id]) return '';
-  if (PR_BUSY[w.id] && !w.price) return '<div class="pr" data-pr="' + esc(w.id) + '">Finding an approximate retail price…</div>';
-  var src = /^auto:/.test(w.priceSrc || '') ? String(w.priceSrc).slice(5) : '';
-  return '<div class="pr" data-pr="' + esc(w.id) + '">Approx. retail <b>' + esc(priceText(w.price)) + '</b>' +
-    (src ? ' <a href="' + esc(src) + '" target="_blank" rel="noopener">' + esc(rvHostP(src)) + ' ›</a>' : ' <span>your price</span>') + '</div>';
-}
 function priceCell(w) {                                                 // the Actual column's price: found, typed, searching, or not found
   if (w.price) { var src = /^auto:/.test(w.priceSrc || '') ? String(w.priceSrc).slice(5) : '';
     return esc(priceText(w.price)) + (src ? ' <a class="prc-src" href="' + esc(src) + '" target="_blank" rel="noopener">' + esc(rvHostP(src)) + ' \u203a</a>' : ' <span class="prc-s">your price</span>'); }
@@ -1358,4 +1348,18 @@ document.addEventListener('click', function (e) {
   flightSummary(ALL.filter(function (x) { return k[0] === 'd' ? x.ymd === v : (x.event || '') === v; }).sort(function (a, b) { return (a.ymd || '').localeCompare(b.ymd || '') || a.wineNo - b.wineNo; }));
 });
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var o = document.querySelector('.mo.show'); if (o) o.close(); } });
-/*build*/(window.__V = window.__V || {})['app2'] = 'v3.31';
+/* v3.32 backup reminder: every 10 new wines since the last backup, unless a Google Sheet already keeps them */
+function bkNudge() {
+  try { if (window.Sync && Sync.connected()) return; } catch (e) {}
+  var n = (ALL || []).length, last = recall('btn-last-bk') || { n: 0 }, snooze = recall('btn-bk-snooze') || 0;
+  if (n - (last.n || 0) < 10 || n < snooze) return;
+  var since = n - (last.n || 0), when = last.t ? new Date(last.t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
+  setTimeout(function () {
+    if (document.querySelector('.mo.show')) return;                     // never on top of another message; it asks again after the next save
+    var o = overlay('quick', '<div class="mo-card bk-nudge" role="status"><div class="mo-k">Backup</div><h3>Time to back up</h3><p class="mo-next">' + (when ? since + ' new wine' + (since === 1 ? '' : 's') + ' since your last backup on ' + when + '.' : 'There\u2019s no backup of your ' + n + ' wines on this device yet.') + ' Your notes and label photos live only on this device.</p>' +
+      '<div class="mo-btns"><button type="button" class="btn" data-bk-later>Later</button><button type="button" class="btn pri" data-bk-now>Back Up Now</button></div></div>');
+    o.querySelector('[data-bk-later]').onclick = function () { store('btn-bk-snooze', n + 5); o.close(); };
+    o.querySelector('[data-bk-now]').onclick = function () { o.close(); $('bkMake').click(); };
+  }, 3300);
+}
+/*build*/(window.__V = window.__V || {})['app2'] = 'v3.32';
