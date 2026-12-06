@@ -700,7 +700,7 @@ function grapesData(W) {
   W.forEach(function (w) { wGrapeKeys(w.aGrape).forEach(function (k) { (tasted[k] = tasted[k] || []).push(w); }); });
   var rank = function (a, b) { return b.n - a.n || (WORLD_HA[b.key] || 0) - (WORLD_HA[a.key] || 0) || a.key.localeCompare(b.key); };   // v3.22: D3 importance (appellations naming the grape)
   var all = Object.keys(G.by).map(function (k) { var o = G.by[k]; return { key: k, name: gName(k), n: o.n, ha: WORLD_HA[k] || 0, red: isRedGrape(k), wines: (tasted[k] || []).length, o: o }; }).sort(rank);
-  var reds = all.filter(function (x) { return x.red; }).slice(0, 15), whites = all.filter(function (x) { return !x.red; }).slice(0, 15), top = reds.concat(whites);
+  var reds = all.filter(function (x) { return x.red; }).slice(0, 20), whites = all.filter(function (x) { return !x.red; }).slice(0, 20), top = reds.concat(whites);
   var mine = Object.keys(tasted).filter(function (k) { return G.by[k]; }).sort(function (a, b) { return tasted[b].length - tasted[a].length || G.by[b].n - G.by[a].n; }).slice(0, 6);
   var homes = mine.map(function (k) {
     var ws = tasted[k], seenR = {}, at = [];
@@ -985,7 +985,7 @@ function dashPdf() {
     // appellations by region, two columns
     var AC2 = window.d3Coverage ? d3Coverage(W) : { total: 0, byR: {} };
     var regs = Object.keys(AC2.byR || {}).sort(function (a, b) { return AC2.byR[b] - AC2.byR[a] || AC2.byR[b] / AC2.totR[b] - AC2.byR[a] / AC2.totR[a] || a.localeCompare(b); });
-    var shownR = regs.slice(0, 14), perC = Math.max(1, Math.ceil(shownR.length / 2)), hA = 44 + perC * 19 + (regs.length > shownR.length ? 14 : 0);
+    var shownR = regs.slice(0, 12), perC = Math.max(1, Math.ceil(shownR.length / 2)), hA = 44 + perC * 19 + (regs.length > shownR.length ? 14 : 0);
     P = panel(M, yy2, CW, hA, 'Appellations by region', 'The appellations you’ve tasted, out of each region’s total in the grids');
     font('b', 7.4, DP.ink2); txt((AC2.n || 0) + ' of ' + (AC2.total || 0) + ' appellations', P.x + P.w, P.y - 10, { align: 'right' });
     var colW = (P.w - 18) / 2;
@@ -1016,7 +1016,7 @@ function dashPdf() {
       // where you've tasted them | grapes to taste next
       var wl = CW * 0.6, wr = CW - wl - 8, lineH = 8.2;
       var hgt = function (h) { font('n', 6.6); return 10 + (D.splitTextToSize(T('Tasted from: ' + (h.at.join(', ') || '–')), wl - 30).length + (h.pick.length ? D.splitTextToSize(T('Classic homes to try: ' + h.pick.join(', ')), wl - 30).length : 0)) * lineH + 5; };
-      var homes4 = GD.homes.slice(0, 4), hC = Math.max(40 + homes4.reduce(function (t, h) { return t + hgt(h); }, 0), 40 + GD.next.length * 24);
+      var homes4 = GD.homes.slice(0, 3), hC = Math.max(40 + homes4.reduce(function (t, h) { return t + hgt(h); }, 0), 40 + GD.next.length * 24);
       P = panel(M, yy2, wl, hC, 'Where you’ve tasted them', 'And the classic homes you haven’t');
       var y3b = P.y + 2; homes4.forEach(function (h) { rect(P.x, y3b - 6.5, 2.4, hgt(h) - 6, h.red ? REDC : WHC); font('b', 7.8, DP.ink); txt(h.name, P.x + 8, y3b); font('n', 6.4, DP.muted); txt(h.wines + ' wine' + (h.wines === 1 ? '' : 's'), P.x + P.w, y3b, { align: 'right' }); y3b += 9;
         font('n', 6.6, DP.ink2); D.splitTextToSize(T('Tasted from: ' + (h.at.join(', ') || '–')), wl - 30).forEach(function (l) { txt(l, P.x + 8, y3b); y3b += lineH; });
@@ -1031,7 +1031,7 @@ function dashPdf() {
     // the deduction checks: guesses that fit | accuracy by climate
     var CLD = window.climateData ? climateData(W) : null;
     if (CLD) {
-      var hD = Math.max(96, Math.min(PH - 26 - yy2, 130));
+      var hD = Math.max(84, Math.min(PH - 26 - yy2, 120));
       P = panel(M, yy2, CW, hD, 'Wines tasted by climate', 'Climate of each wine’s actual appellation, from the D3 grids');
       var pr3 = Math.min(38, (P.b - P.y) / 2 - 2), pcx = P.x + pr3 + 4, pcy = P.y + pr3 + 2, ang = -Math.PI / 2;
       CLD.parts.forEach(function (p) { if (!p.v) return; var a1 = ang + p.f * 2 * Math.PI, steps = Math.max(2, Math.ceil(p.f * 90)); fill(p.col);
@@ -1041,7 +1041,7 @@ function dashPdf() {
       var lx3 = pcx + pr3 + 26, ly3 = P.y + 12;
       CLD.parts.forEach(function (p) { rect(lx3, ly3 - 6.5, 8, 8, p.col, 1.5); font('b', 8, DP.ink); txt(p.k + ' climate', lx3 + 14, ly3); font('b', 8, DP.ink); txt(pct(p.v, CLD.n) + '%', lx3 + 140, ly3, { align: 'right' });
         font('n', 7, DP.muted); txt(p.v + ' wine' + (p.v === 1 ? '' : 's'), lx3 + 150, ly3); ly3 += 16; });
-      if (CLD.none) note({ x: lx3, w: P.x + P.w - lx3 }, CLD.none + ' wine' + (CLD.none === 1 ? '' : 's') + ' without a climate in the grids (e.g. Champagne, which is D4) not counted.', ly3 + 4, 6.4);
+      if (CLD.none) note({ x: lx3 + 215, w: P.x + P.w - lx3 - 215 }, CLD.none + ' wine' + (CLD.none === 1 ? '' : 's') + ' without a climate in the grids (e.g. Champagne, which is D4) not counted.', P.y + 12, 6.4);
     }
     font('n', 6.2, DP.muted); txt('Tasting Notes ' + VERSION_LABEL + '  ·  appellation and grape data from your D3 grids', M, PH - 12); txt('Page 2 of 2', PW - M, PH - 12, { align: 'right' });
     return D.output('blob');
@@ -1193,4 +1193,4 @@ function deduceCardHTML(w) {
   } else line = 'The wine' + (g ? ' (' + esc(g.label) + ')' : '') + ' isn’t among the grapes this trainer knows yet.';
   return '<div class="ded-card"><h6>What your note pointed to</h6>' + dedListHTML(list, w, 3, idx >= 0 && idx < 3 ? key : null) + '<p class="ded-sum">' + line + '</p></div>';
 }
-/*build*/(window.__V = window.__V || {})['dash'] = 'v3.30';
+/*build*/(window.__V = window.__V || {})['dash'] = 'v3.31';
