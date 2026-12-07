@@ -683,7 +683,7 @@ function closeSwipe() { if (SWIPE.open) { SWIPE.open.style.transform = ''; SWIPE
    - the app looks for an update once a day; one that arrives loads as soon as the person pauses (20 seconds idle) */
 var LASTINPUT = Date.now();
 ['pointerdown', 'keydown', 'input', 'touchstart', 'scroll'].forEach(function (ev) { document.addEventListener(ev, function () { LASTINPUT = Date.now(); }, true); });
-function busy() { return document.visibilityState !== 'visible' || Date.now() - LASTINPUT < 20000 || $('modal').classList.contains('show') || $('ready').classList.contains('show') || !!document.querySelector('.sheet.show, .lx.show, .welcome.show'); }
+function busy() { return document.visibilityState !== 'visible' || Date.now() - LASTINPUT < 20000 || (window.Sync && Sync.state() === 'syncing') || $('modal').classList.contains('show') || $('ready').classList.contains('show') || !!document.querySelector('.sheet.show, .lx.show, .welcome.show'); }
 function safeReload(why) {
   clearInterval(safeReload.t);
   var go = function () { if (dirty) store(DRAFT_KEY, { rec: rec, orig: orig, t: Date.now() }); try { sessionStorage.setItem('btn-updated', why || 'update'); sessionStorage.setItem('btn-view', document.body.getAttribute('data-view') || 'taste'); } catch (e) {} location.reload(); };
@@ -1391,4 +1391,4 @@ function bkNudge() {
     o.querySelector('[data-bk-now]').onclick = function () { o.close(); $('bkMake').click(); };
   }, 3300);
 }
-/*build*/(window.__V = window.__V || {})['app2'] = 'v3.45';
+/*build*/(window.__V = window.__V || {})['app2'] = 'v3.46';

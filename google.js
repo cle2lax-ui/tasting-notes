@@ -192,7 +192,7 @@ var Sync = (function () {
     var m = String(row.photoUrl || '').match(/\/d\/([\w-]+)/);
     if (!m || !tokenOk()) return Promise.resolve(null);
     return g(DRIVE + '/' + m[1] + '?alt=media', { raw: true }).then(function (r) { return r.blob(); })
-      .then(function (blob) { return Photos.add(row.id, blob); }).then(function (p) { p.driveId = m[1]; return DB.put('photos', p); })
+      .then(function (blob) { return Photos.addSized(row.id, blob); }).then(function (p) { p.driveId = m[1]; return DB.put('photos', p); })
       .catch(function () { return null; });
   }
 
@@ -308,12 +308,8 @@ var Sync = (function () {
       };
       return push.then(drop).then(function () { conf.tomb = []; write(CONF_KEY, conf); return DB.putMany('wines', localPuts); }).then(loadRows).then(function () {
         conf.lastSync = Date.now(); write(CONF_KEY, conf);
-        var pulls = ROWS.filter(function (r) { return r.photoUrl && !r.hasPhoto; });
-        return pulls.reduce(function (p, r) {
-          return p.then(function () { return fetchPhoto(r).then(function (got) { if (got) { r.hasPhoto = true; return DB.put('wines', r); } }); });
-        }, Promise.resolve());
-      }).then(loadRows).then(function () {
         set('synced', { sent: updates.length - (hdrChanged ? 1 : 0), got: localPuts.length });
+        pullPhotos();                                                // label photos follow in the background
         return true;
       });
     }).catch(function (e) {
@@ -324,6 +320,20 @@ var Sync = (function () {
     return running;
   }
 
+  /* v3.46: label photos saved on another device come down one at a time, after the notes, with a pause between
+     them, so a first connection on an iPad (dozens of photos) never holds up the notes or piles up memory */
+  var pulling = false, tried = {};
+  function pullPhotos() {
+    if (pulling) return; pulling = true;
+    var got = 0, wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+    (function next() {
+      var r = ROWS.filter(function (x) { return x.photoUrl && !x.hasPhoto && !tried[x.id]; })[0];
+      if (!r || !tokenOk() || !navigator.onLine) { pulling = false; if (got && window.onSynced) onSynced(); return; }
+      tried[r.id] = 1;
+      fetchPhoto(r).then(function (p) { if (p) { got++; r.hasPhoto = true; return DB.put('wines', r); } })
+        .catch(function () {}).then(function () { if (got && got % 8 === 0 && window.onSynced) onSynced(); return wait(250); }).then(next);
+    })();
+  }
   function soon() {
     if (!conf.sheetId) return;
     clearTimeout(timer);
@@ -342,4 +352,4 @@ var Sync = (function () {
     forget: function (key) { if (!conf.sheetId || !key) return; conf.tomb = (conf.tomb || []).filter(function (k) { return k !== key; }).concat([key]); write(CONF_KEY, conf); }
   };
 })();
-/*build*/(window.__V = window.__V || {})['google'] = 'v3.45';
+/*build*/(window.__V = window.__V || {})['google'] = 'v3.46';

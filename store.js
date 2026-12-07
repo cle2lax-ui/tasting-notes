@@ -184,7 +184,7 @@ function shrinkImage(file, sizes) {             // sizes: [[maxSide, quality], .
       URL.revokeObjectURL(url);
       var src = img, out = [];
       (function next(i) {
-        if (i === sizes.length) { if (src !== img) src.width = src.height = 0; res(out); return; }
+        if (i === sizes.length) { if (src !== img) src.width = src.height = 0; img.onload = img.onerror = null; img.src = ''; res(out); return; }   // let go of the decoded image now
         var s = Math.min(1, sizes[i][0] / Math.max(src.width || src.naturalWidth, src.height || src.naturalHeight));
         var w = src.width || src.naturalWidth, h = src.height || src.naturalHeight;
         var c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * s)); c.height = Math.max(1, Math.round(h * s));
@@ -204,6 +204,13 @@ var Photos = {
   add: function (wineId, file) {
     return shrinkImage(file, [[1600, 0.82], [360, 0.8]]).then(function (b) {
       var rec = { id: wineId, full: b[0], thumb: b[1], driveId: '', ts: Date.now() };
+      return DB.put('photos', rec).then(function () { Photos.forget(wineId); return rec; });
+    });
+  },
+  // a photo from Drive is already the full-size copy: keep it as it is and only draw the thumbnail (one decode, one small canvas)
+  addSized: function (wineId, blob) {
+    return shrinkImage(blob, [[360, 0.8]]).then(function (b) {
+      var rec = { id: wineId, full: blob, thumb: b[0], driveId: '', ts: Date.now() };
       return DB.put('photos', rec).then(function () { Photos.forget(wineId); return rec; });
     });
   },
@@ -292,4 +299,4 @@ function shareFile(blob, name, title) {
   document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
   return Promise.resolve();
 }
-/*build*/(window.__V = window.__V || {})['store'] = 'v3.45';
+/*build*/(window.__V = window.__V || {})['store'] = 'v3.46';
