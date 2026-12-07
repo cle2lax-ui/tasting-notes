@@ -1186,7 +1186,7 @@ function calCardHTML(w) {
   var who = (C.E.climate ? C.E.climate.toLowerCase() + '-climate ' : '') + C.E.label;
   var steps = function (n) { n = Math.abs(n); return n === 1 ? 'one step' : n + ' steps'; };
   var rows = C.rows.map(function (o) { var st = o.d === 0 ? 'ok' : o.d < 0 ? 'lo' : 'hi';
-    return '<li class="' + st + '"><span class="c">' + COMPNAME_C(o.c) + '</span><span class="y">' + esc(LV_NAME[o.c][o.v]) + '</span><span class="e">' + esc(rangeText(o.c, o.r)) + '</span><b>' + (o.d === 0 ? '✓' : (o.d < 0 ? '↓ ' : '↑ ') + Math.abs(o.d) + (o.d < 0 ? ' low' : ' high')) + '</b></li>'; }).join('');
+    return '<li class="' + st + '"><span class="c">' + COMPNAME_C(o.c) + '</span><span class="y">' + esc(LV_NAME[o.c][o.v]) + '</span><span class="e">' + esc(rangeText(o.c, o.r)) + '</span><b>' + (o.d === 0 ? '✓' : (o.d < 0 ? '↓ ' : '↑ ') + Math.abs(o.d) + '<i>' + (o.d < 0 ? ' low' : ' high') + '</i>') + '</b></li>'; }).join('');
   var off = C.rows.filter(function (o) { return o.d; });
   var sum = off.length ? 'Typical ' + esc(who) + ' shows ' + andList(off.map(function (o) { return rangeText(o.c, o.r) + ' ' + COMPNAME_C(o.c).toLowerCase(); })) + '; you noted ' + andList(off.map(function (o) { return LV_NAME[o.c][o.v] + ' ' + COMPNAME_C(o.c).toLowerCase(); })) + '.' : 'Every structural call sits within the usual range for ' + esc(who) + '.';
   return '<div class="cal-card"><h6>Structure check</h6><p class="cal-k">Your call against typical ' + esc(who) + '</p><ul class="cal-l"><li class="h"><span class="c"></span><span class="y">You</span><span class="e">Typical</span><b></b></li>' + rows + '</ul><p class="cal-sum">' + sum + '</p></div>';
@@ -1204,4 +1204,4 @@ function calibration2(W) {
     note = COMPNAME_C(worst) + ' is the scale to recalibrate: you read it ' + dir + ' on ' + (dir === 'low' ? T.lo : T.hi) + ' of ' + T.n + ' wines' + (e ? ', e.g. ' + LV_NAME[worst][e.o.v] + ' for ' + e.who + ' (typically ' + rangeText(worst, e.o.r) + ')' : '') + '. Taste a benchmark side by side and anchor what ' + rangeText(worst, e ? e.o.r : [2, 2]) + ' ' + COMPNAME_C(worst).toLowerCase() + ' feels like.'; }
   return card('db-wide', 'Structure calibration', 'Your structure calls against typical profiles<span class="db-hn">' + n + ' wines</span>', '<p class="db-sub">Each revealed wine’s acidity, tannin, alcohol and body against what its grape usually shows, adjusted for the climate of its appellation.</p>' + bars + coach(note));
 }
-/*build*/(window.__V = window.__V || {})['dash'] = 'v3.32';
+/*build*/(window.__V = window.__V || {})['dash'] = 'v3.33';

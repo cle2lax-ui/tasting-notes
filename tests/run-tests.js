@@ -39,6 +39,7 @@ let fails = 0; const ok = (name, cond, info) => { console.log((cond ? 'PASS ' : 
       d3a: (d3Find('Menetou-Salon, FR', 'France') || {}).name, d3b: (d3Find('St Julien', 'France') || {}).name, d3c: d3Find('Mosel', 'France'),
       list3: andList(['a', 'b', 'c']), list2: andList(['a', 'b']), proper: descWord('Meyer lemon') + '|' + descWord('Black pepper'),
       sameS: prose(Object.assign({}, ALL[0], { aromas: 'Blackcurrant, blackberry, earth', flavors: SAME + ', soy sauce, burnt brown sugar' })).filter(x => x.h === 'Palate')[0].m,
+      sameOne: prose(Object.assign({}, ALL[0], { aromas: 'Red cherry, raspberry', flavors: SAME + ', licorice' })).filter(x => x.h === 'Palate')[0].m,
       cal: !!calCardHTML(Object.assign({}, ALL[0], { aGrape: 'Pinot Noir', aRegion: 'Hemel-en-Aarde Valley', aCountry: 'South Africa', acidity: 'Medium Plus' }))
     }));
     ok('region: same sub-region with extra words scores ½', L.close === 0.5, L.close); ok('region: same place, extra words scores 1', L.same === 1, L.same); ok('region: different region scores 0', L.far === 0, L.far);
@@ -46,6 +47,7 @@ let fails = 0; const ok = (name, cond, info) => { console.log((cond ? 'PASS ' : 
     ok('D3: "Menetou-Salon, FR" matches', L.d3a === 'Menetou-Salon', L.d3a); ok('D3: "St Julien" matches Saint-Julien', L.d3b === 'Saint-Julien', L.d3b); ok('D3: wrong country gives no match', L.d3c === null, L.d3c);
     ok('grammar: serial comma for three', L.list3 === 'a, b, and c', L.list3); ok('grammar: "and" for two', L.list2 === 'a and b', L.list2); ok('grammar: proper nouns keep capitals', L.proper === 'Meyer lemon|black pepper', L.proper);
     ok('Same as the nose sentence', /The Palate confirms the Nose \(flavors of blackcurrant, blackberry, and earth\), and additional flavors of soy sauce and burnt brown sugar\./.test(L.sameS), L.sameS);
+    ok('Same as the nose, one new flavor is singular', /\), and additional flavor of licorice\./.test(L.sameOne), L.sameOne);
     ok('structure check renders', L.cal);
     // ---- PDFs
     const pdf = await p.evaluate(async () => { await loadLib('lib/jspdf.min.js'); const a = await makePdf(ALL.slice(0, 3), 'Test'), d = await dashPdf(); const pages = async x => { const t = await (x.blob || x).text(); return (t.match(/\/Type \/Page\b/g) || []).length; }; return [await pages(a), await pages(d)]; });

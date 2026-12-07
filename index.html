@@ -1390,11 +1390,14 @@ html{touch-action:manipulation}
 .cal-card h6{margin:0 0 4px}
 .cal-k{margin:0 0 8px;font-size:13px;color:var(--muted)}
 .cal-l{list-style:none;margin:0;padding:0;display:grid;gap:2px}
-.cal-l li{display:grid;grid-template-columns:70px minmax(0,1fr) minmax(0,1.4fr) auto;gap:8px;align-items:baseline;font-size:13.5px;padding:5px 0;border-bottom:1px solid var(--line)}
+.cal-l li{display:grid;grid-template-columns:62px 110px minmax(0,1fr) 58px;gap:10px;align-items:start;font-size:13.5px;padding:5px 0;border-bottom:1px solid var(--line)}
 .cal-l li.h{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border:0;padding-bottom:0}
 .cal-l .c{color:var(--ink-2)}.cal-l .y{font-weight:600}.cal-l .e{color:var(--ink-2)}
-.cal-l b{font-size:12.5px;white-space:nowrap}
+.cal-l b{font-size:12.5px;white-space:nowrap;text-align:right}
 .cal-l li.ok b{color:var(--ch-ok)}.cal-l li.lo b,.cal-l li.hi b{color:var(--gold-ink)}
+@media (max-width:420px){ .cal-l li{grid-template-columns:54px 82px minmax(0,1fr) 50px;gap:8px;font-size:13px} .cal-l b{font-size:12px} }
+@media (max-width:360px){ .cal-l li{grid-template-columns:50px 74px minmax(0,1fr) 26px;gap:6px;font-size:12.5px} .cal-l b i{display:none} }
+.cal-l b i{font-style:normal}
 .cal-sum{margin:10px 0 0;font-size:13.5px;line-height:1.45;color:var(--ink-2)}
 /* v3.32 Dashboard contents row and folding cards */
 .db-nav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 4px;margin:-4px 0 2px}
@@ -1547,7 +1550,7 @@ html{touch-action:manipulation}
     <h3 class="eyebrow">Appearance</h3>
     <div class="thrRow"><span>Light or Dark</span><div class="seg" id="themeSeg"><button type="button" class="opt" data-t="auto">Automatic</button><button type="button" class="opt" data-t="light">Light</button><button type="button" class="opt" data-t="dark">Dark</button></div></div><p class="about" style="margin:8px 2px 0">Automatic follows your iPhone, iPad or computer setting.</p>
   </section>
-  <p class="about" style="margin:18px 4px 0">Tasting Notes v3.32. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
+  <p class="about" style="margin:18px 4px 0">Tasting Notes v3.33. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
 </div></div>
 
 <div class="welcome" id="welcome" role="dialog" aria-labelledby="wTitle"><div class="wc">
@@ -1583,15 +1586,15 @@ html{touch-action:manipulation}
 <div class="toast" id="toast"></div>
 <datalist id="dl-event"></datalist><datalist id="dl-grape"></datalist><datalist id="dl-country"></datalist><datalist id="dl-region"></datalist>
 
-<script>var BUILD = 'v3.32';</script>
-<script src="logic.js?v=3.32"></script>
-<script src="store.js?v=3.32"></script>
-<script src="google.js?v=3.32"></script>
-<script src="lexicon.js?v=3.32"></script>
-<script src="d3data.js?v=3.32"></script>
-<script src="app.js?v=3.32"></script>
-<script src="app2.js?v=3.32"></script>
-<script src="dash.js?v=3.32"></script>
+<script>var BUILD = 'v3.33';</script>
+<script src="logic.js?v=3.33"></script>
+<script src="store.js?v=3.33"></script>
+<script src="google.js?v=3.33"></script>
+<script src="lexicon.js?v=3.33"></script>
+<script src="d3data.js?v=3.33"></script>
+<script src="app.js?v=3.33"></script>
+<script src="app2.js?v=3.33"></script>
+<script src="dash.js?v=3.33"></script>
 <script>
 function openSettings(){ Sync.preload(); paintGoogle(); paintThemeSeg(); $('settings').classList.add('show'); }
 document.addEventListener('click', function(e){ if (e.target.closest('.opensettings')) { e.preventDefault(); openSettings(); } });

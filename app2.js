@@ -378,7 +378,7 @@ function prose(w) {
   if (same && arL.length) {
     var onNose = {}; arL.forEach(function (x) { onNose[x.toLowerCase()] = 1; });
     var extra = uniq(fl.filter(function (x) { return !isSame(x); }).map(word)).filter(function (x) { return !onNose[x.toLowerCase()]; });
-    P.push('The Palate confirms the Nose (flavors of ' + andList(arL) + ')' + (extra.length ? ', and additional flavors of ' + andList(extra) : '') + '.');
+    P.push('The Palate confirms the Nose (flavors of ' + andList(arL) + ')' + (extra.length ? ', and additional flavor' + (extra.length === 1 ? '' : 's') + ' of ' + andList(extra) : '') + '.');
   } else { var fs = descSentences(same ? [String(w.aromas || ''), more].filter(Boolean).join(', ') : more, 'flavors'); if (fs) P.push(fs); }
   if (w.palate) P.push(sent(w.palate));                                 // other observations (texture, pétillance…)
   if (w.finish) P.push('The finish is ' + term(w.finish) + '.');
@@ -1362,4 +1362,4 @@ function bkNudge() {
     o.querySelector('[data-bk-now]').onclick = function () { o.close(); $('bkMake').click(); };
   }, 3300);
 }
-/*build*/(window.__V = window.__V || {})['app2'] = 'v3.32';
+/*build*/(window.__V = window.__V || {})['app2'] = 'v3.33';
