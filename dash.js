@@ -505,26 +505,31 @@ function calibration(W) {
 function agreeTrend(pts) {
   var L = pts.slice().sort(function (a, b) { return a.w.ymd.localeCompare(b.w.ymd) || a.w.wineNo - b.w.wineNo; });
   if (L.length < 6) return '<h4 class="db-h4">Agreement over time</h4><p class="db-sub">The trend line appears once six wines have both your quality call and a critic’s score.</p>';
-  var by = {}, ds = [];                                                 // v3.36: one point per tasting date
-  L.forEach(function (o) { var d = o.w.ymd; if (!by[d]) { by[d] = { n: 0, ag: 0 }; ds.push(d); } by[d].n++; if (o.q === critLevel(o.c)) by[d].ag++; });
-  if (ds.length < 2) return '<h4 class="db-h4">Agreement over time</h4><p class="db-sub">The trend line appears once two tasting dates have wines with both your quality call and a critic’s score.</p>';
-  var ser = ds.map(function (d) { return { d: d, n: by[d].n, ag: by[d].ag, v: by[d].ag / by[d].n }; });
-  var all = L.filter(function (z) { return z.q === critLevel(z.c); }).length / L.length;
+  var wk = function (ymd) { var d = new Date(ymd + 'T12:00:00'), k = (d.getDay() + 6) % 7; d.setDate(d.getDate() - k); return d.toISOString().slice(0, 10); };   // v3.37: the Monday of the week
+  var by = {}, ds = [];
+  L.forEach(function (o) { var d = wk(o.w.ymd); if (!by[d]) { by[d] = { n: 0, ag: 0 }; ds.push(d); } by[d].n++; if (o.q === critLevel(o.c)) by[d].ag++; });
+  if (ds.length < 2) return '<h4 class="db-h4">Agreement over time</h4><p class="db-sub">The trend line appears once two weeks have wines with both your quality call and a critic’s score.</p>';
+  var ser = ds.map(function (d) { return { d: d, n: by[d].n, ag: by[d].ag, v: by[d].ag / by[d].n, t: (new Date(d + 'T12:00:00') - new Date(ds[0] + 'T12:00:00')) / 6048e5 }; });
+  // trendline: least squares across the weeks, each week weighted by how many wines it holds
+  var sw = 0, sx = 0, sy = 0, sxx = 0, sxy = 0; ser.forEach(function (p) { sw += p.n; sx += p.n * p.t; sy += p.n * p.v; sxx += p.n * p.t * p.t; sxy += p.n * p.t * p.v; });
+  var den = sw * sxx - sx * sx, slope = den ? (sw * sxy - sx * sy) / den : 0, icpt = (sy - slope * sx) / sw, T1 = ser[ser.length - 1].t;
   var VW = DW < 600 ? Math.max(280, DW - 40) : 640, X0 = 40, X1 = VW - 18, Y0 = 18, Y1 = 170;
-  var x = function (k) { return X0 + 10 + (X1 - X0 - 20) * (ser.length === 1 ? 0.5 : k / (ser.length - 1)); }, y = function (v) { return Y1 - (Y1 - Y0) * v; };
-  var g = '<svg class="db-svg" viewBox="0 0 ' + VW + ' 214" role="img" aria-label="Agreement with the critics by tasting date: ' + ser.map(function (p) { return shortDate(p.d) + ' ' + p.ag + ' of ' + p.n; }).join('; ') + '">';
+  var x = function (t) { return X0 + 14 + (X1 - X0 - 28) * (T1 ? t / T1 : 0.5); }, y = function (v) { return Y1 - (Y1 - Y0) * Math.max(0, Math.min(1, v)); };
+  var g = '<svg class="db-svg" viewBox="0 0 ' + VW + ' 214" role="img" aria-label="Agreement with the critics by week: ' + ser.map(function (p) { return 'week of ' + shortDate(p.d) + ' ' + p.ag + ' of ' + p.n; }).join('; ') + '">';
   [0, 0.5, 1].forEach(function (t) { g += '<line class="grid" x1="' + X0 + '" x2="' + X1 + '" y1="' + y(t) + '" y2="' + y(t) + '"></line><text class="ax" x="' + (X0 - 8) + '" y="' + (y(t) + 4) + '" text-anchor="end">' + Math.round(t * 100) + '%</text>'; });
-  g += '<line class="avg" x1="' + X0 + '" x2="' + X1 + '" y1="' + y(all) + '" y2="' + y(all) + '"></line><text class="avgt" x="' + X1 + '" y="' + (y(all) - 7) + '" text-anchor="end">overall ' + Math.round(all * 100) + '%</text>';
-  g += '<polyline class="ln ag" points="' + ser.map(function (p, k) { return x(k).toFixed(1) + ',' + y(p.v).toFixed(1); }).join(' ') + '"></polyline>';
-  ser.forEach(function (p, k) { g += '<circle class="pt ag" cx="' + x(k).toFixed(1) + '" cy="' + y(p.v).toFixed(1) + '" r="' + Math.min(9, 3.5 + p.n * 1.2).toFixed(1) + '"><title>' + esc(shortDate(p.d) + ': ' + p.ag + ' of ' + p.n + ' wine' + (p.n === 1 ? '' : 's') + ' agreed') + '</title></circle>'; });
-  var every = Math.max(1, Math.ceil(ser.length / Math.max(2, Math.floor((X1 - X0) / 58))));
-  ser.forEach(function (p, k) { if (k % every && k !== ser.length - 1) return; g += '<text class="ax2" x="' + x(k).toFixed(1) + '" y="' + (Y1 + 22) + '" text-anchor="middle">' + shortDate(p.d) + '</text><text class="ax" x="' + x(k).toFixed(1) + '" y="' + (Y1 + 38) + '" text-anchor="middle">' + p.ag + '/' + p.n + '</text>'; });
+  var ty0 = icpt, ty1 = icpt + slope * T1;
+  g += '<line class="trend" x1="' + x(0).toFixed(1) + '" x2="' + x(T1).toFixed(1) + '" y1="' + y(ty0).toFixed(1) + '" y2="' + y(ty1).toFixed(1) + '"></line><text class="avgt" x="' + (x(0) + 4).toFixed(1) + '" y="' + (y(ty0) + (ty0 > 0.85 ? 16 : -9)).toFixed(1) + '" text-anchor="start">trend</text>';
+  g += '<polyline class="ln ag" points="' + ser.map(function (p) { return x(p.t).toFixed(1) + ',' + y(p.v).toFixed(1); }).join(' ') + '"></polyline>';
+  ser.forEach(function (p) { g += '<circle class="pt ag" cx="' + x(p.t).toFixed(1) + '" cy="' + y(p.v).toFixed(1) + '" r="' + Math.min(10, 3.5 + p.n * 0.9).toFixed(1) + '"><title>' + esc('Week of ' + shortDate(p.d) + ': ' + p.ag + ' of ' + p.n + ' wine' + (p.n === 1 ? '' : 's') + ' agreed') + '</title></circle>'; });
+  var lastX = -1e9; ser.forEach(function (p, k) { var px = x(p.t); if (px - lastX < 52 && k !== ser.length - 1) return; if (k === ser.length - 1 && px - lastX < 52) return; lastX = px;
+    g += '<text class="ax2" x="' + px.toFixed(1) + '" y="' + (Y1 + 22) + '" text-anchor="middle">' + shortDate(p.d) + '</text><text class="ax" x="' + px.toFixed(1) + '" y="' + (Y1 + 38) + '" text-anchor="middle">' + p.ag + '/' + p.n + '</text>'; });
   g += '</svg>';
+  var perWk = Math.round(slope * 100);
   var h = Math.floor(L.length / 2), m = function (A) { return A.filter(function (z) { return z.q === critLevel(z.c); }).length / A.length; }, a1 = m(L.slice(0, h)), a2 = m(L.slice(L.length - h)), d = a2 - a1;
   var hiR = L.slice(L.length - h).filter(function (z) { return z.q > critLevel(z.c); }).length, loR = L.slice(L.length - h).filter(function (z) { return z.q < critLevel(z.c); }).length;
-  var note = (Math.abs(d) < 0.1 ? 'Holding steady: ' : d > 0 ? 'Getting closer to the critics: ' : 'Drifting from the critics: ') + 'your last ' + h + ' rated wines agreed ' + Math.round(a2 * 100) + '% of the time, against ' + Math.round(a1 * 100) + '% for your first ' + h + '.' +
+  var note = (Math.abs(perWk) < 2 ? 'Holding steady' : perWk > 0 ? 'Getting closer to the critics' : 'Drifting from the critics') + (Math.abs(perWk) >= 2 ? ' (the trend is ' + (perWk > 0 ? 'up' : 'down') + ' about ' + Math.abs(perWk) + ' points a week)' : '') + ': your last ' + h + ' rated wines agreed ' + Math.round(a2 * 100) + '% of the time, against ' + Math.round(a1 * 100) + '% for your first ' + h + '.' +
     (hiR + loR ? ' When you differ lately, you’re ' + (hiR > loR ? 'more generous (' + hiR + ' higher, ' + loR + ' lower).' : hiR < loR ? 'tougher (' + loR + ' lower, ' + hiR + ' higher).' : 'split evenly (' + hiR + ' higher, ' + loR + ' lower).') : '');
-  return '<h4 class="db-h4">Agreement over time</h4><p class="db-sub">For each tasting date, the share of wines where your quality level matches the critics’ range (85–89 Good, 90–94 Very Good, 95+ Outstanding). Bigger dots mean more wines that day.</p>' + g + coach(note);
+  return '<h4 class="db-h4">Agreement over time</h4><p class="db-sub">For each week (Monday to Sunday, labeled by its Monday), the share of wines where your quality level matches the critics’ range (85–89 Good, 90–94 Very Good, 95+ Outstanding). Bigger dots mean more wines that week; the dashed line is the trend.</p>' + g + coach(note);
 }
 
 function value(W) {
@@ -1234,4 +1239,4 @@ function calibration2(W) {
     note = COMPNAME_C(worst) + ' is the scale to recalibrate: you read it ' + dir + ' on ' + (dir === 'low' ? T.lo : T.hi) + ' of ' + T.n + ' wines' + (e ? ', e.g. ' + LV_NAME[worst][e.o.v] + ' for ' + e.who + ' (typically ' + rangeText(worst, e.o.r) + ')' : '') + '. Taste a benchmark side by side and anchor what ' + rangeText(worst, e ? e.o.r : [2, 2]) + ' ' + COMPNAME_C(worst).toLowerCase() + ' feels like.'; }
   return card('db-wide', 'Structure calibration', 'Your structure calls against typical profiles<span class="db-hn">' + n + ' wines</span>', '<p class="db-sub">Each revealed wine’s acidity, tannin, alcohol and body against what its grape usually shows, adjusted for the climate of its appellation.</p>' + bars + coach(note));
 }
-/*build*/(window.__V = window.__V || {})['dash'] = 'v3.36';
+/*build*/(window.__V = window.__V || {})['dash'] = 'v3.37';
