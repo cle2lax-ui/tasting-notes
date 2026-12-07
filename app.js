@@ -1,5 +1,5 @@
 /* Tasting Notes 2 — Taste view, Lexicon sheet, shared helpers. Data layer: logic.js, store.js, google.js. */
-var VERSION_LABEL = 'v3.42';
+var VERSION_LABEL = 'v3.43';
 var S = {}, ALL = [], WINES = [], LISTS = {};
 var rec = {}, orig = null, dirty = false, view = 'taste';
 var DRAFT_KEY = 'btn2-draft', NB_KEY = 'btn2-notebook';
@@ -591,4 +591,11 @@ document.addEventListener('pointerup', function () { setTimeout(function () { PD
     foldAbove(+st.getAttribute('data-i'), e.target);
   }, true);
 });
-/*build*/(window.__V = window.__V || {})['app'] = 'v3.42';
+/* v3.43 after switching apps (or the iPad window resizing), lay the page out again so nothing is left out of place */
+(function () {
+  var t = 0, again = function () { clearTimeout(t); t = setTimeout(function () { var b = document.querySelector('#tasteView .bar'); if (!b) return; b.style.transform = 'translateZ(0)'; void b.offsetHeight; b.style.transform = ''; window.scrollTo(window.scrollX, window.scrollY); }, 120); };
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') again(); });
+  window.addEventListener('pageshow', again); window.addEventListener('focus', again); window.addEventListener('orientationchange', again); window.addEventListener('resize', again);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', again);
+})();
+/*build*/(window.__V = window.__V || {})['app'] = 'v3.43';
