@@ -60,6 +60,21 @@ let fails = 0; const ok = (name, cond, info) => { console.log((cond ? 'PASS ' : 
     ok('Wine-Searcher: unknown vintage falls back to the average', W.v10 && W.v10.score === '90' && !W.v10.vintage, W.v10);
     ok('Wine-Searcher: a review count alone is never a score', W.onlyCount === null, W.onlyCount);
     ok('Wine-Searcher: "Avg. critic score NN / 100" still read', W.old && W.old.score === '92', W.old);
+    const X = await p.evaluate(() => {
+      const dog = { producer: 'Carpineto Dogajolo', aVintage: '2022', aGrape: 'Sangiovese, Cabernet Sauvignon', type: 'Red' }, u = 'https://www.mondovino.nl/product/1163078011/carpineto-dogajolo-5-liter-2022';
+      return {
+        bleed: rvPick(dog, [{ url: u, title: 'Carpineto - Dogajolo 5 Liter 2022', content: 'Carpineto Dogajolo 5 Liter 2022. Excellente Brunello * Scoort uitzonderlijk 94 Decanter 2021 Decanter: 94 punten --- Understated but patently pretty. 95 Vinous 2021 Vinous: 95 punten' }]).map(x => x.critic),
+        own: rvPick(dog, [{ url: u, title: 'Carpineto - Dogajolo 5 Liter 2022', content: 'Carpineto Dogajolo 2022 James Suckling 90 points. Bright cherry.' }]).map(x => x.critic + ' ' + x.score),
+        clairet: wsWrongWine({ producer: 'La Freynelle', type: 'White' }, 'https://www.wine-searcher.com/find/la+freynelle+clairet+bordeaux+france/2025'),
+        redblend: wsWrongWine({ producer: 'Maanschijn Herbarium Cape White', type: 'White' }, 'https://www.wine-searcher.com/find/maanschijn+herbarium+red+blend+walker+bay+cape+south+coast+western+africa/2023'),
+        pinot: wsWrongWine({ producer: 'Domaine Saint-Remy', aGrape: 'Pinot Blanc', type: 'White' }, 'https://www.wine-searcher.com/find/ehrhart+dom+st+remy+pinot+gris+alsace+france/2008'),
+        right: wsWrongWine({ producer: 'Domaine Du Villargeau Coteaux De Giennois Rouge', type: 'Red' }, 'https://www.wine-searcher.com/find/dom+de+villargeau+rouge+coteaux+du+giennois+upper+loire+france'),
+        zero: wsAgg('Terra Alpina 0 Critic Reviews All ( ) 88 / 100 $ 15', '')
+      };
+    });
+    ok('shop page: scores beside another vintage are not taken', X.bleed.length === 0, X.bleed); ok('shop page: the wine\'s own quote is kept', X.own.join() === 'James Suckling 90/100', X.own);
+    ok('Wine-Searcher: other color rejected (clairet, red blend)', X.clairet === 'color' && X.redblend === 'color', X); ok('Wine-Searcher: other Pinot rejected', X.pinot === 'grape', X.pinot);
+    ok('Wine-Searcher: the right wine is kept', X.right === '', X.right); ok('Wine-Searcher: 0 critic reviews gives no score', X.zero === null, X.zero);
     // ---- white wines: the Tannin rail starts folded and opens on tap
     await p.click('#tabs [data-view="taste"]'); await p.waitForTimeout(300);
     const T = await p.evaluate(() => { show({ id: 'tan-test', type: 'White', color: 'Lemon' }, null); const f = !!document.querySelector('#f-tannin [data-open="tannin"]') && !document.querySelector('#f-tannin .rail');

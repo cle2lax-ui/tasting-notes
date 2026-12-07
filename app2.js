@@ -917,6 +917,16 @@ function rvVivinoUrl(w, results) {                                      // this 
   var hit = (results || []).filter(function (r) { return r && /(^|\.)vivino\.com$/.test(rvHost(r.url)) && /\/w\/\d+/.test(r.url) && rvNameOk(w, r); })[0];
   return hit ? hit.url : '';
 }
+// a Wine-Searcher page for a different wine than this one, read from its address ("…+herbarium+red+blend+walker+bay+…"):
+// the other color or the other Pinot (appellations aren't compared: Wine-Searcher abbreviates them, "chianti cls", "happy cyn")
+function wsWrongWine(w, url) {
+  var s = ' ' + regionKey(decodeURIComponent(String(url || '').split('?')[0]).replace(/[\/+_-]/g, ' ')) + ' ', me = ' ' + prNorm([w.producer, w.aGrape].join(' ')) + ' ';
+  if (w.type === 'White' && /\s(red|rouge|rosso|tinto|clairet|rosado)\s/.test(s) && !/\s(red|rouge|rosso|tinto)\s/.test(me)) return 'color';
+  if (w.type === 'Red' && /\s(white|bianco|blanco|weiss)\s/.test(s) && !/\s(white|bianco|blanco|weiss)\s/.test(me)) return 'color';
+  var pv = function (x) { var m = x.match(/\spinot (gris|grigio|blanc|bianco|noir|nero|meunier)\s/); return m ? { grigio: 'gris', bianco: 'blanc', nero: 'noir' }[m[1]] || m[1] : ''; };
+  if (pv(s) && pv(me) && pv(s) !== pv(me)) return 'grape';
+  return '';
+}
 // Wine-Searcher's critics' score for a wine. The score is always the number printed as "NN / 100"; the review count
 // ("74 Critic Reviews", "Critics Scores & Reviews (74)") is read separately and is never taken as the score.
 // The vintage's own row ("2023 (…) 91 / 100") wins when the wine's vintage is known; otherwise the all-vintages average.
@@ -931,7 +941,7 @@ function wsAgg(text, vin) {
   }
   if (!sc) sc = ok(t.match(/\bAll\s*(?:\([^()]{0,200}\))?\s*(\d{2})\s*\/\s*100(?!\d)/)) || ok(t.match(/\ball vintages\s*(\d{2})\s*\/\s*100(?!\d)/i)) ||
     ok(t.match(/\b(\d{2})\s*\/\s*100\s*\d[\d,]*\s*(?:critic reviews?|scores)\b/i)) || ok(t.match(/avg\.?\s*(?:critic\s*)?score[^0-9]{0,12}(\d{2})\s*\/\s*100(?!\d)/i));
-  if (!sc) return null;
+  if (!sc || n === '0') return null;                                  // "0 critic reviews": no critic has scored it
   return { score: sc, n: n, vintage: v };
 }
 // Vivino's community average and Wine-Searcher's average of critics' scores, for wines no critic has reviewed
@@ -955,6 +965,7 @@ function rvAggPick(w, results) {
       if (!got.v || (vin && yr === vin && got.v.vintage !== vin)) got.v = it;
     } else if (/(^|\.)wine-searcher\.com$/.test(host)) {
       if (!/\/find\//.test(r.url)) return;                           // a producer or merchant page lists many wines' scores
+      if (wsWrongWine(w, r.url)) return;                                // another wine of the same name: other color, other Pinot, other appellation
       var ws = wsAgg(text, vin || yr);
       if (!ws) return;
       var it2 = { critic: 'Wine-Searcher critics', score: ws.score + '/100', vintage: ws.vintage || yr, text: ws.n ? ws.n + ' critic review' + (ws.n === '1' ? '' : 's') + (ws.vintage ? ' (all vintages)' : '') : '', url: r.url };
@@ -1007,16 +1018,17 @@ function rvPick(w, results, bare) {                                    // bare: 
     }
     if (RV_LISTPAGE.test(r.url || '') || RV_LISTTITLE.test(r.title || '')) return;
     // a retailer quoting critics: "94 James Suckling", "James Suckling 94 pts", "90 Antonio Galloni - Vinous"
+    var yrClash = function (i, len) { var y = (text.slice(Math.max(0, i - 12), i) + ' ' + text.slice(i + len, i + len + 14)).match(/\b(19[5-9]\d|20[0-4]\d)\b/); return !!y && y[1] !== rv; };   // "95 Vinous 2021" on a 2022 wine's page: another wine
     RV_NAMES.forEach(function (n) {
-      var e = n.replace(/&/g, '&'), re1 = new RegExp('\\b(\\d{2})\\s*(?:pts|points|\\+)?\\s*[-\u2013:]?\\s*' + e, 'i'), re2 = new RegExp(e + '\\s*[-\u2013:]?\\s*(\\d{2})\\s*(?:pts|points|\\/100)?\\b', 'i');
-      var m = text.match(re1) || text.match(re2); if (!m || +m[1] < 80 || +m[1] > 100) return;
+      var e = n.replace(/&/g, '&'), re1 = new RegExp('\\b(\\d{2})\\s*(?:pts|points|\\+)?\\s*[-\u2013:]?\\s*' + e, 'gi'), re2 = new RegExp(e + '\\s*[-\u2013:]?\\s*(\\d{2})\\s*(?:pts|points|\\/100)?\\b', 'gi');
+      var m = null, x; [re1, re2].forEach(function (rx) { while (!m && (x = rx.exec(text))) if (+x[1] >= 80 && +x[1] <= 100 && !yrClash(x.index, x[0].length)) m = x; }); if (!m) return;
       var c = RV_ALIAS[n] || n; if (got[c]) return;
       got[c] = { critic: c, score: m[1] + '/100', vintage: rv, text: '', url: r.url };
     });
     var re = /(?:^|[^A-Za-z&])(JS|WS|WA|RP|WE|JD|VM|AG|W&S|BH|DEC|TA|JH|LPB|OB)\s?[-:]?\s?(\d{2})(?:\+|-\d{2})?(?![\d%$.,])|\b(\d{2})\s?(?:pts?\s)?(JS|WS|WA|RP|WE|JD|VM|AG|W&S|BH|DEC|TA|JH|LPB|OB)(?![A-Za-z])/g, mm;
     while ((mm = re.exec(text))) {
       var ab = mm[1] || mm[4], num = +(mm[2] || mm[3]), cc = RV_ABBR[ab];
-      if (!cc || num < 80 || num > 100 || got[cc]) continue;
+      if (!cc || num < 80 || num > 100 || got[cc] || yrClash(mm.index, mm[0].length)) continue;
       got[cc] = { critic: cc, score: num + '/100', vintage: rv, text: '', url: r.url };
     }
   });
@@ -1027,7 +1039,7 @@ function rvPick(w, results, bare) {                                    // bare: 
 /* ---- re-search every wine in the Notebook once (v11: Wine Advocate, Tim Atkin and Burghound moved up the order).
    One wine at a time in the background; progress is kept on this device, so a closed app or a used-up daily search
    allowance just picks up where it left off next time. */
-var RV_SWEEP = { on: false, key: 'btn-rv-sweep-v11' };
+var RV_SWEEP = { on: false, key: 'btn-rv-sweep-v12' };
 function rvSweepStart() {
   if (RV_SWEEP.on || !navigator.onLine) return;
   var done; try { done = JSON.parse(localStorage.getItem(RV_SWEEP.key) || '{}'); } catch (x) { done = {}; }
@@ -1379,4 +1391,4 @@ function bkNudge() {
     o.querySelector('[data-bk-now]').onclick = function () { o.close(); $('bkMake').click(); };
   }, 3300);
 }
-/*build*/(window.__V = window.__V || {})['app2'] = 'v3.44';
+/*build*/(window.__V = window.__V || {})['app2'] = 'v3.45';
