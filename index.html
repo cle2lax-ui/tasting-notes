@@ -1541,7 +1541,7 @@ html{touch-action:manipulation}
     <h3 class="eyebrow">Appearance</h3>
     <div class="thrRow"><span>Light or Dark</span><div class="seg" id="themeSeg"><button type="button" class="opt" data-t="auto">Automatic</button><button type="button" class="opt" data-t="light">Light</button><button type="button" class="opt" data-t="dark">Dark</button></div></div><p class="about" style="margin:8px 2px 0">Automatic follows your iPhone, iPad or computer setting.</p>
   </section>
-  <p class="about" style="margin:18px 4px 0">Tasting Notes v3.40. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
+  <p class="about" style="margin:18px 4px 0">Tasting Notes v3.41. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
 </div></div>
 
 <div class="welcome" id="welcome" role="dialog" aria-labelledby="wTitle"><div class="wc">
@@ -1577,15 +1577,15 @@ html{touch-action:manipulation}
 <div class="toast" id="toast"></div>
 <datalist id="dl-event"></datalist><datalist id="dl-grape"></datalist><datalist id="dl-country"></datalist><datalist id="dl-region"></datalist>
 
-<script>var BUILD = 'v3.40';</script>
-<script src="logic.js?v=3.40"></script>
-<script src="store.js?v=3.40"></script>
-<script src="google.js?v=3.40"></script>
-<script src="lexicon.js?v=3.40"></script>
-<script src="d3data.js?v=3.40"></script>
-<script src="app.js?v=3.40"></script>
-<script src="app2.js?v=3.40"></script>
-<script src="dash.js?v=3.40"></script>
+<script>var BUILD = 'v3.41';</script>
+<script src="logic.js?v=3.41"></script>
+<script src="store.js?v=3.41"></script>
+<script src="google.js?v=3.41"></script>
+<script src="lexicon.js?v=3.41"></script>
+<script src="d3data.js?v=3.41"></script>
+<script src="app.js?v=3.41"></script>
+<script src="app2.js?v=3.41"></script>
+<script src="dash.js?v=3.41"></script>
 <script>
 function openSettings(){ Sync.preload(); paintGoogle(); paintThemeSeg(); $('settings').classList.add('show'); }
 document.addEventListener('click', function(e){ if (e.target.closest('.opensettings')) { e.preventDefault(); openSettings(); } });
@@ -1729,7 +1729,7 @@ function paintInstall(){
   if (STANDALONE || INSTALLED) { $('wS2').classList.add('done'); b.innerHTML = '<div class="wok"><b>You\'re all set.</b><span>Tasting Notes is on your Home Screen and works offline.</span></div>'; return; }
   if (IOS) {
     b.innerHTML = '<ol class="steps">' +
-      '<li><span>In Safari, tap the menu icon <span style="white-space:nowrap"><b>(three lines)</b> <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3.5 5.5h13M3.5 10h13M3.5 14.5h13"/></svg>,</span> then <b>Share</b> <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13V2.5M6.5 6L10 2.5 13.5 6M5 9H4v8.5h12V9h-1"/></svg></span></li>' +
+      '<li><span>In Safari, tap <b>Share</b> <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13V2.5M6.5 6L10 2.5 13.5 6M5 9H4v8.5h12V9h-1"/></svg> ' + (/iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? 'at the top right of the screen' : 'at the bottom of the screen') + '</span></li>' +
       '<li><span>Choose <b>Add to Home Screen</b>, then tap <b>Add</b></span></li>' +
       '<li><span>Open <b>Tasting Notes</b> from your Home Screen. It opens full-screen and works offline.</span></li></ol>' +
       '<p class="fine">Safari and the Home Screen app keep separate notebooks on your device.' +
