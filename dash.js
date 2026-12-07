@@ -117,10 +117,14 @@ var G_PRO = {
   'roussanne': { acidity: [2, 3], body: [3, 4], alcohol: [3, 4] }, 'torrontes': { acidity: [2, 3], body: [2, 3], alcohol: [3, 4] },
   'furmint': { acidity: [4, 4], body: [2, 4], alcohol: [2, 4] }, 'vermentino': { acidity: [2, 3], body: [1, 3], alcohol: [2, 3] }
 };
+// v3.34: alcohol is a three-point scale in the WSET Level 4 SAT (Low, Medium, High). Its typical ranges sit on 0 / 2 / 4 of the
+// five-step scale: Low = 0-1 (under about 11%), Medium = 2-3 (about 11-13.9%), High = 4 (14% and over).
+function alc3(v) { return v <= 1 ? 0 : v <= 3 ? 2 : 4; }
+Object.keys(G_PRO).forEach(function (k) { var r = G_PRO[k].alcohol; if (r) G_PRO[k].alcohol = [alc3(r[0]), alc3(r[1])]; });
 var LV = { 'low': 0, 'light': 0, 'short': 0, 'medium minus': 1, 'medium': 2, 'medium plus': 3, 'high': 4, 'full': 4, 'long': 4, 'pronounced': 4 };
 function lvOf(v) { var k = low(v); return k in LV ? LV[k] : null; }
 var LV_NAME = { acidity: ['Low', 'Medium Minus', 'Medium', 'Medium Plus', 'High'], tannin: ['Low', 'Medium Minus', 'Medium', 'Medium Plus', 'High'],
-  alcohol: ['Low', 'Medium Minus', 'Medium', 'Medium Plus', 'High'], body: ['Light', 'Medium Minus', 'Medium', 'Medium Plus', 'Full'] };
+  alcohol: ['Low', 'Low', 'Medium', 'Medium', 'High'], body: ['Light', 'Medium Minus', 'Medium', 'Medium Plus', 'Full'] };
 function rangeText(c, r) { var n = LV_NAME[c]; return r[0] === r[1] ? n[r[0]] : n[r[0]] + ' to ' + n[r[1]]; }
 
 /* ---- what the dashboard reads from each wine */
@@ -1171,8 +1175,9 @@ function calExpect(w) {
   var g = grapeGroup(w.aGrape); if (!g) return null; var key = G_PRO[g.profile] ? g.profile : G_PRO[g.key] ? g.key : null; if (!key) return null;
   var ri = window.D3G ? d3RowOf(w) : -1, cl = ri >= 0 ? climateClass(D3G.rows[ri][7]) : null, P = G_PRO[key], out = {};
   CAL_C.forEach(function (c) { var r = P[c]; if (!r) return; var lo = r[0], hi = r[1], mid = (lo + hi) / 2;
-    if (cl === 'Cool') { if (c === 'acidity') lo = Math.ceil(mid); else if (c === 'alcohol' || c === 'body') hi = Math.floor(mid); }
-    if (cl === 'Warm') { if (c === 'acidity') hi = Math.floor(mid); else if (c === 'alcohol' || c === 'body') lo = Math.ceil(mid); }
+    if (c === 'alcohol') { var a0 = lo / 2, a1 = hi / 2, am = (a0 + a1) / 2; if (cl === 'Cool') a1 = Math.floor(am); if (cl === 'Warm') a0 = Math.ceil(am); out[c] = [a0 * 2, a1 * 2]; return; }   // Low / Medium / High only
+    if (cl === 'Cool') { if (c === 'acidity') lo = Math.ceil(mid); else if (c === 'body') hi = Math.floor(mid); }
+    if (cl === 'Warm') { if (c === 'acidity') hi = Math.floor(mid); else if (c === 'body') lo = Math.ceil(mid); }
     out[c] = [lo, hi]; });
   return { label: g.label, climate: cl, r: out };
 }
@@ -1204,4 +1209,4 @@ function calibration2(W) {
     note = COMPNAME_C(worst) + ' is the scale to recalibrate: you read it ' + dir + ' on ' + (dir === 'low' ? T.lo : T.hi) + ' of ' + T.n + ' wines' + (e ? ', e.g. ' + LV_NAME[worst][e.o.v] + ' for ' + e.who + ' (typically ' + rangeText(worst, e.o.r) + ')' : '') + '. Taste a benchmark side by side and anchor what ' + rangeText(worst, e ? e.o.r : [2, 2]) + ' ' + COMPNAME_C(worst).toLowerCase() + ' feels like.'; }
   return card('db-wide', 'Structure calibration', 'Your structure calls against typical profiles<span class="db-hn">' + n + ' wines</span>', '<p class="db-sub">Each revealed wine’s acidity, tannin, alcohol and body against what its grape usually shows, adjusted for the climate of its appellation.</p>' + bars + coach(note));
 }
-/*build*/(window.__V = window.__V || {})['dash'] = 'v3.33';
+/*build*/(window.__V = window.__V || {})['dash'] = 'v3.34';
