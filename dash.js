@@ -499,7 +499,31 @@ function calibration(W) {
   g += '</svg>';
   var ms = lv.slice().reverse().filter(function (l) { return means[QLEVELS.indexOf(l)]; }).map(function (l) { return l + ' ' + means[QLEVELS.indexOf(l)].m.toFixed(1); });
   var note = calibInsight(pts) + (out[0] ? ' Biggest gap: the ' + esc(String(out[0].o.w.aRegion || out[0].o.w.producer).split(',')[0]) + ' you rated ' + out[0].o.w.quality + ' (critics ' + out[0].o.c + ').' : '') + ' Shaded zones show the critics\u2019 range for each level, so a dot inside its zone is a match. Gold ticks mark each level\u2019s average.';
-  return card('db-s3', 'Quality calibration', 'Your quality call against the critics’ score', g + '<p class="db-sub">' + note + '</p>');
+  return card('db-s3', 'Quality calibration', 'Your quality call against the critics’ score', g + '<p class="db-sub">' + note + '</p>' + agreeTrend(pts));
+}
+// v3.35: agreement with the critics over time: a rolling share of wines where your quality level matches the critics' range
+function agreeTrend(pts) {
+  var L = pts.slice().sort(function (a, b) { return a.w.ymd.localeCompare(b.w.ymd) || a.w.wineNo - b.w.wineNo; });
+  if (L.length < 6) return '<h4 class="db-h4">Agreement over time</h4><p class="db-sub">The trend line appears once six wines have both your quality call and a critic’s score.</p>';
+  var win = Math.min(8, Math.max(4, Math.round(L.length / 4))), ser = [];
+  L.forEach(function (o, i) { if (i < win - 1) return; var part = L.slice(i - win + 1, i + 1), ag = part.filter(function (z) { return z.q === critLevel(z.c); }).length, hi2 = part.filter(function (z) { return z.q > critLevel(z.c); }).length;
+    ser.push({ i: i, v: ag / part.length, hi: hi2 / part.length, d: o.w.ymd }); });
+  var all = L.filter(function (z) { return z.q === critLevel(z.c); }).length / L.length;
+  var VW = DW < 600 ? Math.max(280, DW - 40) : 640, X0 = 40, X1 = VW - 14, Y0 = 18, Y1 = 170;
+  var x = function (k) { return X0 + (X1 - X0) * (ser.length === 1 ? 0.5 : k / (ser.length - 1)); }, y = function (v) { return Y1 - (Y1 - Y0) * v; };
+  var g = '<svg class="db-svg" viewBox="0 0 ' + VW + ' 214" role="img" aria-label="Agreement with the critics over your last ' + win + ' rated wines, from ' + Math.round(ser[0].v * 100) + '% to ' + Math.round(ser[ser.length - 1].v * 100) + '%">';
+  [0, 0.5, 1].forEach(function (t) { g += '<line class="grid" x1="' + X0 + '" x2="' + X1 + '" y1="' + y(t) + '" y2="' + y(t) + '"></line><text class="ax" x="' + (X0 - 8) + '" y="' + (y(t) + 4) + '" text-anchor="end">' + Math.round(t * 100) + '%</text>'; });
+  g += '<line class="avg" x1="' + X0 + '" x2="' + X1 + '" y1="' + y(all) + '" y2="' + y(all) + '"></line><text class="avgt" x="' + X1 + '" y="' + (y(all) - 7) + '" text-anchor="end">overall ' + Math.round(all * 100) + '%</text>';
+  g += '<polyline class="ln ag" points="' + ser.map(function (p, k) { return x(k).toFixed(1) + ',' + y(p.v).toFixed(1); }).join(' ') + '"></polyline>';
+  ser.forEach(function (p, k) { g += '<circle class="pt ag" cx="' + x(k).toFixed(1) + '" cy="' + y(p.v).toFixed(1) + '" r="3.5"><title>' + esc(shortDate(p.d) + ': ' + Math.round(p.v * 100) + '% of the last ' + win + ' agreed') + '</title></circle>'; });
+  var ticks = [0, Math.floor((ser.length - 1) / 2), ser.length - 1].filter(function (k, i, a) { return a.indexOf(k) === i; });
+  ticks.forEach(function (k) { g += '<text class="ax2" x="' + x(k).toFixed(1) + '" y="' + (Y1 + 22) + '" text-anchor="' + (k === 0 ? 'start' : k === ser.length - 1 ? 'end' : 'middle') + '">' + shortDate(ser[k].d) + '</text>'; });
+  g += '<text class="ax" x="' + ((X0 + X1) / 2) + '" y="' + (Y1 + 40) + '" text-anchor="middle">each point: your last ' + win + ' rated wines</text></svg>';
+  var h = Math.floor(L.length / 2), m = function (A) { return A.filter(function (z) { return z.q === critLevel(z.c); }).length / A.length; }, a1 = m(L.slice(0, h)), a2 = m(L.slice(L.length - h)), d = a2 - a1;
+  var hiR = L.slice(L.length - h).filter(function (z) { return z.q > critLevel(z.c); }).length, loR = L.slice(L.length - h).filter(function (z) { return z.q < critLevel(z.c); }).length;
+  var note = (Math.abs(d) < 0.1 ? 'Holding steady: ' : d > 0 ? 'Getting closer to the critics: ' : 'Drifting from the critics: ') + 'your last ' + h + ' rated wines agreed ' + Math.round(a2 * 100) + '% of the time, against ' + Math.round(a1 * 100) + '% for your first ' + h + '.' +
+    (hiR + loR ? ' When you differ lately, you’re ' + (hiR > loR ? 'more generous (' + hiR + ' higher, ' + loR + ' lower).' : hiR < loR ? 'tougher (' + loR + ' lower, ' + hiR + ' higher).' : 'split evenly (' + hiR + ' higher, ' + loR + ' lower).') : '');
+  return '<h4 class="db-h4">Agreement over time</h4><p class="db-sub">The share of wines where your quality level matches the critics’ range (85–89 Good, 90–94 Very Good, 95+ Outstanding).</p>' + g + coach(note);
 }
 
 function value(W) {
@@ -1209,4 +1233,4 @@ function calibration2(W) {
     note = COMPNAME_C(worst) + ' is the scale to recalibrate: you read it ' + dir + ' on ' + (dir === 'low' ? T.lo : T.hi) + ' of ' + T.n + ' wines' + (e ? ', e.g. ' + LV_NAME[worst][e.o.v] + ' for ' + e.who + ' (typically ' + rangeText(worst, e.o.r) + ')' : '') + '. Taste a benchmark side by side and anchor what ' + rangeText(worst, e ? e.o.r : [2, 2]) + ' ' + COMPNAME_C(worst).toLowerCase() + ' feels like.'; }
   return card('db-wide', 'Structure calibration', 'Your structure calls against typical profiles<span class="db-hn">' + n + ' wines</span>', '<p class="db-sub">Each revealed wine’s acidity, tannin, alcohol and body against what its grape usually shows, adjusted for the climate of its appellation.</p>' + bars + coach(note));
 }
-/*build*/(window.__V = window.__V || {})['dash'] = 'v3.34';
+/*build*/(window.__V = window.__V || {})['dash'] = 'v3.35';

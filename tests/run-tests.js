@@ -60,6 +60,7 @@ let fails = 0; const ok = (name, cond, info) => { console.log((cond ? 'PASS ' : 
     await p.click('#cardClose'); await p.click('#tabs [data-view="dash"]'); await p.waitForTimeout(900);
     const cards = await p.evaluate(() => [...document.querySelectorAll('.db-card .db-eb')].map(e => e.textContent));
     ['Blind accuracy', 'Diploma coverage', 'Grapes', 'Structure calibration'].forEach(c => ok('Dashboard card: ' + c, cards.indexOf(c) >= 0, cards));
+    if (wines.length >= 6) ok('Quality calibration shows agreement over time', await p.evaluate(() => /Agreement over time/.test(($('db-quality-calibration') || {}).textContent || '')));
     await ctx.close();
   }
   await b.close(); server.close();
