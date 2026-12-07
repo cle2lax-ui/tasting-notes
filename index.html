@@ -1406,6 +1406,13 @@ html{touch-action:manipulation}
 .db-cb{display:flex;flex-direction:column;gap:12px;min-width:0}
 .db-card .db-h .db-hn{white-space:nowrap}
 .db-svg .trend{stroke:var(--ch-gold);stroke-width:2;stroke-dasharray:6 5}
+.sp-card{max-width:420px;text-align:left}
+.sp-sub{margin:-4px 0 12px;color:var(--muted);font-size:13.5px}
+.sp-list{display:grid;gap:8px;max-height:46vh;overflow:auto;margin-bottom:14px}
+.sp-row{display:grid;gap:3px;text-align:left;width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line-2);background:var(--card);color:var(--ink);min-height:56px}
+.sp-row b{font-size:15.5px}.sp-row span{font-size:12.5px;color:var(--muted)}
+.sp-row:active{background:var(--sig-tint)}
+.sp-card .mo-btns{display:flex;gap:8px}.sp-card .mo-btns .btn{flex:1}
 </style>
 </head>
 <body data-view="notebook">
@@ -1541,7 +1548,7 @@ html{touch-action:manipulation}
     <h3 class="eyebrow">Appearance</h3>
     <div class="thrRow"><span>Light or Dark</span><div class="seg" id="themeSeg"><button type="button" class="opt" data-t="auto">Automatic</button><button type="button" class="opt" data-t="light">Light</button><button type="button" class="opt" data-t="dark">Dark</button></div></div><p class="about" style="margin:8px 2px 0">Automatic follows your iPhone, iPad or computer setting.</p>
   </section>
-  <p class="about" style="margin:18px 4px 0">Tasting Notes v3.41. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
+  <p class="about" style="margin:18px 4px 0">Tasting Notes v3.42. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
 </div></div>
 
 <div class="welcome" id="welcome" role="dialog" aria-labelledby="wTitle"><div class="wc">
@@ -1577,15 +1584,15 @@ html{touch-action:manipulation}
 <div class="toast" id="toast"></div>
 <datalist id="dl-event"></datalist><datalist id="dl-grape"></datalist><datalist id="dl-country"></datalist><datalist id="dl-region"></datalist>
 
-<script>var BUILD = 'v3.41';</script>
-<script src="logic.js?v=3.41"></script>
-<script src="store.js?v=3.41"></script>
-<script src="google.js?v=3.41"></script>
-<script src="lexicon.js?v=3.41"></script>
-<script src="d3data.js?v=3.41"></script>
-<script src="app.js?v=3.41"></script>
-<script src="app2.js?v=3.41"></script>
-<script src="dash.js?v=3.41"></script>
+<script>var BUILD = 'v3.42';</script>
+<script src="logic.js?v=3.42"></script>
+<script src="store.js?v=3.42"></script>
+<script src="google.js?v=3.42"></script>
+<script src="lexicon.js?v=3.42"></script>
+<script src="d3data.js?v=3.42"></script>
+<script src="app.js?v=3.42"></script>
+<script src="app2.js?v=3.42"></script>
+<script src="dash.js?v=3.42"></script>
 <script>
 function openSettings(){ Sync.preload(); paintGoogle(); paintThemeSeg(); $('settings').classList.add('show'); }
 document.addEventListener('click', function(e){ if (e.target.closest('.opensettings')) { e.preventDefault(); openSettings(); } });
@@ -1643,7 +1650,7 @@ $('gsButtons').onclick = function(e){
   var done = function(msg){ paintGoogle(); afterSync(); if (msg) toast(msg); };
   var oops = function(err){ paintGoogle(); if (!err || !err.quiet) toast(err && err.message === 'signin' ? 'Google sign-in is needed' : (err && err.message) || 'Something went wrong'); };
   if (b.id === 'gsCreate') { busy('Creating…'); Sync.createSheet().then(function(){ done('Your Google Sheet is ready'); }, oops); }
-  if (b.id === 'gsPick') { busy('Opening Google Drive…'); Sync.pickSheet().then(function(){ done('Connected to your Sheet'); }, oops); }
+  if (b.id === 'gsPick') { busy('Finding your Sheets…'); chooseSheet().then(function(){ done('Connected to your Sheet'); }, oops); }
   if (b.id === 'gsSync') { busy('Syncing…'); Sync.sync(true).then(function(){ done('Synced'); }, oops); }
   if (b.id === 'gsOff') ask('Disconnect the Google Sheet? Your notes stay on this device and in the Sheet; they just stop syncing.', 'Disconnect', 'Cancel', true)
     .then(function(go){ if (go) { Sync.disconnect(); paintGoogle(); } });
@@ -1748,6 +1755,25 @@ document.addEventListener('click', function(e){
   if (e.target.closest('#wChange')) { W1 = ''; store('btn-welcome', null); history.replaceState(null, '', location.pathname);
     var ml = $('manifestLink'); if (ml) ml.href = 'manifest.webmanifest'; paintS1(); paintInstall(); }
 });
+// v3.42: choose a Sheet in the app (the ones Tasting Notes made before), with Google's picker only as a fallback
+function chooseSheet(){
+  return Sync.listSheets().then(function(list){
+    if (!list.length) return Sync.pickSheet();
+    return new Promise(function(res, rej){
+      var picked = false, when = function(t){ var d = new Date(t); return isNaN(d) ? '' : 'Edited ' + d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); };
+      var o = overlay('full', '<div class="mo-card sp-card" role="dialog" aria-label="Choose your Google Sheet"><div class="mo-k">Google Sheet</div><h3>Choose your Sheet</h3>' +
+        '<p class="sp-sub">Sheets Tasting Notes has used with your Google account</p><div class="sp-list">' +
+        list.map(function(f){ return '<button type="button" class="sp-row" data-sp="' + esc(f.id) + '"><b>' + esc(f.name) + '</b><span>' + esc(when(f.modifiedTime)) + '</span></button>'; }).join('') +
+        '</div><div class="mo-btns"><button type="button" class="btn" data-mo-x>Cancel</button><button type="button" class="btn" data-sp-drive>Look in Google Drive</button></div></div>');
+      o.addEventListener('click', function(e){
+        var r = e.target.closest('[data-sp]'), dr = e.target.closest('[data-sp-drive]');
+        if (r) { picked = true; o.close(); Sync.useSheet(r.getAttribute('data-sp')).then(res, rej); return; }
+        if (dr) { picked = true; o.close(); Sync.pickSheet().then(res, rej); return; }
+        if (e.target === o || e.target.closest('[data-mo-x]')) { if (!picked) { picked = true; rej(Object.assign(new Error('No Sheet chosen.'), { quiet: true })); } }
+      });
+    });
+  });
+}
 function wBusy(b, on, t){ ['wCreate','wPick','wLocal'].forEach(function(id){ $(id).disabled = on; }); if (t) b.querySelector('b').textContent = t; }
 function wFail(b, was, err){ wBusy(b, false, was); if (!err || !err.quiet) $('wErr').textContent = err && err.message === 'signin' ? 'Google sign-in is needed. Please try again.' : (err && err.message) || 'Something went wrong. Please try again.'; }
 $('wCreate').onclick = function(){
@@ -1755,8 +1781,8 @@ $('wCreate').onclick = function(){
   Sync.createSheet().then(function(){ wBusy(b, false, was); chosen1('create'); afterSync(); }, function(err){ wFail(b, was, err); });
 };
 $('wPick').onclick = function(){
-  var b = this, was = b.querySelector('b').textContent; $('wErr').textContent = ''; wBusy(b, true, 'Opening Google Drive…');
-  Sync.pickSheet().then(function(){ wBusy(b, false, was); chosen1('pick'); afterSync(); }, function(err){ wFail(b, was, err); });
+  var b = this, was = b.querySelector('b').textContent; $('wErr').textContent = ''; wBusy(b, true, 'Finding your Sheets…');
+  chooseSheet().then(function(){ wBusy(b, false, was); chosen1('pick'); afterSync(); }, function(err){ wFail(b, was, err); });
 };
 $('wLocal').onclick = function(){ $('wErr').textContent = ''; chosen1('local'); };
 $('wFinish').onclick = function(){

@@ -134,24 +134,37 @@ var Sync = (function () {
       }).then(function () {
         return new Promise(function (res, rej) {
           var view = new google.picker.DocsView(google.picker.ViewId.SPREADSHEETS).setMode(google.picker.DocsViewMode.LIST);
-          var picker = new google.picker.PickerBuilder()
-            .addView(view).setOAuthToken(t).setDeveloperKey(GOOGLE.API_KEY).setAppId(GOOGLE.APP_ID)
-            .setTitle('Choose your Blind Tasting Notes Sheet')
+          var small = window.innerWidth < 700;                            // v3.42: on a phone the picker fills the screen, so its Select button is always in reach
+          var pb = new google.picker.PickerBuilder()
+            .addView(view).setOAuthToken(t).setDeveloperKey(GOOGLE.API_KEY).setAppId(GOOGLE.APP_ID).setOrigin(location.protocol + '//' + location.host)
+            .setTitle('Choose your Blind Tasting Notes Sheet');
+          if (small) pb = pb.enableFeature(google.picker.Feature.NAV_HIDDEN).setSize(Math.max(320, window.innerWidth - 16), Math.max(420, window.innerHeight - 40));
+          var picker = pb
             .setCallback(function (d) {
               if (d.action === google.picker.Action.PICKED) res(d.docs[0]);
               else if (d.action === google.picker.Action.CANCEL) rej(Object.assign(new Error('No Sheet chosen.'), { quiet: true }));
             }).build();
-          picker.setVisible(true);
+          setTimeout(function () { picker.setVisible(true); }, 60);      // let the sign-in window finish closing first
         });
       });
-    }).then(function (doc) {
+    }).then(function (doc) { return useSheet(doc.id); });
+  }
+  // v3.42: the Sheets this app made or opened before (Drive's drive.file access lists exactly those), newest first
+  function listSheets() {
+    return token(true).then(function () {
+      return g(DRIVE + '?q=' + encodeURIComponent("mimeType='application/vnd.google-apps.spreadsheet' and trashed=false") + '&orderBy=modifiedTime%20desc&pageSize=25&fields=files(id,name,modifiedTime)');
+    }).then(function (r) { return (r && r.files) || []; });
+  }
+  function useSheet(id) {
+    var doc = { id: id };
+    {
       return g(SHEETS + doc.id + '?fields=spreadsheetUrl,properties.title,sheets.properties.title').then(function (ss) {
         var tabs = ss.sheets.map(function (s) { return s.properties.title; });
         if (tabs.indexOf(LOG_TAB) < 0) throw new Error('That Sheet has no "' + LOG_TAB + '" tab. Choose your Blind Tasting Notes Sheet, or create a new one.');
         remember(doc.id, ss.spreadsheetUrl, ss.properties.title);
         return markAllDirty().then(function () { return sync(true); }).then(function () { return conf; });
       });
-    });
+    }
   }
 
   function disconnect() { conf = { consented: conf.consented }; write(CONF_KEY, conf); set('off'); }
@@ -325,8 +338,8 @@ var Sync = (function () {
     config: function () { return conf; },
     connected: function () { return !!conf.sheetId; },
     signedIn: tokenOk,
-    createSheet: createSheet, pickSheet: pickSheet, disconnect: disconnect, sync: sync, soon: soon, signIn: signIn, preload: preload,
+    createSheet: createSheet, pickSheet: pickSheet, listSheets: listSheets, useSheet: useSheet, disconnect: disconnect, sync: sync, soon: soon, signIn: signIn, preload: preload,
     forget: function (key) { if (!conf.sheetId || !key) return; conf.tomb = (conf.tomb || []).filter(function (k) { return k !== key; }).concat([key]); write(CONF_KEY, conf); }
   };
 })();
-/*build*/(window.__V = window.__V || {})['google'] = 'v3.41';
+/*build*/(window.__V = window.__V || {})['google'] = 'v3.42';
