@@ -853,7 +853,7 @@ function rvParse(text) {
 }
 function rvFormat(q, items, note) {
   var d = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-  return ['Searched ' + d + ' (v11) for: ' + q].concat(note ? ['Note: ' + note] : []).concat(items.map(function (r) { return [r.critic, r.score, r.vintage, r.text, r.url].map(function (x) { return String(x || '').replace(/\s*\|\s*/g, ' / ').replace(/\n/g, ' '); }).join(' | '); })).join('\n');
+  return ['Searched ' + d + ' (v12) for: ' + q].concat(note ? ['Note: ' + note] : []).concat(items.map(function (r) { return [r.critic, r.score, r.vintage, r.text, r.url].map(function (x) { return String(x || '').replace(/\s*\|\s*/g, ' / ').replace(/\n/g, ' '); }).join(' | '); })).join('\n');
 }
 function rvHost(u) { return String(u || '').replace(/^https?:\/\//, '').replace(/^www\./, '').split(/[\/?#]/)[0]; }
 function rvSite(u) { var h = rvHost(u); for (var d in RV_SITES) if (h === d || h.slice(-d.length - 1) === '.' + d) return RV_SITES[d]; return ''; }
@@ -917,6 +917,23 @@ function rvVivinoUrl(w, results) {                                      // this 
   var hit = (results || []).filter(function (r) { return r && /(^|\.)vivino\.com$/.test(rvHost(r.url)) && /\/w\/\d+/.test(r.url) && rvNameOk(w, r); })[0];
   return hit ? hit.url : '';
 }
+// Wine-Searcher's critics' score for a wine. The score is always the number printed as "NN / 100"; the review count
+// ("74 Critic Reviews", "Critics Scores & Reviews (74)") is read separately and is never taken as the score.
+// The vintage's own row ("2023 (…) 91 / 100") wins when the wine's vintage is known; otherwise the all-vintages average.
+function wsAgg(text, vin) {
+  var t = String(text || ''), n = (t.match(/\b(\d[\d,]*)\s*critic reviews?\b/i) || t.match(/critics?'?\s*scores?\s*(?:&|and)\s*reviews\s*\(\s*(\d[\d,]*)\s*\)/i) || [])[1] || '';
+  n = n.replace(/,/g, '');
+  var ok = function (m) { return m && +m[1] >= 70 && +m[1] <= 100 ? m[1] : ''; };
+  var v = '', sc = '';
+  if (/^(19|20)\d\d$/.test(String(vin || ''))) {
+    sc = ok(t.match(new RegExp('\\b' + vin + '\\s*(?:\\([^()]{0,200}\\))?\\s*(\\d{2})\\s*\\/\\s*100(?![\\d])')));
+    if (sc) v = String(vin);
+  }
+  if (!sc) sc = ok(t.match(/\bAll\s*(?:\([^()]{0,200}\))?\s*(\d{2})\s*\/\s*100(?!\d)/)) || ok(t.match(/\ball vintages\s*(\d{2})\s*\/\s*100(?!\d)/i)) ||
+    ok(t.match(/\b(\d{2})\s*\/\s*100\s*\d[\d,]*\s*(?:critic reviews?|scores)\b/i)) || ok(t.match(/avg\.?\s*(?:critic\s*)?score[^0-9]{0,12}(\d{2})\s*\/\s*100(?!\d)/i));
+  if (!sc) return null;
+  return { score: sc, n: n, vintage: v };
+}
 // Vivino's community average and Wine-Searcher's average of critics' scores, for wines no critic has reviewed
 function rvAggPick(w, results) {
   var key = prKey(w), vin = String(w.aVintage || '').trim(), got = {};
@@ -937,10 +954,10 @@ function rvAggPick(w, results) {
       var it = { critic: 'Vivino community', score: m[1] + '/5', vintage: yr, text: !m[2] ? '' : (/^\d+$/.test(m[2].replace(/[,\s]/g, '')) ? Number(m[2].replace(/[,\s]/g, '')).toLocaleString('en-US') : m[2].replace(/\s+/g, '')) + ' ratings', url: r.url };
       if (!got.v || (vin && yr === vin && got.v.vintage !== vin)) got.v = it;
     } else if (/(^|\.)wine-searcher\.com$/.test(host)) {
-      var c = text.match(/\b(\d{2})\s*\/\s*100\s*[\d,]+\s*critic reviews?/i) || text.match(/critic(?:s'?|s)?\s*(?:score|rating)s?[^0-9]{0,24}(\d{2})\s*(?:\/\s*100)?/i) || text.match(/avg\.?\s*(?:critic\s*)?score[^0-9]{0,12}(\d{2})\s*\/\s*100/i);
-      if (!c || +c[1] < 70 || +c[1] > 100) return;
-      var nrev = (text.match(/\/\s*100\s*([\d,]+)\s*critic reviews?/i) || [])[1];
-      var it2 = { critic: 'Wine-Searcher critics', score: c[1] + '/100', vintage: yr, text: nrev ? nrev + ' critic review' + (nrev === '1' ? '' : 's') : '', url: r.url };
+      if (!/\/find\//.test(r.url)) return;                           // a producer or merchant page lists many wines' scores
+      var ws = wsAgg(text, vin || yr);
+      if (!ws) return;
+      var it2 = { critic: 'Wine-Searcher critics', score: ws.score + '/100', vintage: ws.vintage || yr, text: ws.n ? ws.n + ' critic review' + (ws.n === '1' ? '' : 's') + (ws.vintage ? ' (all vintages)' : '') : '', url: r.url };
       if (!got.s || (vin && yr === vin && got.s.vintage !== vin)) got.s = it2;
     }
   });
@@ -1035,7 +1052,7 @@ function findReviews(w, force) {
   if (!w || !w.id || !String(w.producer || '').trim() || RV_BUSY[w.id] || !navigator.onLine) return;
   var q = rvQuery(w), r = rvParse(w.reviews);
   // already searched for this wine (an empty result from the older, narrower search is tried again once)
-  if (!force && r.query && r.query.toLowerCase() === q.toLowerCase() && (/v11\)/.test(r.when || '') || (/v[3-9]\)/.test(r.when || '') && r.items.filter(rvGood).length >= 3 && !r.items.some(function (x) { return x.score && rvSite(x.url); })))) return;   // scores read from critics' pages are re-checked once (v8)     // searched with today's rules (older results are re-checked once)
+  if (!force && r.query && r.query.toLowerCase() === q.toLowerCase() && (/v12\)/.test(r.when || '') || (/v11\)/.test(r.when || '') && !r.items.some(function (x) { return /^Wine-Searcher/.test(x.critic || ''); })) || (/v[3-9]\)/.test(r.when || '') && r.items.filter(rvGood).length >= 3 && !r.items.some(function (x) { return x.score && rvSite(x.url); })))) return;   // scores read from critics' pages are re-checked once (v8)     // searched with today's rules (older results are re-checked once)
   if (!force && RV_TRIED[w.id + q]) return; RV_TRIED[w.id + q] = 1;
   RV_BUSY[w.id] = 1; repaintReviews(w.id);
   var name = String(w.producer || '').trim().replace(/[‘’'`]/g, ''), vin = String(w.aVintage || '').trim(), qq = q.replace(/[‘’'`]/g, '');
@@ -1362,4 +1379,4 @@ function bkNudge() {
     o.querySelector('[data-bk-now]').onclick = function () { o.close(); $('bkMake').click(); };
   }, 3300);
 }
-/*build*/(window.__V = window.__V || {})['app2'] = 'v3.43';
+/*build*/(window.__V = window.__V || {})['app2'] = 'v3.44';

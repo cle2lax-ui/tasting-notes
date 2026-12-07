@@ -51,6 +51,23 @@ let fails = 0; const ok = (name, cond, info) => { console.log((cond ? 'PASS ' : 
     ok('Same as the nose, one new flavor is singular', /\), and additional flavor of licorice\./.test(L.sameOne), L.sameOne);
     ok('alcohol uses only Low, Medium and High', L.alc.length === 0, L.alc);
     ok('structure check renders', L.cal);
+    // ---- Wine-Searcher: the critics' score is the "NN / 100" figure, never the review count (text as Tavily returns the page)
+    const WS = '$ 45 / 750ml - 3.5 from 35 User Ratings - 74 Critic Reviews ( tab-reviews) - Style White Awards (1) Critics Scores & Reviews (74) Scores are made available User Ratings (35) Compare vintages All ( ) 90 / 100 $ 45 2025 (https://www.wine-searcher.com/find/x/2025 t5) 90 / 100 $ 44 2024 (https://www.wine-searcher.com/find/x/2024 t5) 90 / 100 $ 48 2023 (https://www.wine-searcher.com/find/x/2023 t5) 91 / 100 $ 48 2018 (https://www.wine-searcher.com/find/x/2018 t5) 89 / 100 –';
+    const W = await p.evaluate(t => ({ all: wsAgg(t, ''), v23: wsAgg(t, '2023'), v10: wsAgg(t, '2010'), onlyCount: wsAgg('Critics Scores & Reviews (74) 74 Critic Reviews', ''),
+      old: wsAgg('Avg. critic score 92 / 100 from 18 critic reviews', '') }), WS);
+    ok('Wine-Searcher: all-vintages score 90, 74 reviews', W.all && W.all.score === '90' && W.all.n === '74', W.all);
+    ok('Wine-Searcher: vintage row 2023 gives 91', W.v23 && W.v23.score === '91' && W.v23.vintage === '2023', W.v23);
+    ok('Wine-Searcher: unknown vintage falls back to the average', W.v10 && W.v10.score === '90' && !W.v10.vintage, W.v10);
+    ok('Wine-Searcher: a review count alone is never a score', W.onlyCount === null, W.onlyCount);
+    ok('Wine-Searcher: "Avg. critic score NN / 100" still read', W.old && W.old.score === '92', W.old);
+    // ---- white wines: the Tannin rail starts folded and opens on tap
+    await p.click('#tabs [data-view="taste"]'); await p.waitForTimeout(300);
+    const T = await p.evaluate(() => { show({ id: 'tan-test', type: 'White', color: 'Lemon' }, null); const f = !!document.querySelector('#f-tannin [data-open="tannin"]') && !document.querySelector('#f-tannin .rail');
+      const need = STAGES().filter(s => s.t === 'Palate')[0].need.indexOf('tannin') < 0; show({ id: 'tan-test2', type: 'Red' }, null); const red = !!document.querySelector('#f-tannin .rail');
+      show({ id: 'tan-test3', type: 'White' }, null); return { f, need, red }; });
+    ok('white wine: Tannin folded and not required', T.f && T.need, T); ok('red wine: Tannin rail shown', T.red, T);
+    await p.click('#f-tannin [data-open="tannin"]'); await p.waitForTimeout(200);
+    ok('white wine: tapping Tannin opens the rail', await p.evaluate(() => !!document.querySelector('#f-tannin .rail')));
     // ---- PDFs
     const pdf = await p.evaluate(async () => { await loadLib('lib/jspdf.min.js'); const a = await makePdf(ALL.slice(0, 3), 'Test'), d = await dashPdf(); const pages = async x => { const t = await (x.blob || x).text(); return (t.match(/\/Type \/Page\b/g) || []).length; }; return [await pages(a), await pages(d)]; });
     ok('tasting-note PDF builds', pdf[0] >= 1, pdf); ok('Dashboard PDF is two pages', pdf[1] === 2, pdf);

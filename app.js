@@ -1,5 +1,5 @@
 /* Tasting Notes 2 — Taste view, Lexicon sheet, shared helpers. Data layer: logic.js, store.js, google.js. */
-var VERSION_LABEL = 'v3.43';
+var VERSION_LABEL = 'v3.44';
 var S = {}, ALL = [], WINES = [], LISTS = {};
 var rec = {}, orig = null, dirty = false, view = 'taste';
 var DRAFT_KEY = 'btn2-draft', NB_KEY = 'btn2-notebook';
@@ -66,7 +66,7 @@ function STAGES() { return [
   { t: 'Nose', need: ['condition', 'noseInt', 'development', 'aromas'], sum: function () { var n = toks('aromas').length; return [nice(rec.condition), nice(rec.noseInt), rec.development, n ? n + ' aromas' : ''].filter(Boolean).join(' · '); },
     rows: [['chips', 'condition', 'Condition', S.condition], ['rail', 'noseInt', 'Intensity', S.intensity], ['rail', 'development', 'Development', S.development],
       ['desc', 'aromas', 'Aromas'], ['comment', 'noseNotes', 'Add a nose comment', 'How it changes in the glass, what stands out…']] },
-  { t: 'Palate', need: ['sweetness', 'acidity', 'tannin', 'alcohol', 'body', 'flavInt', 'flavors', 'finish'], sum: function () { return [rec.sweetness, rec.acidity && 'acid ' + nice(rec.acidity).toLowerCase(), rec.finish && nice(rec.finish).toLowerCase() + ' finish'].filter(Boolean).join(' · '); },
+  { t: 'Palate', need: ['sweetness', 'acidity'].concat(tanFolded() ? [] : ['tannin']).concat(['alcohol', 'body', 'flavInt', 'flavors', 'finish']), sum: function () { return [rec.sweetness, rec.acidity && 'acid ' + nice(rec.acidity).toLowerCase(), rec.finish && nice(rec.finish).toLowerCase() + ' finish'].filter(Boolean).join(' · '); },
     rows: [['rail', 'sweetness', 'Sweetness', S.sweetness], ['rail', 'acidity', 'Acidity', S.five], ['rail', 'tannin', 'Tannin', S.five],
       ['comment', 'tanNature', 'Describe the tannin', 'Ripe, fine-grained, grippy, green…', 1], ['rail', 'alcohol', 'Alcohol', S.alcohol], ['rail', 'body', 'Body', S.body],
       ['rail', 'flavInt', 'Flavor intensity', S.intensity]].concat(rec.type === 'Sparkling' ? [['chips', 'mousse', 'Mousse', S.mousse]] : []).concat([['desc', 'flavors', 'Flavors'], ['rail', 'finish', 'Finish', S.finish],   // v3.16: Finish sits under Flavors
@@ -79,6 +79,9 @@ function STAGES() { return [
 /* v3.3 style blocks: sparkling, fortified and sweet wines get their own conclusions */
 var FORT_STYLES = { 'Sherry': ['Fino', 'Manzanilla', 'Amontillado', 'Palo Cortado', 'Oloroso', 'Medium', 'Cream', 'Pedro Ximénez'], 'Port': ['Ruby', 'Reserve Ruby', 'LBV', 'Vintage', 'Tawny', 'Aged Tawny', 'Colheita', 'White', 'Rosé'],
   'Madeira': ['Sercial', 'Verdelho', 'Bual', 'Malmsey', 'Rainwater', 'Colheita'], 'Vin Doux Naturel': ['Muscat VDN', 'Banyuls', 'Maury', 'Rivesaltes'], 'Rutherglen Muscat': ['Rutherglen', 'Classic', 'Grand', 'Rare'] };
+/* v3.44: white wines rarely show tannin, so the Tannin rail starts folded for them (and for sparkling wines that aren't pink) */
+function noTan() { return rec.type === 'White' || (rec.type === 'Sparkling' && !/pink|ros/i.test(rec.color || '')); }
+function tanFolded() { return noTan() && !rec.tannin && !OPENED.tannin; }
 function isSweet(r) { return /^(Medium-Sweet|Sweet|Luscious)$/.test((r || rec).sweetness || ''); }
 function styleRows() {
   var R = [];
@@ -101,6 +104,9 @@ function rowHTML(r) {
   if (kind === 'sub') return '<h4 class="subh stsub">' + esc(r[1]) + '</h4>';
   if (kind === 'chips') return '<div class="f" id="f-' + k + '"><label>' + r[2] + '</label><div class="chips" data-k="' + k + '"' + (r[4] ? ' data-multi="1"' : '') + '>' +
     r[3].map(function (v) { return '<button type="button" class="chip' + (isOn(k, v, r[4]) ? ' on' : '') + '" data-v="' + esc(v) + '">' + esc(nice(v)) + '</button>'; }).join('') + '</div></div>';
+  if (kind === 'rail' && k === 'tannin' && tanFolded())
+    return '<div class="f full tanf" id="f-tannin"><button type="button" class="more" data-open="tannin"><span>Tannin</span><small>Usually none in white wine. Tap to rate it if you find some.</small><i>+</i></button></div>';
+  if (kind === 'comment' && k === 'tanNature' && tanFolded()) return '<div id="f-tanNature" style="display:none"></div>';
   if (kind === 'rail') {
     var list = r[3], i = list.indexOf(rec[k]), p = i < 0 ? 0 : i / (list.length - 1);
     return '<div class="f rw" id="f-' + k + '"><label>' + r[2] + (i >= 0 ? '<small>' + esc(nice(rec[k])) + '</small>' : '') + '</label>' +
@@ -380,9 +386,9 @@ document.addEventListener('click', function (e) {
   var r = t.closest('#taste .rail button');
   if (r) { var k2 = r.parentNode.getAttribute('data-k'), v2 = r.getAttribute('data-v'), sw0 = isSweet(); rec[k2] = rec[k2] === v2 ? '' : v2; if (k2 === 'sweetness' && sw0 !== isSweet()) { touch(); renderTaste(); return; } rerow(k2); touch(); return; }
   var sw = t.closest('#taste .sw button');
-  if (sw) { var v3 = sw.getAttribute('data-v'); rec.color = rec.color === v3 ? '' : v3; rerow('color'); touch(); return; }
+  if (sw) { var v3 = sw.getAttribute('data-v'); rec.color = rec.color === v3 ? '' : v3; rerow('color'); rerow('tannin'); rerow('tanNature'); touch(); return; }
   var op = t.closest('[data-open]');
-  if (op) { var k4 = op.getAttribute('data-open'); OPENED[k4] = 1; rerow(k4); var f = document.querySelector('#f-' + k4 + ' [data-k]'); if (f) f.focus(); return; }
+  if (op) { var k4 = op.getAttribute('data-open'); OPENED[k4] = 1; rerow(k4); if (k4 === 'tannin') rerow('tanNature'); var f = document.querySelector('#f-' + k4 + ' [data-k]'); if (f) f.focus(); return; }
   var ut = t.closest('[data-untok]');
   if (ut) { toggleWord(ut.getAttribute('data-k'), ut.getAttribute('data-untok').replace(/[.;:]+$/, '')); return; }
   var aw = t.closest('[data-addw]');
@@ -598,4 +604,4 @@ document.addEventListener('pointerup', function () { setTimeout(function () { PD
   window.addEventListener('pageshow', again); window.addEventListener('focus', again); window.addEventListener('orientationchange', again); window.addEventListener('resize', again);
   if (window.visualViewport) window.visualViewport.addEventListener('resize', again);
 })();
-/*build*/(window.__V = window.__V || {})['app'] = 'v3.43';
+/*build*/(window.__V = window.__V || {})['app'] = 'v3.44';
