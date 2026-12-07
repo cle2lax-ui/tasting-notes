@@ -863,7 +863,7 @@ function dashPdf() {
     } else note(P, 'The line appears after a second blind session.', P.y + 8);
 
     // ---- SAT habits | go-to descriptors | value finds
-    var y3 = y2 + h2 + 8, h3 = 120, w3a = CW * 0.46, w3b = CW * 0.27, w3c = CW - w3a - w3b - 16;
+    var y3 = y2 + h2 + 8, h3 = 120, w3a = CW * 0.6, w3b = CW - w3a - 8;
     P = panel(M, y3, w3a, h3, 'SAT habits', 'How you spread each scale');
     var comps = [['acidity', 'Acidity', W], ['tannin', 'Tannin', W.filter(function (w) { return w.tannin; })], ['alcohol', 'Alcohol', W], ['body', 'Body', W], ['finish', 'Finish', W]], LN = ['Low', 'Medium Minus', 'Medium', 'Medium Plus', 'High'];
     var sy = P.y, flag = null;
@@ -880,11 +880,6 @@ function dashPdf() {
     var wc = {}, home = {}; W.forEach(function (w) { var seen = {}; String(w.aromas || '').split(/\s*,\s*/).forEach(function (t) { var k = t.trim().replace(/[.;:]+$/, '').toLowerCase(); if (!k || seen[k] || !WORDHOME[k] || WORDHOME[k].c === 'Fruit character') return; seen[k] = 1; wc[k] = (wc[k] || 0) + 1; home[k] = famKey(k); }); });
     var tw = Object.keys(wc).sort(function (a, b) { return wc[b] - wc[a]; }).slice(0, 7), wmx = tw.length ? wc[tw[0]] : 1;
     bars(P, tw.map(function (k) { return [wordLabel(k).toLowerCase(), wc[k] / wmx, String(wc[k]), CH.fam[home[k]] || CH.fam.nut]; }), 52, 14, 10.6);
-    P = panel(M + w3a + w3b + 16, y3, w3c, h3, 'Value finds', 'Most quality per dollar');
-    var vf = W.filter(function (w) { return priceOf(w) !== null && QLEVELS.indexOf(w.quality) >= 3; }).sort(function (a, b) { return priceOf(a) / (QLEVELS.indexOf(a.quality) - 1) - priceOf(b) / (QLEVELS.indexOf(b.quality) - 1); }).slice(0, 4);
-    var vy = P.y + 2; vf.forEach(function (w) { var cs2 = criticScore(w); font('b', 7.4, DP.ink); txt(fit(String(w.producer || w.aGrape || 'Wine').split(/\s+[-–]\s+/)[0], P.w - 30), P.x, vy + 6); txt(money(priceOf(w)), P.x + P.w, vy + 6, { align: 'right' });
-      font('n', 6.2, DP.muted); txt(fit(w.quality + (cs2 !== null ? ' · critics ' + cs2 : '') + (w.aRegion ? ' · ' + w.aRegion : ''), P.w), P.x, vy + 14); vy += 19; });
-    if (!vf.length) note(P, 'Wines you rate Very Good or better, with a price, show here.', P.y + 8);
 
     // ---- grape mix-ups | accuracy by grape
     var y5 = y3 + h3 + 8, h5 = 132, w5a = CW * 0.58, w5b = CW - w5a - 8;
@@ -909,25 +904,91 @@ function dashPdf() {
     var ay = rk.length ? bars(P, rk.map(function (o) { return [lab[o.k].label, o.p / o.n, half(o.p) + ' of ' + o.n + ' · ' + pct(o.p, o.n) + '%', o.p / o.n < .5 ? CH.gold : CH.red]; }), 58, 58, 12) : note(P, 'Each grape joins this chart after three blind tastings.', P.y + 6);
     var fewN = Object.keys(bg).filter(function (k) { return bg[k].n < 3; }).length; if (fewN) note(P, fewN + ' more grape' + (fewN === 1 ? '' : 's') + ' with fewer than three blind tastings.', ay + 6, 6.2);
 
-    // ---- structure calibration | agreement with the critics over time (v3.38)
-    var y7 = y5 + h5 + 8, h7 = 92, w7a = CW * 0.46, w7b = CW - w7a - 8;
+    // ---- structure calibration | grapes to taste next (v3.39)
+    var y7 = y5 + h5 + 8, h7 = 104, w7a = CW * 0.5, w7b = CW - w7a - 8;
     P = panel(M, y7, w7a, h7, 'Structure calibration', 'Your calls against typical profiles');
     var SC = calData(W);
     if (SC.n >= 3) { var yS = bars(P, CAL_C.filter(function (c) { return SC.t[c].n; }).map(function (c) { var T = SC.t[c]; return [COMPNAME_C(c), T.ok / T.n, T.ok + '/' + T.n + ' in range' + (T.lo ? ' · ' + T.lo + ' low' : '') + (T.hi ? ' · ' + T.hi + ' high' : ''), T.ok / T.n < 0.6 ? CH.gold : CH.red]; }), 44, 96, 12);
       var wst = CAL_C.filter(function (c) { return SC.t[c].n >= 3 && SC.t[c].n - SC.t[c].ok > 0; }).sort(function (a, b) { return SC.t[a].ok / SC.t[a].n - SC.t[b].ok / SC.t[b].n; })[0];
       if (wst) note(P, COMPNAME_C(wst) + ' is the scale to recalibrate: read ' + (SC.t[wst].lo >= SC.t[wst].hi ? 'low on ' + SC.t[wst].lo : 'high on ' + SC.t[wst].hi) + ' of ' + SC.t[wst].n + ' wines.', yS + 3, 6.2); }
     else note(P, 'Fills in once three revealed wines have a grape the app has a profile for.', P.y + 8);
-    P = panel(M + w7a + 8, y7, w7b, h7, 'Agreement over time', 'Your quality level vs the critics’ range, by week');
-    var AGp = agreeData(W.map(function (w) { return { w: w, c: criticScore(w), q: QLEVELS.indexOf(w.quality) }; }).filter(function (o) { return o.c !== null && o.q >= 0; }));
-    if (AGp) { var gx0 = P.x + 22, gx1 = P.x + P.w - 6, gy0 = P.y - 2, gy1 = P.b - 22, GX = function (t) { return gx0 + (gx1 - gx0) * (AGp.T1 ? t / AGp.T1 : .5); }, GY = function (v) { return gy1 - (gy1 - gy0) * Math.max(0, Math.min(1, v)); };
-      [0, .5, 1].forEach(function (t) { stroke(DP.line, .5); D.line(gx0, GY(t), gx1, GY(t)); font('n', 5.6, DP.muted); txt(Math.round(t * 100) + '%', gx0 - 3, GY(t) + 2, { align: 'right' }); });
-      stroke(CH.gold, 1.2); D.setLineDashPattern([3, 2.5], 0); D.line(GX(0), GY(AGp.icpt), GX(AGp.T1), GY(AGp.icpt + AGp.slope * AGp.T1)); D.setLineDashPattern([], 0);
-      stroke(CH.red, 1.6); for (var q = 1; q < AGp.ser.length; q++) D.line(GX(AGp.ser[q - 1].t), GY(AGp.ser[q - 1].v), GX(AGp.ser[q].t), GY(AGp.ser[q].v));
-      var lastL = -1e9; AGp.ser.forEach(function (p2) { fill(CH.red); D.circle(GX(p2.t), GY(p2.v), Math.min(4, 1.6 + p2.n * 0.35), 'F'); var px = GX(p2.t); if (px - lastL >= 30) { lastL = px; font('n', 5.4, DP.ink2); txt(shortDate(p2.d), px, gy1 + 8, { align: 'center' }); font('n', 5, DP.muted); txt(p2.ag + '/' + p2.n, px, gy1 + 14, { align: 'center' }); } });
-      font('n', 5.6, DP.muted); txt('dashed: trend', gx1, gy0 - 3, { align: 'right' });
-    } else note(P, 'The trend appears once two weeks have six or more critic-scored wines.', P.y + 8);
-    // ---- quality calibration | price by your rating
-    var y6 = y7 + h7 + 8, h6 = PH - 26 - y6, w6a = CW * 0.42, w6b = CW - w6a - 8;
+    var GD1 = window.grapesData ? grapesData(W) : null;
+    P = panel(M + w7a + 8, y7, w7b, h7, 'Grapes to taste next', 'Top D3 grapes not yet logged');
+    if (GD1 && GD1.next.length) { var yn = P.y + 1; GD1.next.slice(0, 4).forEach(function (x, i) { fill(x.red ? CH.red : '#EDD21F'); D.circle(P.x + 4.5, yn - 2.4, 4.5, 'F'); font('b', 6, x.red ? '#FFFFFF' : DP.ink); txt(String(i + 1), P.x + 4.5, yn - .4, { align: 'center' });
+        font('b', 7.4, DP.ink); txt(x.name, P.x + 13, yn); font('n', 6, DP.muted); txt('in ' + x.n + ' D3 appellation' + (x.n === 1 ? '' : 's'), P.x + P.w, yn, { align: 'right' });
+        font('n', 6.3, DP.ink2); txt(fit('Try: ' + x.place + (x.prod ? ' · ' + x.prod : ''), P.w - 13), P.x + 13, yn + 8); yn += 16.5; }); }
+    else note(P, 'Every top D3 grape is in your Notebook.', P.y + 8);
+    // ---- D3 coverage
+    var y4 = y7 + h7 + 8, h4 = 90;
+    var cov = {}; W.forEach(function (w) { var k = answerKey(String(w.aCountry || '')), hit = D3_COUNTRIES.filter(function (d) { return answerKey(d) === k; })[0]; if (hit) cov[hit] = (cov[hit] || 0) + 1; });
+    var got = Object.keys(cov).length, cmx = Math.max.apply(null, [1].concat(Object.keys(cov).map(function (k) { return cov[k]; })));
+    P = panel(M, y4, CW, h4, 'Diploma coverage', 'D3 countries and styles you’ve tasted');
+    var ACp = window.d3Coverage ? d3Coverage(W) : { total: 0 };
+    font('b', 7.4, DP.ink2); txt(got + ' of 16 countries' + (ACp.total ? '  ·  ' + ACp.n + ' of ' + ACp.total + ' appellations' : ''), P.x + P.w, P.y - 10, { align: 'right' });
+    var tw8 = (P.w - 7 * 4) / 8, CL = ['#FFFFFF', '#FDE2EA', '#F7A6BD', '#DB4772', '#A8143F'];
+    D3_COUNTRIES.slice().sort(function (a, b) { return (cov[b] || 0) - (cov[a] || 0); }).forEach(function (c, i) { var x = P.x + (i % 8) * (tw8 + 4), yy = P.y - 4 + Math.floor(i / 8) * 19, v = cov[c] || 0, lvl = v ? Math.min(4, Math.ceil(v / cmx * 4)) : 0;
+      if (lvl) rect(x, yy, tw8, 16, CL[lvl], 3); else { stroke('#DDD3C5', .6); D.setLineDashPattern([1.5, 1.5], 0); D.roundedRect(x, yy, tw8, 16, 3, 3, 'S'); D.setLineDashPattern([], 0); }
+      var tc = lvl >= 4 ? '#FFFFFF' : lvl ? DP.ink : DP.muted; var nx = x + 3.5; if (flagPdf(D, c, nx, yy + 5, 6)) nx += 11.5; font('n', 6.1, tc); txt(fit(c, x + tw8 - 10.5 - nx), nx, yy + 10.5); font('b', 7.4, tc); txt(String(v), x + tw8 - 4, yy + 10.8, { align: 'right' }); });
+    var st = {}; W.forEach(function (w) { var k = wStyle(w); st[k] = (st[k] || 0) + 1; });
+    var SO = [['Red', 'Still red', '#B81E4B', '#FFFFFF'], ['White', 'Still white', '#ECBB36', DP.ink], ['Rosé', 'Rosé', '#F590AA', DP.ink], ['Sparkling', 'Sparkling', '#8A47C4', '#FFFFFF'], ['Fortified', 'Fortified', '#94501F', '#FFFFFF'], ['Sweet', 'Sweet', '#F2C14E', DP.ink]];
+    var sx = P.x, syy = P.y + 36; SO.forEach(function (o) { var v = st[o[0]]; if (!v) return; var ww = P.w * v / W.length; rect(sx, syy, Math.max(1, ww - 1.5), 11, o[2]); font('n', 6.2, o[3]); if (ww > 30) txt(fit(o[1] + ' ' + v, ww - 8), sx + 4, syy + 7.8); sx += ww; });
+
+    // ---- footer, page 1
+    font('n', 6.2, DP.muted); txt('Tasting Notes ' + VERSION_LABEL + '  ·  critic scores and prices come from web searches and are approximate', M, PH - 12); txt('Page 1 of 2', PW - M, PH - 12, { align: 'right' });
+
+    // ====================================================== page 2 (v3.21): D3 appellations, grapes, and the deduction checks
+    D.addPage('letter', 'portrait');
+    rect(0, 0, PW, 44, DP.bar); font('serif', 16, '#FFFFFF'); txt('Appellations, grapes, quality and price', M, 27);
+    font('n', 7.2, '#EAD7DD'); txt('From your D3 grids (901 appellations)  ·  ' + range + '  ·  ' + view, PW - M, 27, { align: 'right' });
+    rect(0, 44, PW, 2, DP.gold); rect(0, 46, PW, PH - 46, DP.paper);
+    var REDC = CH.red, WHC = '#EDD21F', yy2 = 56;
+    // appellations by region, two columns
+    var AC2 = window.d3Coverage ? d3Coverage(W) : { total: 0, byR: {} };
+    var regs = Object.keys(AC2.byR || {}).sort(function (a, b) { return AC2.byR[b] - AC2.byR[a] || AC2.byR[b] / AC2.totR[b] - AC2.byR[a] / AC2.totR[a] || a.localeCompare(b); });
+    var shownR = regs.slice(0, 6), perC = Math.max(1, Math.ceil(shownR.length / 2)), hA = 44 + perC * 19 + (regs.length > shownR.length ? 14 : 0);
+    P = panel(M, yy2, CW, hA, 'Appellations by region', 'The appellations you’ve tasted, out of each region’s total in the grids');
+    font('b', 7.4, DP.ink2); txt((AC2.n || 0) + ' of ' + (AC2.total || 0) + ' appellations', P.x + P.w, P.y - 10, { align: 'right' });
+    var colW = (P.w - 18) / 2;
+    if (!shownR.length) note(P, 'Appellations appear once a wine’s actual region is filled in.', P.y + 8);
+    shownR.forEach(function (rk, i) { var c = i < perC ? 0 : 1, x = P.x + c * (colW + 18), y = P.y + 4 + (i % perC) * 19, pr2 = rk.split('|'), nn = AC2.byR[rk], tt = AC2.totR[rk];
+      var nx = x; if (flagPdf(D, pr2[0], nx, y - 5, 6)) nx += 11.5; font('b', 7.4, DP.ink); txt(fit(pr2[1], colW * 0.42 - (nx - x)), nx, y + 1);
+      var bx = x + colW * 0.44, bw = colW * 0.38; rect(bx, y - 4, bw, 6, DP.seg, 3); rect(bx, y - 4, Math.max(5, bw * nn / tt), 6, CH.plum, 3);
+      font('b', 7, DP.ink); txt(nn + ' of ' + tt, x + colW, y + 1, { align: 'right' });
+      font('n', 5.9, DP.muted); txt(fit(AC2.names[rk].join(', '), colW), x, y + 9.5); });
+    if (regs.length > shownR.length) { font('n', 6.2, DP.muted); txt('and ' + (regs.length - shownR.length) + ' more region' + (regs.length - shownR.length === 1 ? '' : 's') + ' in the app', P.x, P.b - 2); }
+    yy2 += hA + 8;
+    // grapes: red and white columns, ranked by world vineyard area
+    var GD = window.grapesData ? grapesData(W) : null;
+    if (GD) {
+      var GDr = GD.reds.slice(0, 15), GDw = GD.whites.slice(0, 15), nR = Math.max(GDr.length, GDw.length), hB = 46 + nR * 8.6 + 8;
+      P = panel(M, yy2, CW, hB, 'Grapes', 'The top 15 red and white D3 grapes, ranked by D3 importance');
+      font('b', 7.4, DP.ink2); txt(GDr.concat(GDw).filter(function (g) { return g.wines; }).length + ' of ' + (GDr.length + GDw.length) + ' tasted', P.x + P.w, P.y - 10, { align: 'right' });
+      [[GDr, 'RED GRAPES', REDC], [GDw, 'WHITE GRAPES', WHC]].forEach(function (cc, ci) { var x = P.x + ci * (colW + 18), y = P.y + 2;
+        fill(cc[2]); D.circle(x + 3, y - 2.4, 3, 'F'); font('b', 6.4, DP.ink2); D.setCharSpace(.8); txt(cc[1], x + 10, y); D.setCharSpace(0); y += 11;
+        cc[0].forEach(function (g) { rect(x, y - 7, 2.2, 9, cc[2]);
+          if (g.wines) { fill(CH.ok || '#2E9B47'); D.circle(x + 9, y - 2.5, 3.4, 'F'); stroke('#FFFFFF', 1); D.line(x + 7.3, y - 2.6, x + 8.6, y - 1.2); D.line(x + 8.6, y - 1.2, x + 10.9, y - 4.1); }
+          else { stroke(DP.line, .7); D.circle(x + 9, y - 2.5, 3.4, 'S'); }
+          font(g.wines ? 'b' : 'n', 7.2, g.wines ? DP.ink : DP.muted); txt(fit(g.name, colW * 0.6), x + 17, y);
+          font('n', 6.2, DP.muted); txt(g.n + ' appellation' + (g.n === 1 ? '' : 's'), x + colW * 0.74, y, { align: 'right' });
+          font(g.wines ? 'b' : 'n', 7, g.wines ? DP.ink : DP.muted); txt(g.wines ? g.wines + ' tasted' : '–', x + colW, y, { align: 'right' });
+          stroke(DP.line, .4); D.line(x + 17, y + 2.6, x + colW, y + 2.6); y += 8.6; }); });
+      yy2 += hB + 8;
+      // where you've tasted them: two columns
+      var hw2 = (CW - 22 - 18) / 2, wl2 = function (h) { font('n', 6.4); return 9 + (D.splitTextToSize(T('Tasted from: ' + (h.at.join(', ') || '–')), hw2 - 8).length + (h.pick.length ? D.splitTextToSize(T('Classic homes to try: ' + h.pick.join(', ')), hw2 - 8).length : 0)) * 7.8 + 5; };
+      var H4 = GD.homes.slice(0, 2), colH = [0, 0]; H4.forEach(function (h, i) { colH[i % 2] += wl2(h); });
+      var hC2 = 40 + Math.max(colH[0], colH[1]);
+      P = panel(M, yy2, CW, hC2, 'Where you’ve tasted them', 'And the classic homes you haven’t');
+      var yc2 = [P.y + 2, P.y + 2]; H4.forEach(function (h, i) { var c = i % 2, x = P.x + c * (hw2 + 18), y = yc2[c], hh = wl2(h);
+        rect(x, y - 6.5, 2.2, hh - 6, h.red ? REDC : WHC); font('b', 7.6, DP.ink); txt(h.name, x + 7, y); font('n', 6.2, DP.muted); txt(h.wines + ' wine' + (h.wines === 1 ? '' : 's'), x + hw2, y, { align: 'right' }); y += 9;
+        font('n', 6.4, DP.ink2); D.splitTextToSize(T('Tasted from: ' + (h.at.join(', ') || '–')), hw2 - 8).forEach(function (l) { txt(l, x + 7, y); y += 7.8; });
+        if (h.pick.length) { font('n', 6.4, DP.sig); D.splitTextToSize(T('Classic homes to try: ' + h.pick.join(', ')), hw2 - 8).forEach(function (l) { txt(l, x + 7, y); y += 7.8; }); }
+        yc2[c] += hh; });
+      yy2 += hC2 + 8;
+    }
+
+    // the deduction checks: guesses that fit | accuracy by climate
+    // ---- the very end: quality and price (v3.39)
+    var restH = PH - 26 - yy2, hQ = Math.max(118, Math.round((restH - 8) * 0.52)), y6 = yy2, h6 = hQ, w6a = CW * 0.5, w6b = CW - w6a - 8;
     P = panel(M, y6, w6a, h6, 'Quality calibration', 'Your quality call against the critics');
     var cp = W.map(function (w) { return { w: w, c: criticScore(w), q: QLEVELS.indexOf(w.quality) }; }).filter(function (o) { return o.c !== null && o.q >= 0; });
     if (cp.length >= 3) {
@@ -945,7 +1006,23 @@ function dashPdf() {
       var ci = cp.reduce(function (t, o) { var d = o.q - critLevel(o.c); if (!d) t[0]++; else if (d > 0) t[1]++; else t[2]++; return t; }, [0, 0, 0]);
       note(P, 'Averages: ' + ms.join(', ') + '. Against critics\u2019 points (85\u201389 Good, 90\u201394 Very Good, 95+ Outstanding) you agreed on ' + ci[0] + ' of ' + cp.length + ', rated higher on ' + ci[1] + ', lower on ' + ci[2] + '.', ay2 + 20, 6.2);
     } else note(P, 'Fills in once three wines have both your quality call and a critic’s score.', P.y + 8);
-    P = panel(M + w6a + 8, y6, w6b, h6, 'Price by your rating', 'What the wines you rated cost');
+    P = panel(M + w6a + 8, y6, w6b, h6, 'Agreement over time', 'Your quality level vs the critics’ range, by week');
+    var AGp = agreeData(W.map(function (w) { return { w: w, c: criticScore(w), q: QLEVELS.indexOf(w.quality) }; }).filter(function (o) { return o.c !== null && o.q >= 0; }));
+    if (AGp) { var gx0 = P.x + 22, gx1 = P.x + P.w - 6, gy0 = P.y + 6, gy1 = P.b - 22, GX = function (t) { return gx0 + (gx1 - gx0) * (AGp.T1 ? t / AGp.T1 : .5); }, GY = function (v) { return gy1 - (gy1 - gy0) * Math.max(0, Math.min(1, v)); };
+      [0, .5, 1].forEach(function (t) { stroke(DP.line, .5); D.line(gx0, GY(t), gx1, GY(t)); font('n', 5.6, DP.muted); txt(Math.round(t * 100) + '%', gx0 - 3, GY(t) + 2, { align: 'right' }); });
+      stroke(CH.gold, 1.2); D.setLineDashPattern([3, 2.5], 0); D.line(GX(0), GY(AGp.icpt), GX(AGp.T1), GY(AGp.icpt + AGp.slope * AGp.T1)); D.setLineDashPattern([], 0);
+      stroke(CH.red, 1.6); for (var q = 1; q < AGp.ser.length; q++) D.line(GX(AGp.ser[q - 1].t), GY(AGp.ser[q - 1].v), GX(AGp.ser[q].t), GY(AGp.ser[q].v));
+      var lastL = -1e9; AGp.ser.forEach(function (p2) { fill(CH.red); D.circle(GX(p2.t), GY(p2.v), Math.min(4, 1.6 + p2.n * 0.35), 'F'); var px = GX(p2.t); if (px - lastL >= 30) { lastL = px; font('n', 5.4, DP.ink2); txt(shortDate(p2.d), px, gy1 + 8, { align: 'center' }); font('n', 5, DP.muted); txt(p2.ag + '/' + p2.n, px, gy1 + 14, { align: 'center' }); } });
+      font('n', 5.6, DP.muted); txt('dashed: trend', gx1, gy0 - 3, { align: 'right' });
+    } else note(P, 'The trend appears once two weeks have six or more critic-scored wines.', P.y + 8);
+    var yP = y6 + h6 + 8, hP = PH - 26 - yP, wPa = CW * 0.34, wPb = CW - wPa - 8;
+    P = panel(M, yP, wPa, hP, 'Value finds', 'Most quality per dollar');
+    var vf = W.filter(function (w) { return priceOf(w) !== null && QLEVELS.indexOf(w.quality) >= 3; }).sort(function (a, b) { return priceOf(a) / (QLEVELS.indexOf(a.quality) - 1) - priceOf(b) / (QLEVELS.indexOf(b.quality) - 1); }).slice(0, 4);
+    var vy = P.y + 2; vf.forEach(function (w) { var cs2 = criticScore(w); font('b', 7.4, DP.ink); txt(fit(String(w.producer || w.aGrape || 'Wine').split(/\s+[-–]\s+/)[0], P.w - 30), P.x, vy + 6); txt(money(priceOf(w)), P.x + P.w, vy + 6, { align: 'right' });
+      font('n', 6.2, DP.muted); txt(fit(w.quality + (cs2 !== null ? ' · critics ' + cs2 : '') + (w.aRegion ? ' · ' + w.aRegion : ''), P.w), P.x, vy + 14); vy += 19; });
+    if (!vf.length) note(P, 'Wines you rate Very Good or better, with a price, show here.', P.y + 8);
+
+    P = panel(M + wPa + 8, yP, wPb, hP, 'Price by your rating', 'What the wines you rated cost');
     var PD = priceData(W);
     if (PD.priced.length >= 3) {
       var lx2 = P.x + P.w; [[CH.gold, 'Open (' + PD.nOpen + ')'], [CH.red, 'Blind (' + PD.nBlind + ')'], [CH.plum, 'All (' + PD.priced.length + ')']].forEach(function (l) {   // legend on the eyebrow line, right-aligned
@@ -961,79 +1038,7 @@ function dashPdf() {
       stroke(DP.faint || '#CFC6BE', .6); D.line(cL, cB, cR, cB);
     } else note(P, 'Fills in once three rated wines have a price.', P.y + 8);
 
-    // ---- footer, page 1
-    font('n', 6.2, DP.muted); txt('Tasting Notes ' + VERSION_LABEL + '  ·  critic scores and prices come from web searches and are approximate', M, PH - 12); txt('Page 1 of 2', PW - M, PH - 12, { align: 'right' });
-
-    // ====================================================== page 2 (v3.21): D3 appellations, grapes, and the deduction checks
-    D.addPage('letter', 'portrait');
-    rect(0, 0, PW, 44, DP.bar); font('serif', 16, '#FFFFFF'); txt('D3 coverage, appellations and grapes', M, 27);
-    font('n', 7.2, '#EAD7DD'); txt('From your D3 grids (901 appellations)  ·  ' + range + '  ·  ' + view, PW - M, 27, { align: 'right' });
-    rect(0, 44, PW, 2, DP.gold); rect(0, 46, PW, PH - 46, DP.paper);
-    var REDC = CH.red, WHC = '#EDD21F', yy2 = 56;
-    // ---- D3 coverage
-    var y4 = yy2, h4 = 90;
-    var cov = {}; W.forEach(function (w) { var k = answerKey(String(w.aCountry || '')), hit = D3_COUNTRIES.filter(function (d) { return answerKey(d) === k; })[0]; if (hit) cov[hit] = (cov[hit] || 0) + 1; });
-    var got = Object.keys(cov).length, cmx = Math.max.apply(null, [1].concat(Object.keys(cov).map(function (k) { return cov[k]; })));
-    P = panel(M, y4, CW, h4, 'Diploma coverage', 'D3 countries and styles you’ve tasted');
-    var ACp = window.d3Coverage ? d3Coverage(W) : { total: 0 };
-    font('b', 7.4, DP.ink2); txt(got + ' of 16 countries' + (ACp.total ? '  ·  ' + ACp.n + ' of ' + ACp.total + ' appellations' : ''), P.x + P.w, P.y - 10, { align: 'right' });
-    var tw8 = (P.w - 7 * 4) / 8, CL = ['#FFFFFF', '#FDE2EA', '#F7A6BD', '#DB4772', '#A8143F'];
-    D3_COUNTRIES.slice().sort(function (a, b) { return (cov[b] || 0) - (cov[a] || 0); }).forEach(function (c, i) { var x = P.x + (i % 8) * (tw8 + 4), yy = P.y - 4 + Math.floor(i / 8) * 19, v = cov[c] || 0, lvl = v ? Math.min(4, Math.ceil(v / cmx * 4)) : 0;
-      if (lvl) rect(x, yy, tw8, 16, CL[lvl], 3); else { stroke('#DDD3C5', .6); D.setLineDashPattern([1.5, 1.5], 0); D.roundedRect(x, yy, tw8, 16, 3, 3, 'S'); D.setLineDashPattern([], 0); }
-      var tc = lvl >= 4 ? '#FFFFFF' : lvl ? DP.ink : DP.muted; var nx = x + 3.5; if (flagPdf(D, c, nx, yy + 5, 6)) nx += 11.5; font('n', 6.1, tc); txt(fit(c, x + tw8 - 10.5 - nx), nx, yy + 10.5); font('b', 7.4, tc); txt(String(v), x + tw8 - 4, yy + 10.8, { align: 'right' }); });
-    var st = {}; W.forEach(function (w) { var k = wStyle(w); st[k] = (st[k] || 0) + 1; });
-    var SO = [['Red', 'Still red', '#B81E4B', '#FFFFFF'], ['White', 'Still white', '#ECBB36', DP.ink], ['Rosé', 'Rosé', '#F590AA', DP.ink], ['Sparkling', 'Sparkling', '#8A47C4', '#FFFFFF'], ['Fortified', 'Fortified', '#94501F', '#FFFFFF'], ['Sweet', 'Sweet', '#F2C14E', DP.ink]];
-    var sx = P.x, syy = P.y + 36; SO.forEach(function (o) { var v = st[o[0]]; if (!v) return; var ww = P.w * v / W.length; rect(sx, syy, Math.max(1, ww - 1.5), 11, o[2]); font('n', 6.2, o[3]); if (ww > 30) txt(fit(o[1] + ' ' + v, ww - 8), sx + 4, syy + 7.8); sx += ww; });
-
-    yy2 += h4 + 8;
-    // appellations by region, two columns
-    var AC2 = window.d3Coverage ? d3Coverage(W) : { total: 0, byR: {} };
-    var regs = Object.keys(AC2.byR || {}).sort(function (a, b) { return AC2.byR[b] - AC2.byR[a] || AC2.byR[b] / AC2.totR[b] - AC2.byR[a] / AC2.totR[a] || a.localeCompare(b); });
-    var shownR = regs.slice(0, 10), perC = Math.max(1, Math.ceil(shownR.length / 2)), hA = 44 + perC * 19 + (regs.length > shownR.length ? 14 : 0);
-    P = panel(M, yy2, CW, hA, 'Appellations by region', 'The appellations you’ve tasted, out of each region’s total in the grids');
-    font('b', 7.4, DP.ink2); txt((AC2.n || 0) + ' of ' + (AC2.total || 0) + ' appellations', P.x + P.w, P.y - 10, { align: 'right' });
-    var colW = (P.w - 18) / 2;
-    if (!shownR.length) note(P, 'Appellations appear once a wine’s actual region is filled in.', P.y + 8);
-    shownR.forEach(function (rk, i) { var c = i < perC ? 0 : 1, x = P.x + c * (colW + 18), y = P.y + 4 + (i % perC) * 19, pr2 = rk.split('|'), nn = AC2.byR[rk], tt = AC2.totR[rk];
-      var nx = x; if (flagPdf(D, pr2[0], nx, y - 5, 6)) nx += 11.5; font('b', 7.4, DP.ink); txt(fit(pr2[1], colW * 0.42 - (nx - x)), nx, y + 1);
-      var bx = x + colW * 0.44, bw = colW * 0.38; rect(bx, y - 4, bw, 6, DP.seg, 3); rect(bx, y - 4, Math.max(5, bw * nn / tt), 6, CH.plum, 3);
-      font('b', 7, DP.ink); txt(nn + ' of ' + tt, x + colW, y + 1, { align: 'right' });
-      font('n', 5.9, DP.muted); txt(fit(AC2.names[rk].join(', '), colW), x, y + 9.5); });
-    if (regs.length > shownR.length) { font('n', 6.2, DP.muted); txt('and ' + (regs.length - shownR.length) + ' more region' + (regs.length - shownR.length === 1 ? '' : 's') + ' in the app', P.x, P.b - 2); }
-    yy2 += hA + 8;
-    // grapes: red and white columns, ranked by world vineyard area
-    var GD = window.grapesData ? grapesData(W) : null;
-    if (GD) {
-      var nR = Math.max(GD.reds.length, GD.whites.length), hB = 46 + nR * 10 + 8;
-      P = panel(M, yy2, CW, hB, 'Grapes', 'The D3 grapes you’ve tasted, ranked by D3 importance');
-      font('b', 7.4, DP.ink2); txt(GD.got + ' of ' + GD.total + ' tasted', P.x + P.w, P.y - 10, { align: 'right' });
-      [[GD.reds, 'RED GRAPES', REDC], [GD.whites, 'WHITE GRAPES', WHC]].forEach(function (cc, ci) { var x = P.x + ci * (colW + 18), y = P.y + 2;
-        fill(cc[2]); D.circle(x + 3, y - 2.4, 3, 'F'); font('b', 6.4, DP.ink2); D.setCharSpace(.8); txt(cc[1], x + 10, y); D.setCharSpace(0); y += 11;
-        cc[0].forEach(function (g) { rect(x, y - 7, 2.2, 9, cc[2]);
-          if (g.wines) { fill(CH.ok || '#2E9B47'); D.circle(x + 9, y - 2.5, 3.4, 'F'); stroke('#FFFFFF', 1); D.line(x + 7.3, y - 2.6, x + 8.6, y - 1.2); D.line(x + 8.6, y - 1.2, x + 10.9, y - 4.1); }
-          else { stroke(DP.line, .7); D.circle(x + 9, y - 2.5, 3.4, 'S'); }
-          font(g.wines ? 'b' : 'n', 7.2, g.wines ? DP.ink : DP.muted); txt(fit(g.name, colW * 0.6), x + 17, y);
-          font('n', 6.2, DP.muted); txt(g.n + ' appellation' + (g.n === 1 ? '' : 's'), x + colW * 0.74, y, { align: 'right' });
-          font(g.wines ? 'b' : 'n', 7, g.wines ? DP.ink : DP.muted); txt(g.wines ? g.wines + ' tasted' : '–', x + colW, y, { align: 'right' });
-          stroke(DP.line, .4); D.line(x + 17, y + 3, x + colW, y + 3); y += 10; }); });
-      yy2 += hB + 8;
-      // where you've tasted them | grapes to taste next
-      var wl = CW * 0.6, wr = CW - wl - 8, lineH = 8.2;
-      var hgt = function (h) { font('n', 6.6); return 10 + (D.splitTextToSize(T('Tasted from: ' + (h.at.join(', ') || '–')), wl - 30).length + (h.pick.length ? D.splitTextToSize(T('Classic homes to try: ' + h.pick.join(', ')), wl - 30).length : 0)) * lineH + 5; };
-      var homes4 = GD.homes.slice(0, 4), hC = 0; do { hC = Math.max(40 + homes4.reduce(function (t, h) { return t + hgt(h); }, 0), 40 + GD.next.length * 24); if (yy2 + hC <= PH - 26 || homes4.length <= 1) break; homes4.pop(); } while (true);   // never past the page
-      P = panel(M, yy2, wl, hC, 'Where you’ve tasted them', 'And the classic homes you haven’t');
-      var y3b = P.y + 2; homes4.forEach(function (h) { rect(P.x, y3b - 6.5, 2.4, hgt(h) - 6, h.red ? REDC : WHC); font('b', 7.8, DP.ink); txt(h.name, P.x + 8, y3b); font('n', 6.4, DP.muted); txt(h.wines + ' wine' + (h.wines === 1 ? '' : 's'), P.x + P.w, y3b, { align: 'right' }); y3b += 9;
-        font('n', 6.6, DP.ink2); D.splitTextToSize(T('Tasted from: ' + (h.at.join(', ') || '–')), wl - 30).forEach(function (l) { txt(l, P.x + 8, y3b); y3b += lineH; });
-        if (h.pick.length) { font('n', 6.6, DP.sig); D.splitTextToSize(T('Classic homes to try: ' + h.pick.join(', ')), wl - 30).forEach(function (l) { txt(l, P.x + 8, y3b); y3b += lineH; }); }
-        y3b += 6; });
-      P = panel(M + wl + 8, yy2, wr, hC, 'Grapes to taste next', 'Top D3 grapes not yet logged');
-      var y3c = P.y + 2; GD.next.forEach(function (x, i) { fill(x.red ? REDC : WHC); D.circle(P.x + 5, y3c - 2.6, 5, 'F'); font('b', 6.4, x.red ? '#FFFFFF' : DP.ink); txt(String(i + 1), P.x + 5, y3c - .4, { align: 'center' });
-        font('b', 7.8, DP.ink); txt(x.name, P.x + 15, y3c); font('n', 6.2, DP.muted); txt(fit('in ' + x.n + ' D3 appellation' + (x.n === 1 ? '' : 's'), P.w - 15 - D.getTextWidth(T(x.name)) - 8), P.x + P.w, y3c, { align: 'right' });
-        font('n', 6.6, DP.ink2); txt(fit('Try: ' + x.place + (x.prod ? ' · ' + x.prod : ''), P.w - 15), P.x + 15, y3c + 9); y3c += 24; });
-      yy2 += hC + 8;
-    }
-    // the deduction checks: guesses that fit | accuracy by climate
-    font('n', 6.2, DP.muted); txt('Tasting Notes ' + VERSION_LABEL + '  ·  appellation and grape data from your D3 grids', M, PH - 12); txt('Page 2 of 2', PW - M, PH - 12, { align: 'right' });
+    font('n', 6.2, DP.muted); txt('Tasting Notes ' + VERSION_LABEL + '  ·  appellations and grapes from your D3 grids; critic scores and prices from web searches, approximate', M, PH - 12); txt('Page 2 of 2', PW - M, PH - 12, { align: 'right' });
     return D.output('blob');
   });
 }
@@ -1228,4 +1233,4 @@ function calibration2(W) {
     note = COMPNAME_C(worst) + ' is the scale to recalibrate: you read it ' + dir + ' on ' + (dir === 'low' ? T.lo : T.hi) + ' of ' + T.n + ' wines' + (e ? ', e.g. ' + LV_NAME[worst][e.o.v] + ' for ' + e.who + ' (typically ' + rangeText(worst, e.o.r) + ')' : '') + '. Taste a benchmark side by side and anchor what ' + rangeText(worst, e ? e.o.r : [2, 2]) + ' ' + COMPNAME_C(worst).toLowerCase() + ' feels like.'; }
   return card('db-wide', 'Structure calibration', 'Your structure calls against typical profiles<span class="db-hn">' + n + ' wines</span>', '<p class="db-sub">Each revealed wine’s acidity, tannin, alcohol and body against what its grape usually shows, adjusted for the climate of its appellation.</p>' + bars + coach(note));
 }
-/*build*/(window.__V = window.__V || {})['dash'] = 'v3.38';
+/*build*/(window.__V = window.__V || {})['dash'] = 'v3.39';
