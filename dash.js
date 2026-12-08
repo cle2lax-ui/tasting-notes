@@ -609,20 +609,63 @@ function priceByRating(W) {
   return card('db-wide', 'Price by your rating', 'What the wines you rated cost', leg + g + '<p class="db-sub">' + foot + '</p>');
 }
 
+/* v3.50: SAT habits, grounded in the wines themselves. For each structural scale, your calls are set beside what those same
+   wines typically show (the grape's usual range, narrowed by the appellation's climate, as in Structure calibration); a range
+   counts evenly across its steps. Alcohol uses the three-point scale. Finish has no typical range, so it shows your spread only. */
+var HAB_C = [['acidity', 'Acidity'], ['tannin', 'Tannin'], ['alcohol', 'Alcohol'], ['body', 'Body'], ['finish', 'Finish']];
+function habLv(c, v) { return c === 'alcohol' ? alc3(v) : v; }
+function habLevelName(c, i) { return c === 'finish' ? ['Short', 'Medium Minus', 'Medium', 'Medium Plus', 'Long'][i] : LV_NAME[c][i]; }
+function habitsData(W) {
+  return HAB_C.map(function (cc) {
+    var c = cc[0], you = [0, 0, 0, 0, 0], typ = [0, 0, 0, 0, 0], yAll = [0, 0, 0, 0, 0], n = 0, nAll = 0;
+    W.forEach(function (w) {
+      var v = lvOf(w[c]); if (v === null || (c === 'tannin' && !w.tannin)) return; v = habLv(c, v);
+      yAll[v]++; nAll++;
+      if (c === 'finish') return;
+      var E = String(w.aGrape || '').trim() ? calExpect(w) : null, r = E && E.r[c]; if (!r) return;
+      var steps = []; for (var k = r[0]; k <= r[1]; k++) if (c !== 'alcohol' || k % 2 === 0) steps.push(k);
+      if (!steps.length) return;
+      you[v]++; n++; steps.forEach(function (k) { typ[k] += 1 / steps.length; });
+    });
+    if (!nAll) return null;
+    var mode = function (a) { var m = 0; a.forEach(function (x, i) { if (x > a[m]) m = i; }); return m; };
+    var o = { c: c, name: cc[1], n: n, nAll: nAll, you: n >= 3 ? you : yAll, typ: n >= 3 ? typ : null, tot: n >= 3 ? n : nAll };
+    o.ym = mode(o.you); o.ys = o.you[o.ym] / o.tot;
+    if (o.typ) {                                                         // the step where your calls and the wines differ most
+      var gap = null; for (var k = 0; k < 5; k++) { var d = o.you[k] / n - o.typ[k] / n; if (!gap || Math.abs(d) > Math.abs(gap.d)) gap = { k: k, d: d }; }
+      o.gap = gap; o.tm = mode(o.typ); o.ts = o.typ[o.tm] / n;
+    }
+    return o;
+  }).filter(Boolean);
+}
+function habitsNote(H, short) {
+  var P = function (x) { return Math.round(x * 100) + '%'; };
+  H.forEach(function (o) { if (!o.typ) return; var over = null, under = null;
+    for (var k = 0; k < 5; k++) { var d = (o.you[k] - o.typ[k]) / o.n; if (!over || d > over.d) over = { k: k, d: d }; if (!under || d < under.d) under = { k: k, d: d }; }
+    o.over = over; o.under = under; o.size = Math.min(over.d, -under.d); });
+  var g = H.filter(function (o) { return o.typ && o.n >= 6 && o.size >= 0.15; }).sort(function (a, b) { return b.size - a.size; });
+  if (!g.length) {
+    var ok = H.filter(function (o) { return o.typ && o.n >= 6; });
+    return ok.length ? 'Your spread on ' + andList(ok.map(function (o) { return o.name.toLowerCase(); })) + ' follows what these wines typically show. No scale is leaning on a default.' : '';
+  }
+  var o = g[0], nm = function (k) { return habLevelName(o.c, k); }, a = o.over.k, b = o.under.k, cn = o.name.toLowerCase();
+  var t = 'You call ' + cn + ' ' + nm(a) + ' on ' + P(o.you[a] / o.n) + ' of the wines you’ve rated, but these wines would typically be ' + nm(a) + ' only about ' + P(o.typ[a] / o.n) + ' of the time, and ' + nm(b) + ' about ' + P(o.typ[b] / o.n) + ' (you call it ' + P(o.you[b] / o.n) + '). ';
+  t += 'You’re likely ' + (b > a ? 'under' : 'over') + '-calling ' + cn + ': when it feels ' + nm(a) + ', check whether it is really ' + nm(b) + ' before you settle.';
+  if (g[1] && !short) { var q = g[1], x = q.over.k, y = q.under.k; t += ' ' + q.name + ' leans too: ' + habLevelName(q.c, x) + ' on ' + P(q.you[x] / q.n) + ' of your calls against about ' + P(q.typ[x] / q.n) + ' typically, with ' + habLevelName(q.c, y) + ' more likely than you allow (' + P(q.typ[y] / q.n) + ' against ' + P(q.you[y] / q.n) + ').'; }
+  return t;
+}
 function habits(W) {
-  var comps = [['acidity', 'Acidity', W], ['tannin', 'Tannin', W.filter(function (w) { return w.tannin; })], ['alcohol', 'Alcohol', W], ['body', 'Body', W], ['finish', 'Finish', W]];
-  var cls = ['l0', 'l1', 'l2', 'l3', 'l4'], names = ['Low / Light', 'Medium Minus', 'Medium', 'Medium Plus', 'High / Full / Long'], flag = null;
-  var rows = comps.map(function (c) {
-    var n = [0, 0, 0, 0, 0], tot = 0; c[2].forEach(function (w) { var v = lvOf(w[c[0]]); if (v !== null) { n[v]++; tot++; } });
-    if (!tot) return '';
-    var mi = n.indexOf(Math.max.apply(null, n)), share = n[mi] / tot;
-    if (tot >= 10 && share >= 0.6 && (!flag || share > flag.share)) flag = { c: c[1], lv: names[mi].split(' / ')[0], n: n[mi], tot: tot, share: share };
-    return '<div class="db-st"><span class="db-bl">' + c[1] + '</span><span class="db-stk" role="img" aria-label="' + c[1] + ': ' + n.map(function (v, i) { return v ? v + ' ' + names[i] : ''; }).filter(Boolean).join(', ') + '">' +
-      n.map(function (v, i) { return v ? '<i class="' + cls[i] + '" style="flex:' + v + ' 1 0"></i>' : ''; }).join('') + '</span><span class="db-bv' + (share >= 0.6 && tot >= 10 ? ' warn' : '') + '">' + pct(n[mi], tot) + '% ' + names[mi].split(' / ')[0] + '</span></div>';
+  var cls = ['l0', 'l1', 'l2', 'l3', 'l4'], names = ['Low / Light / Short', 'Medium Minus', 'Medium', 'Medium Plus', 'High / Full / Long'], H = habitsData(W);
+  var bar = function (a, tot, c, typ) { return '<span class="db-stk' + (typ ? ' typ' : '') + '">' + a.map(function (v, i) { return v > 0.001 ? '<i class="' + cls[i] + '" style="flex:' + v.toFixed(3) + ' 1 0" title="' + esc(habLevelName(c, i)) + ' ' + pct(v, tot) + '%"></i>' : ''; }).join('') + '</span>'; };
+  var rows = H.map(function (o) {
+    var lab = function (a, tot) { return a.map(function (v, i) { return v > 0.001 ? pct(v, tot) + '% ' + habLevelName(o.c, i) : ''; }).filter(Boolean).join(', '); };
+    var aria = o.name + ': you ' + lab(o.you, o.tot) + (o.typ ? '; typically ' + lab(o.typ, o.n) : '');
+    return '<div class="db-st"><span class="db-bl">' + o.name + '</span><span class="db-pair" role="img" aria-label="' + esc(aria) + '">' + bar(o.you, o.tot, o.c) + (o.typ ? bar(o.typ, o.n, o.c, true) : '') + '</span>' +
+      '<span class="db-bv db-bv2">' + pct(o.you[o.ym], o.tot) + '% ' + habLevelName(o.c, o.ym) + (o.typ ? '<small>typ. ' + pct(o.typ[o.tm], o.n) + '% ' + habLevelName(o.c, o.tm) + '</small>' : '') + '</span></div>';
   }).join('');
-  var leg = '<div class="db-legend">' + names.map(function (nm, i) { return '<span><i class="db-sw ' + cls[i] + '"></i>' + nm + '</span>'; }).join('') + '</div>';
-  var note = flag ? flag.c + ' is ' + flag.lv + ' on ' + flag.n + ' of ' + flag.tot + ' wines. That much clustering suggests ' + flag.lv + ' has become a safe default. Decide whether the wine is clearly above or below it first, then settle the step.' : '';
-  return card('db-s3', 'SAT habits', 'How you spread each scale', leg + '<div class="db-bars">' + rows + '</div>' + coach(note));
+  var leg = '<div class="db-legend">' + names.map(function (nm, i) { return '<span><i class="db-sw ' + cls[i] + '"></i>' + nm + '</span>'; }).join('') + '</div>' +
+    '<p class="db-sub db-habkey"><b>Top bar:</b> your calls. <b>Bottom bar:</b> what the same wines typically show for their grape and climate. Finish has no typical range.</p>';
+  return card('db-s3', 'SAT habits', 'Your calls against the wines’ typical structure', leg + '<div class="db-bars">' + rows + '</div>' + coach(habitsNote(H)));
 }
 
 /* ---- descriptor color: the Lexicon family, with fruit split into red-wine fruit (red, black, dried) and white-wine fruit (citrus, green, stone, tropical) */
@@ -784,7 +827,7 @@ function dhex(hex, a) { var n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 
 var DP = { sig: '#6D1A36', bar: '#5A1229', gold: '#9A7438', goldInk: '#7E5C26', ink: '#1F1A1D', ink2: '#4A4146', muted: '#716669', seg: '#EFE8DE', line: '#E7E0D6', card: '#FFFFFF', paper: '#F8F5EF',
   tint: '#F5EAED', ok: '#2F5A22', no: '#8A2430', lv: ['#EFE8DE', '#E7C9D3', '#C28A9C', '#86274A', '#3A0A1A'],
   fam: { fruit: '#C23B57', floral: '#B85CA0', green: '#5F9445', spice: '#C47324', oak: '#8A5530', yeast: '#C9A24F', age: '#5E4334', other: '#A9823A' } };
-var CH = { red: '#C8264F', gold: '#E3A21A', plum: '#7B3FA0', band: '#D6F0C8', lv: ['#F2E6D8', '#F7B5C6', '#E5658B', '#B81E4B', '#5C0A24'],   // the brighter chart colors (match the app)
+var CH = { lvLight: ['#F8F2EB', '#FBDAE2', '#F2B2C5', '#DC8EA5', '#AD8591'], red: '#C8264F', gold: '#E3A21A', plum: '#7B3FA0', band: '#D6F0C8', lv: ['#F2E6D8', '#F7B5C6', '#E5658B', '#B81E4B', '#5C0A24'],   // the brighter chart colors (match the app)
   fam: { fruitr: '#E3365F', fruitw: '#EDD21F', floral: '#C24FB5', green: '#3FA34D', spice: '#EE7D1E', oak: '#A0602E', yeast: '#E7B43A', earth: '#6E4B37', nut: '#9A9496' } };
 function dashPdf() {
   var W = dashWines(), B = W.filter(isBlind);
@@ -863,19 +906,19 @@ function dashPdf() {
     } else note(P, 'The line appears after a second blind session.', P.y + 8);
 
     // ---- SAT habits | go-to descriptors | value finds
-    var y3 = y2 + h2 + 8, h3 = 120, w3a = CW * 0.6, w3b = CW - w3a - 8;
-    P = panel(M, y3, w3a, h3, 'SAT habits', 'How you spread each scale');
-    var comps = [['acidity', 'Acidity', W], ['tannin', 'Tannin', W.filter(function (w) { return w.tannin; })], ['alcohol', 'Alcohol', W], ['body', 'Body', W], ['finish', 'Finish', W]], LN = ['Low', 'Medium Minus', 'Medium', 'Medium Plus', 'High'];
-    var sy = P.y, flag = null;
-    comps.forEach(function (c) { var nn = [0, 0, 0, 0, 0], tot = 0; c[2].forEach(function (w) { var v = lvOf(w[c[0]]); if (v !== null) { nn[v]++; tot++; } }); if (!tot) return;
-      var mi = nn.indexOf(Math.max.apply(null, nn)), sh = nn[mi] / tot, bx = P.x + 40, bw = P.w - 40 - 66, cx = bx;
-      font('n', 7.2, DP.ink2); txt(c[1], P.x, sy + 7);
-      nn.forEach(function (v, i) { if (!v) return; var ww = bw * v / tot; rect(cx, sy, Math.max(.5, ww - 1), 9, CH.lv[i]); cx += ww; });
-      font('b', 6.6, sh >= .6 && tot >= 10 ? DP.no : DP.ink); txt(pct(nn[mi], tot) + '% ' + LN[mi], P.x + P.w, sy + 7, { align: 'right' });
-      if (tot >= 10 && sh >= .6 && (!flag || sh > flag.sh)) flag = { c: c[1], l: LN[mi], n: nn[mi], tot: tot, sh: sh };
-      sy += 13; });
+    var y3 = y2 + h2 + 8, h3 = 140, w3a = CW * 0.6, w3b = CW - w3a - 8;
+    P = panel(M, y3, w3a, h3, 'SAT habits', 'Your calls (top) against the wines’ typical structure (bottom)');
+    var HD = habitsData(W), sy = P.y;
+    HD.forEach(function (o) {
+      var bx = P.x + 40, bw = P.w - 40 - 74;
+      font('n', 7.2, DP.ink2); txt(o.name, P.x, sy + 6);
+      var draw = function (a, tot, y, h, light) { var cx = bx; a.forEach(function (v, i) { if (v <= 0.001) return; var ww = bw * v / tot; rect(cx, y, Math.max(.5, ww - .8), h, light ? CH.lvLight[i] : CH.lv[i]); cx += ww; }); };
+      draw(o.you, o.tot, sy, o.typ ? 5.4 : 8, false); if (o.typ) draw(o.typ, o.n, sy + 6.4, 4.2, true);
+      font('b', 6.4, DP.ink); txt(pct(o.you[o.ym], o.tot) + '% ' + habLevelName(o.c, o.ym), P.x + P.w, sy + 4.6, { align: 'right' });
+      if (o.typ) { font('n', 5.6, DP.muted); txt('typ. ' + pct(o.typ[o.tm], o.n) + '% ' + habLevelName(o.c, o.tm), P.x + P.w, sy + 10.4, { align: 'right' }); }
+      sy += 14; });
     var lx = P.x; ['Low', 'M−', 'Medium', 'M+', 'High'].forEach(function (l, i) { rect(lx, sy + 1, 6, 6, CH.lv[i], 1); font('n', 5.8, DP.ink2); txt(l, lx + 8, sy + 6); lx += D.getTextWidth(T(l)) + 16; });
-    if (flag) note(P, flag.c + ' is ' + flag.l + ' on ' + flag.n + ' of ' + flag.tot + ' wines, which suggests a safe default.', sy + 17, 6.4);
+    var hn = habitsNote(HD, true); if (hn) note(P, hn, sy + 15, 6.0);
     P = panel(M + w3a + 8, y3, w3b, h3, 'Go-to descriptors', 'Words you reach for');
     var wc = {}, home = {}; W.forEach(function (w) { var seen = {}; String(w.aromas || '').split(/\s*,\s*/).forEach(function (t) { var k = t.trim().replace(/[.;:]+$/, '').toLowerCase(); if (!k || seen[k] || !WORDHOME[k] || WORDHOME[k].c === 'Fruit character') return; seen[k] = 1; wc[k] = (wc[k] || 0) + 1; home[k] = famKey(k); }); });
     var tw = Object.keys(wc).sort(function (a, b) { return wc[b] - wc[a]; }).slice(0, 7), wmx = tw.length ? wc[tw[0]] : 1;
@@ -1233,4 +1276,4 @@ function calibration2(W) {
     note = COMPNAME_C(worst) + ' is the scale to recalibrate: you read it ' + dir + ' on ' + (dir === 'low' ? T.lo : T.hi) + ' of ' + T.n + ' wines' + (e ? ', e.g. ' + LV_NAME[worst][e.o.v] + ' for ' + e.who + ' (typically ' + rangeText(worst, e.o.r) + ')' : '') + '. Taste a benchmark side by side and anchor what ' + rangeText(worst, e ? e.o.r : [2, 2]) + ' ' + COMPNAME_C(worst).toLowerCase() + ' feels like.'; }
   return card('db-wide', 'Structure calibration', 'Your structure calls against typical profiles<span class="db-hn">' + n + ' wines</span>', '<p class="db-sub">Each revealed wine’s acidity, tannin, alcohol and body against what its grape usually shows, adjusted for the climate of its appellation.</p>' + bars + coach(note));
 }
-/*build*/(window.__V = window.__V || {})['dash'] = 'v3.49';
+/*build*/(window.__V = window.__V || {})['dash'] = 'v3.50';
