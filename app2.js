@@ -181,7 +181,8 @@ function renderNotebook() {
       var evs = f === 'ymd' ? grp.map(function (x) { return x.event || ''; }).filter(function (v, j, a) { return a.indexOf(v) === j; }) : [];
       split = evs.length > 1 || (evs.length === 1 && !!evs[0]);           // the date's wines come under their event
       var sum = (f === 'ymd' || f === 'event') && gk && grp.length > 1 && !selecting && !(f === 'ymd' && evs.length === 1 && evs[0]) ? '<button type="button" class="lnk fsum" data-fsum="' + esc((f === 'event' ? 'e:' : 'd:') + gk) + '">Summary \u203a</button> ' : '';
-      html += '<div class="grp"><b>' + esc(grpLabel(gk, f)) + '</b><span>' + sum + esc(grp.length + ' wine' + (grp.length === 1 ? '' : 's')) + '</span></div>';
+      var pen = f === 'ymd' && gk && !selecting ? '<button type="button" class="grp-ed" data-evdate="' + esc(gk) + '" aria-label="Name the event for this date"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 2.5l2.5 2.5L6 12.5l-3.2.7.7-3.2z"/></svg></button>' : '';
+      html += '<div class="grp"><b>' + esc(grpLabel(gk, f)) + pen + '</b><span>' + sum + esc(grp.length + ' wine' + (grp.length === 1 ? '' : 's')) + '</span></div>';
       last = gk; lastEv = null;
     }
     if (f === 'ymd' && split && (w.event || '') !== lastEv) {
@@ -1372,6 +1373,25 @@ function celebrated(id, mark) {
   try { localStorage.setItem('btn-moment', JSON.stringify(m)); } catch (x) {}
 }
 function flightOf(w) { return ALL.filter(function (x) { return x.ymd === w.ymd && (x.event || '') === (w.event || ''); }).sort(function (a, b) { return a.wineNo - b.wineNo; }); }
+/* v3.49: name the event once for every wine on a date (the pencil beside the date in the Notebook) */
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('[data-evdate]'); if (!b) return; e.stopPropagation();
+  var ymd = b.getAttribute('data-evdate'), day = ALL.filter(function (x) { return x.ymd === ymd; });
+  var names = day.map(function (x) { return x.event || ''; }).filter(Boolean), cur = names.sort(function (a, c) { return names.filter(function (n) { return n === c; }).length - names.filter(function (n) { return n === a; }).length; })[0] || '';
+  var all = ALL.map(function (x) { return x.event; }).filter(Boolean).filter(function (v, j, a) { return a.indexOf(v) === j; });
+  var when = new Date(ymd + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  var o = overlay('full', '<div class="mo-card sp-card" role="dialog" aria-label="Event name"><div class="mo-k">' + esc(when) + '</div><h3>Event name</h3>' +
+    '<p class="sp-sub">For all ' + day.length + ' wine' + (day.length === 1 ? '' : 's') + ' tasted on this date</p>' +
+    '<input type="text" class="ev-in" id="evIn" list="evList" autocomplete="off" value="' + esc(cur) + '" placeholder="e.g. Weekly Tasting Group"><datalist id="evList">' + all.map(function (v) { return '<option value="' + esc(v) + '">'; }).join('') + '</datalist>' +
+    '<div class="mo-btns"><button type="button" class="btn" data-mo-x>Cancel</button><button type="button" class="btn pri" data-ev-save>Save</button></div></div>');
+  setTimeout(function () { var i = $('evIn'); if (i) { i.focus(); i.select(); } }, 300);
+  var save = function () {
+    var name = $('evIn').value.trim(); o.close();
+    api('appSetEvent', ymd, name).then(function (x) { if (x) setData(x.all); toast(name ? 'Event set to \u201c' + name + '\u201d for ' + day.length + ' wine' + (day.length === 1 ? '' : 's') : 'Event name removed'); });
+  };
+  o.addEventListener('click', function (ev) { if (ev.target.closest('[data-ev-save]')) save(); });
+  o.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); save(); } });
+}, true);
 function overlay(cls, html) {
   var o = document.createElement('div'); o.className = 'mo ' + cls; o.innerHTML = html; document.body.appendChild(o);
   requestAnimationFrame(function () { o.classList.add('show'); });
@@ -1437,4 +1457,4 @@ function bkNudge() {
     o.querySelector('[data-bk-now]').onclick = function () { o.close(); $('bkMake').click(); };
   }, 3300);
 }
-/*build*/(window.__V = window.__V || {})['app2'] = 'v3.48';
+/*build*/(window.__V = window.__V || {})['app2'] = 'v3.49';

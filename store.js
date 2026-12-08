@@ -145,6 +145,11 @@ var API = {
     row.fav = on ? 'Favorite' : ''; row.dirty = true;
     return DB.put('wines', row).then(loadRows).then(function () { if (window.Sync) Sync.soon(); return { ok: true, all: appAllSync() }; });
   },
+  appSetEvent: function (ymd, name) {                        // v3.49: one event name for every wine on a date, synced
+    var rows = ROWS.filter(function (x) { return x.date === ymd; });
+    rows.forEach(function (r) { r.event = name; r.dirty = true; r.ts = Date.now(); });
+    return DB.putMany('wines', rows).then(loadRows).then(function () { if (window.Sync) Sync.soon(); return { ok: true, n: rows.length, all: appAllSync() }; });
+  },
   appSetReviews: function (id, text) {                       // reviews found online, kept with the wine and synced
     var row = ROWS.filter(function (x) { return x.id === id; })[0];
     if (!row) return Promise.resolve(null);
@@ -299,4 +304,4 @@ function shareFile(blob, name, title) {
   document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
   return Promise.resolve();
 }
-/*build*/(window.__V = window.__V || {})['store'] = 'v3.48';
+/*build*/(window.__V = window.__V || {})['store'] = 'v3.49';
