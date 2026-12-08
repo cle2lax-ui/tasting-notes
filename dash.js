@@ -177,7 +177,7 @@ function dbSlug(t) { return 'db-' + String(t).toLowerCase().replace(/<[^>]*>/g, 
 function card(cls, eyebrow, title, body) { var id = dbSlug(eyebrow), shut = !!DB_SHUT[id];
   return '<section class="db-card ' + (cls || '') + (shut ? ' shut' : '') + '" id="' + id + '"><div class="db-ebr"><p class="db-eb">' + eyebrow + '</p><button type="button" class="db-fold" data-db-fold="' + id + '" aria-expanded="' + !shut + '" aria-label="' + (shut ? 'Show ' : 'Hide ') + esc(String(eyebrow).replace(/<[^>]*>/g, '')) + '"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>' +
     (title ? '<h3 class="db-h">' + title + '</h3>' : '') + '<div class="db-cb">' + body + '</div></section>'; }
-var DB_NAV = [['Blind accuracy', 'Accuracy'], ['Blind score per session', 'Sessions'], ['SAT habits', 'Habits'], ['Diploma coverage', 'Coverage'], ['Grapes', 'Grapes'], ['Grape mix-ups', 'Mix-ups'], ['Structure calibration', 'Structure'], ['Quality calibration', 'Critics'], ['Price by your rating', 'Price']];
+var DB_NAV = [['Blind accuracy', 'Accuracy'], ['Blind score per session', 'Sessions'], ['SAT habits', 'Habits'], ['Diploma coverage', 'Coverage'], ['Grapes', 'Grapes'], ['Grape mix-ups', 'Mix-ups'], ['Quality calibration', 'Critics'], ['Price by your rating', 'Price']];
 function coach(t) { return t ? '<p class="db-coach">' + t + '</p>' : ''; }
 function bar(label, frac, val, cls) { return '<div class="db-bar"><span class="db-bl">' + label + '</span><span class="db-track"><i class="' + (cls || '') + '" style="width:' + Math.max(0, Math.min(100, frac * 100)).toFixed(1) + '%"></i></span><span class="db-bv">' + val + '</span></div>'; }
 
@@ -198,7 +198,6 @@ function renderDash() {
   h += coverage(W);
   h += grapesCard(W);                                                   // v3.19: the D3 grapes you've tasted, where, and what's next
   h += mixups(B);                                                        // grape mix-ups and accuracy by grape
-  h += calibration2(W);                                                 // v3.32: structure calls against typical profiles
   h += '<div class="db-row db-35">' + calibration(W) + value(W) + '</div>';   // last: the two that compare with outside sources (critics, prices)
   h += priceByRating(W);
   var nav = DB_NAV.filter(function (x) { return h.indexOf('id="' + dbSlug(x[0]) + '"') >= 0; }).map(function (x) { return '<a href="#' + dbSlug(x[0]) + '" class="db-jump" data-db-jump="' + dbSlug(x[0]) + '">' + x[1] + '</a>'; }).join('');
@@ -610,7 +609,7 @@ function priceByRating(W) {
 }
 
 /* v3.50: SAT habits, grounded in the wines themselves. For each structural scale, your calls are set beside what those same
-   wines typically show (the grape's usual range, narrowed by the appellation's climate, as in Structure calibration); a range
+   wines typically show (the grape's usual range, narrowed by the appellation's climate, as in the wine card's Structure Check); a range
    counts evenly across its steps. Alcohol uses the three-point scale. Finish has no typical range, so it shows your spread only. */
 var HAB_C = [['acidity', 'Acidity'], ['tannin', 'Tannin'], ['alcohol', 'Alcohol'], ['body', 'Body'], ['finish', 'Finish']];
 function habLv(c, v) { return c === 'alcohol' ? alc3(v) : v; }
@@ -947,16 +946,10 @@ function dashPdf() {
     var ay = rk.length ? bars(P, rk.map(function (o) { return [lab[o.k].label, o.p / o.n, half(o.p) + ' of ' + o.n + ' · ' + pct(o.p, o.n) + '%', o.p / o.n < .5 ? CH.gold : CH.red]; }), 58, 58, 12) : note(P, 'Each grape joins this chart after three blind tastings.', P.y + 6);
     var fewN = Object.keys(bg).filter(function (k) { return bg[k].n < 3; }).length; if (fewN) note(P, fewN + ' more grape' + (fewN === 1 ? '' : 's') + ' with fewer than three blind tastings.', ay + 6, 6.2);
 
-    // ---- structure calibration | grapes to taste next (v3.39)
-    var y7 = y5 + h5 + 8, h7 = 104, w7a = CW * 0.5, w7b = CW - w7a - 8;
-    P = panel(M, y7, w7a, h7, 'Structure calibration', 'Your calls against typical profiles');
-    var SC = calData(W);
-    if (SC.n >= 3) { var yS = bars(P, CAL_C.filter(function (c) { return SC.t[c].n; }).map(function (c) { var T = SC.t[c]; return [COMPNAME_C(c), T.ok / T.n, T.ok + '/' + T.n + ' in range' + (T.lo ? ' · ' + T.lo + ' low' : '') + (T.hi ? ' · ' + T.hi + ' high' : ''), T.ok / T.n < 0.6 ? CH.gold : CH.red]; }), 44, 96, 12);
-      var wst = CAL_C.filter(function (c) { return SC.t[c].n >= 3 && SC.t[c].n - SC.t[c].ok > 0; }).sort(function (a, b) { return SC.t[a].ok / SC.t[a].n - SC.t[b].ok / SC.t[b].n; })[0];
-      if (wst) note(P, COMPNAME_C(wst) + ' is the scale to recalibrate: read ' + (SC.t[wst].lo >= SC.t[wst].hi ? 'low on ' + SC.t[wst].lo : 'high on ' + SC.t[wst].hi) + ' of ' + SC.t[wst].n + ' wines.', yS + 3, 6.2); }
-    else note(P, 'Fills in once three revealed wines have a grape the app has a profile for.', P.y + 8);
+    // ---- grapes to taste next (v3.51: Structure calibration left the Dashboard; SAT habits covers it)
+    var y7 = y5 + h5 + 8, h7 = 104;
     var GD1 = window.grapesData ? grapesData(W) : null;
-    P = panel(M + w7a + 8, y7, w7b, h7, 'Grapes to taste next', 'Top D3 grapes not yet logged');
+    P = panel(M, y7, CW, h7, 'Grapes to taste next', 'Top D3 grapes not yet logged');
     if (GD1 && GD1.next.length) { var yn = P.y + 1; GD1.next.slice(0, 4).forEach(function (x, i) { fill(x.red ? CH.red : '#EDD21F'); D.circle(P.x + 4.5, yn - 2.4, 4.5, 'F'); font('b', 6, x.red ? '#FFFFFF' : DP.ink); txt(String(i + 1), P.x + 4.5, yn - .4, { align: 'center' });
         font('b', 7.4, DP.ink); txt(x.name, P.x + 13, yn); font('n', 6, DP.muted); txt('in ' + x.n + ' D3 appellation' + (x.n === 1 ? '' : 's'), P.x + P.w, yn, { align: 'right' });
         font('n', 6.3, DP.ink2); txt(fit('Try: ' + x.place + (x.prod ? ' · ' + x.prod : ''), P.w - 13), P.x + 13, yn + 8); yn += 16.5; }); }
@@ -1276,4 +1269,4 @@ function calibration2(W) {
     note = COMPNAME_C(worst) + ' is the scale to recalibrate: you read it ' + dir + ' on ' + (dir === 'low' ? T.lo : T.hi) + ' of ' + T.n + ' wines' + (e ? ', e.g. ' + LV_NAME[worst][e.o.v] + ' for ' + e.who + ' (typically ' + rangeText(worst, e.o.r) + ')' : '') + '. Taste a benchmark side by side and anchor what ' + rangeText(worst, e ? e.o.r : [2, 2]) + ' ' + COMPNAME_C(worst).toLowerCase() + ' feels like.'; }
   return card('db-wide', 'Structure calibration', 'Your structure calls against typical profiles<span class="db-hn">' + n + ' wines</span>', '<p class="db-sub">Each revealed wine’s acidity, tannin, alcohol and body against what its grape usually shows, adjusted for the climate of its appellation.</p>' + bars + coach(note));
 }
-/*build*/(window.__V = window.__V || {})['dash'] = 'v3.50';
+/*build*/(window.__V = window.__V || {})['dash'] = 'v3.51';
