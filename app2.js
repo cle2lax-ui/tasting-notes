@@ -1,5 +1,5 @@
 /* Tasting Notes 2 — Notebook, tasting card, PDF, sync status, start-up. */
-var NB = { field: '(no filter)', value: '(all)', sort: 'Date & Wine #', group: 'Date', desc: true, q: '', mode: 'all', style: '', top: false, month: false, fav: false };   // mode/style/top/month: the quick-filter chips
+var NB = { field: '(no filter)', value: '(all)', sort: 'Date & Wine #', group: 'Date, then Event', desc: true, q: '', mode: 'all', style: '', top: false, month: false, fav: false };   // mode/style/top/month: the quick-filter chips
 var SEL = {}, selecting = false;
 
 function setView(v) {
@@ -132,7 +132,7 @@ function rowHTMLnb(w) {
 }
 /* v3.47: Group by, chosen in Filter and Sort. Groups come in a natural order (newest dates and vintages first, quality
    from Outstanding down, colors light to dark); within a group the wines keep the chosen sort. Blanks go last. */
-var GROUPS = [['None', ''], ['Date', 'ymd'], ['Tasting / Event', 'event'], ['Wine type', 'style'], ['Color', 'color'], ['Grape (actual)', 'aGrape'],
+var GROUPS = [['None', ''], ['Date, then Event', 'ymd'], ['Tasting / Event', 'event'], ['Wine type', 'style'], ['Color', 'color'], ['Grape (actual)', 'aGrape'],
   ['Country (actual)', 'aCountry'], ['Region (actual)', 'aRegion'], ['Vintage (actual)', 'aVintage'], ['Quality', 'quality'], ['Blind or open', 'open']];
 function grpField() { var g = GROUPS.filter(function (x) { return x[0] === NB.group; })[0]; return g ? g[1] : ''; }
 function grpKey(w, f) {
@@ -155,7 +155,9 @@ function grpOrder(wines, f) {
   };
   var list = Object.keys(keys).sort(function (a, b) { if (!a !== !b) return a ? -1 : 1; var d = rank(a) - rank(b); return d || a.localeCompare(b); });
   var pos = {}; list.forEach(function (k, n) { pos[k] = n; });
-  return wines.slice().sort(function (a, b) { return pos[grpKey(a, f)] - pos[grpKey(b, f)]; });   // stable: the chosen sort holds inside each group
+  var evp = {};                                                         // v3.48: by date, then by tasting event (in the order the event's first wine comes)
+  if (f === 'ymd') wines.forEach(function (w, n) { var k = (w.ymd || '') + '|' + (w.event || ''); if (!(k in evp)) evp[k] = n + (w.event ? 0 : 1e6); });   // wines with no event come last on their date
+  return wines.slice().sort(function (a, b) { return pos[grpKey(a, f)] - pos[grpKey(b, f)] || (f === 'ymd' ? evp[(a.ymd || '') + '|' + (a.event || '')] - evp[(b.ymd || '') + '|' + (b.event || '')] : 0); });   // stable: the chosen sort holds inside each group
 }
 function grpLabel(k, f) {
   if (f === 'ymd') return k ? new Date(k + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'No date';
@@ -164,22 +166,28 @@ function grpLabel(k, f) {
   return k || 'Not recorded';
 }
 function renderNotebook() {
-  var f = grpField(), wines = shownWines(), html = '', last = null;
+  var f = grpField(), wines = shownWines(), html = '', last = null, lastEv = null, split = false;
   if (f) wines = grpOrder(wines, f);
   var filtered = NB.field !== '(no filter)' && NB.value !== '(all)';
   $('showing').innerHTML = !ALL.length ? '' : (filtered ? esc(NB.field) + ': <b>' + esc(NB.value) + '</b> · ' : '') + wines.length + ' of ' + ALL.length + ' wine' + (ALL.length === 1 ? '' : 's') +
-    (NB.q.trim() ? ' matching “' + esc(NB.q.trim()) + '”' : '') + (f && NB.group !== 'Date' ? ' · grouped by ' + esc(NB.group.replace(/ \(actual\)$/, '').toLowerCase()) : '') + ' · ' + esc(NB.sort.toLowerCase()) + syncAgo();
+    (NB.q.trim() ? ' matching “' + esc(NB.q.trim()) + '”' : '') + (f && NB.group !== 'Date, then Event' ? ' · grouped by ' + esc(NB.group.replace(/ \(actual\)$/, '').toLowerCase()) : '') + ' · ' + esc(NB.sort.toLowerCase()) + syncAgo();
   $('nbCount').textContent = ALL.length + ' wine' + (ALL.length === 1 ? '' : 's');
-  $('filterBtn').classList.toggle('on', filtered || NB.sort !== 'Date & Wine #' || !NB.desc || NB.group !== 'Date');
+  $('filterBtn').classList.toggle('on', filtered || NB.sort !== 'Date & Wine #' || !NB.desc || NB.group !== 'Date, then Event');
   paintQuick();
   wines.forEach(function (w) {
     var gk = f ? grpKey(w, f) : null;
     if (f && gk !== last) {
       var grp = wines.filter(function (x) { return grpKey(x, f) === gk; });
-      var ev = f === 'ymd' ? grp.map(function (x) { return x.event; }).filter(Boolean).filter(function (v, j, a) { return a.indexOf(v) === j; }) : [];
-      var sum = (f === 'ymd' || f === 'event') && gk && grp.length > 1 && !selecting ? '<button type="button" class="lnk fsum" data-fsum="' + esc((f === 'event' ? 'e:' : 'd:') + gk) + '">Summary \u203a</button> ' : '';
-      html += '<div class="grp"><b>' + esc(grpLabel(gk, f)) + '</b><span>' + sum + esc(ev.join(' · ') + (ev.length ? ' · ' : '') + grp.length + ' wine' + (grp.length === 1 ? '' : 's')) + '</span></div>';
-      last = gk;
+      var evs = f === 'ymd' ? grp.map(function (x) { return x.event || ''; }).filter(function (v, j, a) { return a.indexOf(v) === j; }) : [];
+      split = evs.length > 1 || (evs.length === 1 && !!evs[0]);           // the date's wines come under their event
+      var sum = (f === 'ymd' || f === 'event') && gk && grp.length > 1 && !selecting && !(f === 'ymd' && evs.length === 1 && evs[0]) ? '<button type="button" class="lnk fsum" data-fsum="' + esc((f === 'event' ? 'e:' : 'd:') + gk) + '">Summary \u203a</button> ' : '';
+      html += '<div class="grp"><b>' + esc(grpLabel(gk, f)) + '</b><span>' + sum + esc(grp.length + ' wine' + (grp.length === 1 ? '' : 's')) + '</span></div>';
+      last = gk; lastEv = null;
+    }
+    if (f === 'ymd' && split && (w.event || '') !== lastEv) {
+      lastEv = w.event || '';
+      var eg = wines.filter(function (x) { return x.ymd === w.ymd && (x.event || '') === lastEv; });
+      html += '<div class="sgrp"><b>' + esc(lastEv || 'No event') + '</b><span>' + (lastEv && eg.length > 1 && !selecting ? '<button type="button" class="lnk fsum" data-fsum="' + esc('x:' + w.ymd + '|' + lastEv) + '">Summary \u203a</button> ' : '') + esc(eg.length + ' wine' + (eg.length === 1 ? '' : 's')) + '</span></div>';
     }
     html += rowHTMLnb(w);
   });
@@ -228,7 +236,7 @@ $('fValue').onchange = function () { NB.value = this.value; saveNb(); };
 $('sField').onchange = function () { NB.sort = this.value; saveNb(); };
 $('gField').onchange = function () { NB.group = this.value; saveNb(); };
 $('ordSeg').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; NB.desc = b.getAttribute('data-o') === 'd'; paintOrd(); saveNb(); };
-$('fReset').onclick = function () { NB.field = '(no filter)'; NB.value = '(all)'; NB.sort = 'Date & Wine #'; NB.group = 'Date'; NB.desc = true; $('fField').value = NB.field; fillValues(); $('sField').value = NB.sort; $('gField').value = NB.group; paintOrd(); saveNb(); };
+$('fReset').onclick = function () { NB.field = '(no filter)'; NB.value = '(all)'; NB.sort = 'Date & Wine #'; NB.group = 'Date, then Event'; NB.desc = true; $('fField').value = NB.field; fillValues(); $('sField').value = NB.sort; $('gField').value = NB.group; paintOrd(); saveNb(); };
 $('filterDone').onclick = function () { sheet('filterSheet', false); };
 $('fSelect').onclick = function () { sheet('filterSheet', false); setSelecting(true); };
 $('fPdf').onclick = function () { sheet('filterSheet', false); var f = NB.field !== '(no filter)' && NB.value !== '(all)'; sharePdf(shownWines(), f ? NB.value : ''); };
@@ -637,8 +645,8 @@ function start(init) {
   var saved = recall(NB_KEY); if (saved) { if (saved.dv !== 2) delete saved.desc; for (var k in saved) if (k in NB) NB[k] = saved[k]; }   // v2.6: newest first is the default
   if (!FILTERS.some(function (f) { return f[0] === NB.field; })) NB.field = '(no filter)';
   if (!SORTS.some(function (s) { return s[0] === NB.sort; })) NB.sort = 'Date & Wine #';
-  if (saved && !saved.group) NB.group = NB.sort === 'Date & Wine #' ? 'Date' : NB.sort === 'Tasting / Event' ? 'Tasting / Event' : 'None';   // v3.47: grouping used to follow the sort
-  if (!GROUPS.some(function (g) { return g[0] === NB.group; })) NB.group = 'Date';
+  if (saved && !saved.group) NB.group = NB.sort === 'Date & Wine #' ? 'Date, then Event' : NB.sort === 'Tasting / Event' ? 'Tasting / Event' : 'None';   // v3.47: grouping used to follow the sort
+  if (!GROUPS.some(function (g) { return g[0] === NB.group; })) NB.group = 'Date, then Event';   // v3.48: "Date" became "Date, then Event"
   setData(init.all);
   var draft = recall(DRAFT_KEY) || recall('btn-entry-draft'), d = today();     // also picks up an unsaved draft from 1.x
   if (draft && draft.rec) { draft.rec.aromas = cleanDescs(draft.rec.aromas); draft.rec.flavors = cleanDescs(draft.rec.flavors); }
@@ -1412,7 +1420,7 @@ function flightSummary(list) {
 document.addEventListener('click', function (e) {
   var b = e.target.closest('[data-fsum]'); if (!b) return; e.stopPropagation();
   var k = b.getAttribute('data-fsum'), v = k.slice(2);
-  flightSummary(ALL.filter(function (x) { return k[0] === 'd' ? x.ymd === v : (x.event || '') === v; }).sort(function (a, b) { return (a.ymd || '').localeCompare(b.ymd || '') || a.wineNo - b.wineNo; }));
+  flightSummary(ALL.filter(function (x) { return k[0] === 'd' ? x.ymd === v : k[0] === 'x' ? (x.ymd || '') + '|' + (x.event || '') === v : (x.event || '') === v; }).sort(function (a, b) { return (a.ymd || '').localeCompare(b.ymd || '') || a.wineNo - b.wineNo; }));
 });
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var o = document.querySelector('.mo.show'); if (o) o.close(); } });
 /* v3.32 backup reminder: every 10 new wines since the last backup, unless a Google Sheet already keeps them */
@@ -1429,4 +1437,4 @@ function bkNudge() {
     o.querySelector('[data-bk-now]').onclick = function () { o.close(); $('bkMake').click(); };
   }, 3300);
 }
-/*build*/(window.__V = window.__V || {})['app2'] = 'v3.47';
+/*build*/(window.__V = window.__V || {})['app2'] = 'v3.48';

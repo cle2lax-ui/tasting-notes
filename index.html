@@ -1421,6 +1421,10 @@ body[data-view="taste"] #tasteView{display:flex;flex-direction:column;min-height
 .bar{position:sticky;margin-top:auto}
 .foot{padding-bottom:16px}
 .tanf .more{margin:0}
+.sgrp{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:10px 18px 4px 30px}
+.sgrp b{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--sig)}
+.sgrp span{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.sgrp .fsum{font-size:12.5px;font-weight:600;color:var(--sig);margin-right:8px;padding:0}
 </style>
 </head>
 <body data-view="notebook">
@@ -1499,7 +1503,7 @@ body[data-view="taste"] #tasteView{display:flex;flex-direction:column;min-height
     <label for="sField">Sort by</label><select id="sField"></select>
     <label>Order</label><div class="seg" id="ordSeg"><button type="button" class="opt" data-o="a">Ascending</button><button type="button" class="opt" data-o="d">Descending</button></div>
   </div>
-  <button class="lnk" id="fReset" type="button">Reset to all wines, grouped by date</button>
+  <button class="lnk" id="fReset" type="button">Reset to all wines, by date and event</button>
   <h3 class="eyebrow">Share</h3>
   <div class="row2"><button class="btn" id="fSelect" type="button">Select Wines</button><button class="btn" id="fPdf" type="button">Share PDF of These Wines</button></div>
 </div></div>
@@ -1557,7 +1561,7 @@ body[data-view="taste"] #tasteView{display:flex;flex-direction:column;min-height
     <h3 class="eyebrow">Appearance</h3>
     <div class="thrRow"><span>Light or Dark</span><div class="seg" id="themeSeg"><button type="button" class="opt" data-t="auto">Automatic</button><button type="button" class="opt" data-t="light">Light</button><button type="button" class="opt" data-t="dark">Dark</button></div></div><p class="about" style="margin:8px 2px 0">Automatic follows your iPhone, iPad or computer setting.</p>
   </section>
-  <p class="about" style="margin:18px 4px 0">Tasting Notes v3.47. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
+  <p class="about" style="margin:18px 4px 0">Tasting Notes v3.48. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
 </div></div>
 
 <div class="welcome" id="welcome" role="dialog" aria-labelledby="wTitle"><div class="wc">
@@ -1593,15 +1597,15 @@ body[data-view="taste"] #tasteView{display:flex;flex-direction:column;min-height
 <div class="toast" id="toast"></div>
 <datalist id="dl-event"></datalist><datalist id="dl-grape"></datalist><datalist id="dl-country"></datalist><datalist id="dl-region"></datalist>
 
-<script>var BUILD = 'v3.47';</script>
-<script src="logic.js?v=3.47"></script>
-<script src="store.js?v=3.47"></script>
-<script src="google.js?v=3.47"></script>
-<script src="lexicon.js?v=3.47"></script>
-<script src="d3data.js?v=3.47"></script>
-<script src="app.js?v=3.47"></script>
-<script src="app2.js?v=3.47"></script>
-<script src="dash.js?v=3.47"></script>
+<script>var BUILD = 'v3.48';</script>
+<script src="logic.js?v=3.48"></script>
+<script src="store.js?v=3.48"></script>
+<script src="google.js?v=3.48"></script>
+<script src="lexicon.js?v=3.48"></script>
+<script src="d3data.js?v=3.48"></script>
+<script src="app.js?v=3.48"></script>
+<script src="app2.js?v=3.48"></script>
+<script src="dash.js?v=3.48"></script>
 <script>
 function openSettings(){ Sync.preload(); paintGoogle(); paintThemeSeg(); $('settings').classList.add('show'); }
 document.addEventListener('click', function(e){ if (e.target.closest('.opensettings')) { e.preventDefault(); openSettings(); } });
