@@ -276,7 +276,7 @@ function normalize(rows) {
       id: r.id || '', ts: r.ts || 0, price: clean(r.price), priceSrc: clean(r.priceSrc), reviews: r.reviews || '',
     };
     const pairs = [['gGrape', 'aGrape'], ['gCountry', 'aCountry'], ['gRegion', 'aRegion'], ['gVintage', 'aVintage']];
-    w.open = clean(r.open) !== '';
+    w.open = r.open === true || /^(true|yes|1|x|open|tasted open.*)$/i.test(clean(r.open));   // v3.52: a stored "false" is not open
     w.mode = w.open ? 'Open' : 'Blind';
     if (w.open) { w.gGrape = w.gCountry = w.gRegion = w.gVintage = ''; }
     // a hit is true (right), 0.5 (one grape of a blend) or false; null when there is no actual answer
@@ -367,4 +367,4 @@ const LEXICON = [
 /* A web link or email address is never an aroma or flavor (iOS can drop a recently copied link into a text field). */
 function isJunkTok(t) { t = String(t || '').trim(); return /^(https?:|www\.)|:\/\/|\.(com|io|net|org|app|dev|co|uk)(\/|$)|\S+@\S+\.\S+/i.test(t); }
 function cleanDescs(v) { var a = String(v || '').split(/\s*,\s*/).filter(function (t) { return t.trim(); }), b = a.filter(function (t) { return !isJunkTok(t); }); return b.length === a.length ? v : b.join(', '); }
-/*build*/(window.__V = window.__V || {})['logic'] = 'v3.51';
+/*build*/(window.__V = window.__V || {})['logic'] = 'v3.52';

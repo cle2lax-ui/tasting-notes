@@ -72,6 +72,7 @@ function loadRows() {
     var fixes = [];
     ROWS.forEach(function (r) {
       var changed = false;
+      if (typeof r.open === 'string') r.open = isOpenVal(r.open);       // v3.52: "false" from the Sheet is not open (read-time only)
       // repair: strip web links that slipped into aromas or flavors; the fixed note syncs back to the Sheet
       var a = cleanDescs(r.aromas), f = cleanDescs(r.flavors);
       if (a !== r.aromas || f !== r.flavors) { r.aromas = a; r.flavors = f; r.dirty = true; loadRows.repaired = (loadRows.repaired || 0) + 1; changed = true; }
@@ -131,7 +132,7 @@ var API = {
     if (mine) { row.sheetKey = mine.sheetKey; row.sheetSer = mine.sheetSer; if (!('photoUrl' in rec)) row.photoUrl = mine.photoUrl; }
     if (clash && force && !row.sheetKey) { row.sheetKey = clash.sheetKey; row.sheetSer = clash.sheetSer; }
     row.ts = Date.now();
-    row.dirty = true;
+    row.dirty = true; delete row.dirtyFields;                          // a saved note: the whole note is this device's
     var jobs = [];
     if (clash && force && clash.id !== row.id) jobs.push(DB.del('wines', clash.id));
     return Promise.all(jobs).then(function () { return DB.put('wines', row); }).then(loadRows).then(function () {
@@ -142,24 +143,24 @@ var API = {
   appSetFav: function (id, on) {                             // v3.5 favorites: a star on the wine, kept with it and synced
     var row = ROWS.filter(function (x) { return x.id === id; })[0];
     if (!row) return Promise.resolve(null);
-    row.fav = on ? 'Favorite' : ''; row.dirty = true;
+    row.fav = on ? 'Favorite' : ''; markFields(row, { fav: 1 });
     return DB.put('wines', row).then(loadRows).then(function () { if (window.Sync) Sync.soon(); return { ok: true, all: appAllSync() }; });
   },
   appSetEvent: function (ymd, name) {                        // v3.49: one event name for every wine on a date, synced
     var rows = ROWS.filter(function (x) { return x.date === ymd; });
-    rows.forEach(function (r) { r.event = name; r.dirty = true; r.ts = Date.now(); });
+    rows.forEach(function (r) { r.event = name; markFields(r, { event: 1 }); });
     return DB.putMany('wines', rows).then(loadRows).then(function () { if (window.Sync) Sync.soon(); return { ok: true, n: rows.length, all: appAllSync() }; });
   },
   appSetReviews: function (id, text) {                       // reviews found online, kept with the wine and synced
     var row = ROWS.filter(function (x) { return x.id === id; })[0];
     if (!row) return Promise.resolve(null);
-    row.reviews = text; row.dirty = true;
+    row.reviews = text; markFields(row, { reviews: 1 });
     return DB.put('wines', row).then(loadRows).then(function () { if (window.Sync) Sync.soon(); return { ok: true, all: appAllSync() }; });
   },
   appSetPrice: function (id, price, src) {                    // an automatically found price, kept with the wine and synced
     var row = ROWS.filter(function (x) { return x.id === id; })[0];
     if (!row || (row.price && !/^(auto|none):/.test(row.priceSrc || ''))) return Promise.resolve(null);   // never over a price the taster typed
-    row.price = price; row.priceSrc = src; row.dirty = true;
+    row.price = price; row.priceSrc = src; markFields(row, { price: 1, priceSrc: 1 });
     return DB.put('wines', row).then(loadRows).then(function () { if (window.Sync) Sync.soon(); return { ok: true, all: appAllSync() }; });
   },
   appMarkPhoto: function (id) {
@@ -280,12 +281,20 @@ var Backup = {
 };
 
 /** The value a saved note puts in one Tasting Log column (same layout as the Google edition). */
+/* v3.52: a change to one field (a review or price found online, a favorite star, an event name) is marked by field, so a sync
+   merges it into the Sheet's newer copy of the note instead of sending this device's whole, possibly older, note over it */
+function isOpenVal(v) { return v === true || /^(true|yes|1|x|open|tasted open.*)$/i.test(String(v == null ? '' : v).trim()); }
+function markFields(row, f) {
+  if (!row.dirty || row.dirtyFields) { row.dirtyFields = row.dirtyFields || {}; for (var k in f) row.dirtyFields[k] = 1; }
+  row.dirty = true;
+}
 function rowCell(r, key) {
   switch (key) {
     case 'colorWhite': return r.type === 'White' || ((r.type === 'Sparkling' || r.type === 'Fortified') && L.white.indexOf(r.color) >= 0) ? (r.color || '') : '';   // a sparkling wine's color goes in the white or rosé column
     case 'colorRose': return r.type === 'Rosé' || (r.type === 'Sparkling' && L.rose.indexOf(r.color) >= 0) ? (r.color || '') : '';
     case 'colorRed': return r.type === 'Red' || (r.type === 'Fortified' && L.red.indexOf(r.color) >= 0) ? (r.color || '') : '';
     case 'photo': return r.photoUrl || '';
+    case 'open': return isOpenVal(r.open) ? true : '';
     case 'fav': return r.fav === true || /^(favorite|true|yes|1)$/i.test(String(r.fav || '')) ? 'Favorite' : '';
     default: return r[key] == null ? '' : r[key];
   }
@@ -304,4 +313,4 @@ function shareFile(blob, name, title) {
   document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
   return Promise.resolve();
 }
-/*build*/(window.__V = window.__V || {})['store'] = 'v3.51';
+/*build*/(window.__V = window.__V || {})['store'] = 'v3.52';
