@@ -9,7 +9,9 @@ function setView(v) {
   if (v === 'dash' && window.renderDash) renderDash();
   window.scrollTo(0, 0);
 }
-$('tabs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) setView(b.getAttribute('data-view')); });
+$('tabs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; var v = b.getAttribute('data-view');
+  if (v === 'taste' && view !== 'taste' && !dirty && window.setIdle) setIdle(true);   // v3.59: coming to Tasting from elsewhere, nothing is open until you choose
+  setView(v); });
 /* reconnect Google on the taps that matter (Safari only opens Google's window from a tap) */
 document.addEventListener('click', function (e) {
   if (!e.target.closest('#saveBtn, #nextBtn, #tabs button[data-view="notebook"]')) return;
@@ -1639,4 +1641,4 @@ function wineListPdf(list, layout, from) {
     return D.output('blob');
   });
 }
-/*build*/(window.__V = window.__V || {})['app2'] = 'v3.58';
+/*build*/(window.__V = window.__V || {})['app2'] = 'v3.59';

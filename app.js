@@ -1,5 +1,5 @@
 /* Tasting Notes 2 — Taste view, Lexicon sheet, shared helpers. Data layer: logic.js, store.js, google.js. */
-var VERSION_LABEL = 'v3.58';
+var VERSION_LABEL = 'v3.59';
 var S = {}, ALL = [], WINES = [], LISTS = {};
 var rec = {}, orig = null, dirty = false, view = 'taste';
 var DRAFT_KEY = 'btn2-draft', NB_KEY = 'btn2-notebook';
@@ -420,7 +420,10 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
 function clearDraft() { clearTimeout(touch.t); try { localStorage.removeItem(DRAFT_KEY); localStorage.removeItem('btn-entry-draft'); } catch (e) {} }
 function today() { return S.today || new Date().toISOString().slice(0, 10); }
 function nextNo(date) { var m = 0; WINES.forEach(function (w) { if (w.d === date) m = Math.max(m, w.n); }); return m + 1; }
-function show(r, o, isDirty) { rec = r; orig = o; dirty = !!isDirty; OPENED = {}; PINNED = {}; FOLDED = {}; STAGES().forEach(function (st, i) { if (o && stageDone(st)) FOLDED[i] = 1; }); paintId(); renderTaste(); }
+/* v3.59: blank until a wine is chosen */
+function setIdle(on) { document.body.classList.toggle('tidle', !!on); }
+window.setIdle = setIdle;
+function show(r, o, isDirty) { setIdle(false); rec = r; orig = o; dirty = !!isDirty; OPENED = {}; PINNED = {}; FOLDED = {}; STAGES().forEach(function (st, i) { if (o && stageDone(st)) FOLDED[i] = 1; }); paintId(); renderTaste(); }
 $('idChange').onclick = function () { $('cDate').value = rec.date || ''; $('cNo').textContent = rec.wineNo || 1; $('cEvent').value = rec.event || ''; $('openQ').value = ''; paintOpen(); sheet('changeSheet'); };
 $('changeDone').onclick = function () { sheet('changeSheet', false); };
 $('cDate').addEventListener('change', function () { rec.date = this.value; if (!orig) { rec.wineNo = nextNo(rec.date); $('cNo').textContent = rec.wineNo; } touch(); });
@@ -455,6 +458,23 @@ function paintAdd() {
   }).join('');
   $('addList').innerHTML = h || '<p class="hint">No dates match.</p>';
 }
+function paintEdit() {
+  var q = $('editQ').value.trim().toLowerCase(), h = '', last = '';
+  ALL.filter(function (w) { return w.ymd && w.wineNo !== ''; }).sort(function (a, b) { return a.ymd < b.ymd ? 1 : a.ymd > b.ymd ? -1 : a.wineNo - b.wineNo; })
+    .filter(function (w) { return !q || [w.producer, w.aGrape, w.gGrape, w.event, w.aRegion, w.dateLabel, dateNice(w.ymd)].join(' ').toLowerCase().indexOf(q) >= 0; })
+    .forEach(function (w) {
+      if (w.ymd !== last) { h += '<div class="od">' + esc(dateNice(w.ymd)) + (w.event ? ' \u00b7 ' + esc(w.event) : '') + '</div>'; last = w.ymd; }
+      h += '<button type="button" class="orow" data-d="' + w.ymd + '" data-n="' + w.wineNo + '"><b>Wine ' + esc(w.wineNo) + '</b><span>' + esc(w.producer || w.aGrape || (w.gGrape ? 'Guess: ' + w.gGrape : 'Not yet revealed')) + '</span></button>';
+    });
+  $('editList').innerHTML = h || '<p class="hint">' + (ALL.length ? 'No saved wines match.' : 'No saved wines yet.') + '</p>';
+}
+$('idEdit').onclick = function () { $('editQ').value = ''; paintEdit(); sheet('editSheet'); };
+$('editDone').onclick = function () { sheet('editSheet', false); };
+$('editQ').addEventListener('input', paintEdit);
+$('editList').addEventListener('click', function (e) {
+  var b = e.target.closest('.orow'); if (!b) return;
+  guard('Open this wine?').then(function (go) { if (!go) return; sheet('editSheet', false); openWine(b.getAttribute('data-d'), +b.getAttribute('data-n')); });
+});
 $('idAddTo').onclick = function () { $('addQ').value = ''; paintAdd(); sheet('addSheet'); };
 $('addDone').onclick = function () { sheet('addSheet', false); };
 $('addQ').addEventListener('input', paintAdd);
@@ -604,4 +624,4 @@ document.addEventListener('pointerup', function () { setTimeout(function () { PD
   window.addEventListener('pageshow', again); window.addEventListener('focus', again); window.addEventListener('orientationchange', again); window.addEventListener('resize', again);
   if (window.visualViewport) window.visualViewport.addEventListener('resize', again);
 })();
-/*build*/(window.__V = window.__V || {})['app'] = 'v3.58';
+/*build*/(window.__V = window.__V || {})['app'] = 'v3.59';

@@ -1441,6 +1441,17 @@ body[data-view="taste"] #tasteView{display:flex;flex-direction:column;min-height
 .fs-btns{flex-wrap:wrap}.fs-btns .btn{flex:1 1 30%}
 .wl-l{display:block;margin-top:12px;font-size:12.5px;font-weight:600;color:var(--ink-2)}
 .wl-l+.ev-in{margin-top:6px}
+/* v3.59 the Tasting screen opens blank until New Wine, Edit an Existing Wine or Add a Wine is chosen */
+body.tidle #taste,body.tidle #stages,body.tidle #tasteView .bar,body.tidle #tasteView .foot,body.tidle #idChange,body.tidle #idWine,body.tidle #idSub,body.tidle #state{display:none!important}
+.tidle-msg{display:none}
+body.tidle .tidle-msg{display:block}
+.tidle-msg .in{padding:28px 18px;color:var(--muted);font-size:15px;line-height:1.5;text-align:center}
+.tidle-msg b{color:var(--ink-2);font-weight:600}
+@media (max-width:599px){
+  .idacts{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .idline #idChange{grid-column:1/-1;flex-direction:row;min-height:40px;gap:6px}
+  .idline #idChange svg{width:15px;height:15px}
+}
 </style>
 </head>
 <body data-view="notebook">
@@ -1458,7 +1469,8 @@ body[data-view="taste"] #tasteView{display:flex;flex-direction:column;min-height
 
 <!-- ============================================================ TASTE -->
 <div id="tasteView">
-  <div class="idline"><div class="in"><b id="idWine">Wine 1</b><span id="idSub"></span><span class="state" id="state">New</span><div class="idacts"><button type="button" class="idb pri" id="idNewT"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.8 2.5h8.4c.4 4.2-.9 7.3-4.2 7.8-3.3-.5-4.6-3.6-4.2-7.8z"/><path d="M10 10.3v6.2M6.6 17.5h6.8"/></svg>Start a New Tasting</button><button type="button" class="idb" id="idAddTo"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>Add a Wine to a Date or Event</button><button type="button" class="idb" id="idChange"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5"/><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3"/></svg>Change Date or Event Name</button></div></div></div>
+  <div class="idline"><div class="in"><b id="idWine">Wine 1</b><span id="idSub"></span><span class="state" id="state">New</span><div class="idacts"><button type="button" class="idb pri" id="idNewT"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.8 2.5h8.4c.4 4.2-.9 7.3-4.2 7.8-3.3-.5-4.6-3.6-4.2-7.8z"/><path d="M10 10.3v6.2M6.6 17.5h6.8"/></svg>New Wine</button><button type="button" class="idb" id="idEdit"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 2.5l2.5 2.5L6 12.5l-3.2.7.7-3.2z"/></svg>Edit an Existing Wine</button><button type="button" class="idb" id="idAddTo"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>Add a Wine to a Date or Event</button><button type="button" class="idb" id="idChange"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5"/><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3"/></svg>Change Date or Event Name</button></div></div></div>
+  <div class="tidle-msg" id="tIdle"><div class="in"><p>Choose <b>New Wine</b>, <b>Edit an Existing Wine</b>, or <b>Add a Wine to a Date or Event</b> to begin.</p></div></div>
   <nav class="stages" id="stages"><div class="in">
     <button type="button" data-s="0" class="on"><i></i>Appearance</button><button type="button" data-s="1"><i></i>Nose</button><button type="button" data-s="2"><i></i>Palate</button><button type="button" data-s="3"><i></i>Conclusions</button><button type="button" data-s="4"><i></i>Identity</button>
   </div></nav>
@@ -1502,6 +1514,12 @@ body[data-view="taste"] #tasteView{display:flex;flex-direction:column;min-height
   <h3 class="eyebrow">Open a saved wine</h3>
   <div class="search"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><input type="search" id="openQ" placeholder="Producer, grape, event" autocomplete="off"></div>
   <div class="olist" id="openList"></div>
+</div></div>
+
+<div class="sheet" id="editSheet" role="dialog" aria-labelledby="edTitle"><div class="panel"><div class="grab" aria-hidden="true"></div>
+  <div class="ph"><h2 id="edTitle">Edit an Existing Wine</h2><button class="x" type="button" id="editDone">Done</button></div>
+  <div class="search"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><input type="search" id="editQ" placeholder="Producer, grape, event, date" autocomplete="off"></div>
+  <div class="olist" id="editList"></div>
 </div></div>
 
 <div class="sheet" id="addSheet" role="dialog" aria-labelledby="adTitle"><div class="panel"><div class="grab" aria-hidden="true"></div>
@@ -1578,7 +1596,7 @@ body[data-view="taste"] #tasteView{display:flex;flex-direction:column;min-height
     <h3 class="eyebrow">Appearance</h3>
     <div class="thrRow"><span>Light or Dark</span><div class="seg" id="themeSeg"><button type="button" class="opt" data-t="auto">Automatic</button><button type="button" class="opt" data-t="light">Light</button><button type="button" class="opt" data-t="dark">Dark</button></div></div><p class="about" style="margin:8px 2px 0">Automatic follows your iPhone, iPad or computer setting.</p>
   </section>
-  <p class="about" style="margin:18px 4px 0">Tasting Notes v3.58. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
+  <p class="about" style="margin:18px 4px 0">Tasting Notes v3.59. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
 </div></div>
 
 <div class="welcome" id="welcome" role="dialog" aria-labelledby="wTitle"><div class="wc">
@@ -1614,15 +1632,15 @@ body[data-view="taste"] #tasteView{display:flex;flex-direction:column;min-height
 <div class="toast" id="toast"></div>
 <datalist id="dl-event"></datalist><datalist id="dl-grape"></datalist><datalist id="dl-country"></datalist><datalist id="dl-region"></datalist>
 
-<script>var BUILD = 'v3.58';</script>
-<script src="logic.js?v=3.58"></script>
-<script src="store.js?v=3.58"></script>
-<script src="google.js?v=3.58"></script>
-<script src="lexicon.js?v=3.58"></script>
-<script src="d3data.js?v=3.58"></script>
-<script src="app.js?v=3.58"></script>
-<script src="app2.js?v=3.58"></script>
-<script src="dash.js?v=3.58"></script>
+<script>var BUILD = 'v3.59';</script>
+<script src="logic.js?v=3.59"></script>
+<script src="store.js?v=3.59"></script>
+<script src="google.js?v=3.59"></script>
+<script src="lexicon.js?v=3.59"></script>
+<script src="d3data.js?v=3.59"></script>
+<script src="app.js?v=3.59"></script>
+<script src="app2.js?v=3.59"></script>
+<script src="dash.js?v=3.59"></script>
 <script>
 function openSettings(){ Sync.preload(); paintGoogle(); paintThemeSeg(); $('settings').classList.add('show'); }
 document.addEventListener('click', function(e){ if (e.target.closest('.opensettings')) { e.preventDefault(); openSettings(); } });
