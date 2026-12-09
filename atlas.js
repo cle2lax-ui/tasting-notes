@@ -115,7 +115,20 @@ function atHomeHTML() {
     '</div>' +
     (last ? '<p class="at-k">Continue where you left off</p>' + atRowBtn(last, atTitle(last), { places: 'Places', grapes: 'Grapes', making: 'Winemaking', country: 'Country', region: 'Region', app: 'Appellation', grape: 'Grape', topic: 'Winemaking', search: 'Search' }[last.t] || '') : '') +
     (tr ? '<p class="at-k">Today’s appellation</p>' + atLink({ t: 'app', i: ti }, '<b>' + esc(tr[4]) + '</b><small>' + esc([tr[2] || tr[1], atCountry(tr)].filter(Boolean).join(' · ')) + '</small><span class="at-today-f">' + esc(String(tr[11] || tr[7] || '').split(/;\s*/)[0]) + '</span>', 'at-today') : '') +
+    atWeekHTML() +
     '<p class="at-src">Places from your WSET D3 grids. Grape profiles and winemaking notes written for this app and checked against the D1, D3, D4 and D5 study texts.</p>';
+}
+/* v4.09 grape of the week: a new profile every Monday, the same one all week */
+function atWeekGrape() {
+  var G = window.ATLAS_GRAPES || []; if (!G.length) return null;
+  var d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7));   // this week's Monday
+  var wk = Math.floor(d.getTime() / (7 * 864e5));
+  return G[(wk * 7919 + 13) % G.length];
+}
+function atWeekHTML() {
+  var g = atWeekGrape(); if (!g) return '';
+  var from = String(g.origin || '').split(/\.\s/)[0].replace(/\.$/, '');
+  return '<p class="at-k">This week’s grape</p>' + atLink({ t: 'grape', k: g.k }, '<b><i class="at-wd ' + g.c + '" aria-hidden="true"></i>' + esc(g.n) + '</b><small>' + esc((g.c === 'r' ? 'Red grape' : 'White grape') + (from ? ' · ' + from : '')) + '</small><span class="at-today-f">' + esc(g.nose || g.tip || '') + '</span>', 'at-today at-week');
 }
 function atPlacesHTML() {
   var by = {}; atRows().forEach(function (r) { var c = atCountry(r); by[c] = (by[c] || 0) + 1; });
@@ -325,4 +338,4 @@ document.addEventListener('click', function (e) {
   if (window.sheet) sheet('cardSheet', false);
   if (!AT.stack.length) atLoad(); AT.stack = [{ t: 'home' }, p]; atSave(); setView('atlas');
 });
-/*build*/(window.__V = window.__V || {})['atlas'] = 'v4.08';
+/*build*/(window.__V = window.__V || {})['atlas'] = 'v4.09';
