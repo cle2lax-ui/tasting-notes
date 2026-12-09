@@ -1532,7 +1532,7 @@ function wlData(list) {
     var p = window.priceOf ? priceOf(w) : null;
     return { w: w, n: w.wineNo, name: String(w.producer || '').trim() || [w.aGrape, w.aRegion].filter(Boolean).join(', ') || 'Wine ' + w.wineNo,
       detail: [w.aGrape, w.aRegion, w.aCountry].map(function (x) { return String(x || '').trim(); }).filter(Boolean).join(' · '),
-      vintage: String(w.aVintage || '').trim(), price: p, reviews: wlReviews(w), blurb: wlBlurb(w), home: wlHome(w) };
+      grape: String(w.aGrape || '').trim(), vintage: String(w.aVintage || '').trim(), price: p, reviews: wlReviews(w), blurb: wlBlurb(w), home: wlHome(w) };
   });
 }
 /* the Wine List button in a date's or event's Summary: who it's from (remembered), then the PDF */
@@ -1566,6 +1566,19 @@ function wineListPdf(list, layout, from) {
     var T = pdfText;
     var lines = function (t, w, max) { var ls = D.splitTextToSize(T(t), w); if (ls.length > max) { ls = ls.slice(0, max); var l = ls[max - 1]; while (l.length > 3 && D.getTextWidth(l + '…') > w) l = l.slice(0, -1); ls[max - 1] = l.replace(/[\s,;:]+$/, '') + '…'; } return ls; };
     var fit = function (t, w) { t = T(t); if (D.getTextWidth(t) <= w) return t; while (t.length > 3 && D.getTextWidth(t + '…') > w) t = t.slice(0, -1); return t.replace(/[\s,]+$/, '') + '…'; };
+    var rich = function (r, x, y, width, max, sz, lh) {                  // v3.55: the grape in bold, then region, country and vintage
+      var lead = r.grape && r.detail.indexOf(r.grape) === 0, sep = ' \u00b7 ';
+      var rest = [lead ? r.detail.slice(r.grape.length).replace(/^\s*\u00b7\s*/, '') : r.detail, r.vintage].filter(Boolean).join(sep);
+      var words = []; if (lead) T(r.grape).split(' ').filter(Boolean).forEach(function (t) { words.push([t, 1]); });
+      if (words.length && rest) words[words.length - 1][0] += ' \u00b7';
+      T(rest).split(' ').filter(Boolean).forEach(function (t) { words.push([t, 0]); });
+      var wd = function (t, b) { font('Archivo', b ? 'bold' : 'normal', sz, b ? PC.ink : PC.ink2); return D.getTextWidth(t); };
+      var ln = [[]], cx = 0, sp = wd(' ', 0);
+      words.forEach(function (wo) { var ww = wd(wo[0], wo[1]); if (cx && cx + sp + ww > width) { ln.push([]); cx = 0; } ln[ln.length - 1].push(wo); cx += (cx ? sp : 0) + ww; });
+      if (ln.length > max) { ln = ln.slice(0, max); var last = ln[max - 1], lw = last[last.length - 1]; last[last.length - 1] = [lw[0].replace(/[\s\u00b7,]+$/, '') + '\u2026', lw[1]]; }
+      ln.forEach(function (L, j) { var xx = x; L.forEach(function (wo, k) { var t = wo[0] + (k < L.length - 1 ? ' ' : ''); font('Archivo', wo[1] ? 'bold' : 'normal', sz, wo[1] ? PC.ink : PC.ink2); D.text(t, xx, y + j * lh); xx += D.getTextWidth(t); }); });
+      return y + (ln.length - 1) * lh + lh;
+    };
     var photo = function (w, x, y, bw, bh) {
       var u = imgs[w.id];
       D.setFillColor('#F4EEE6'); D.roundedRect(x, y, bw, bh, 3, 3, 'F');
@@ -1597,7 +1610,7 @@ function wineListPdf(list, layout, from) {
           var yy = y + 17;
           font('Playfair', 'bold', 10.4); D.text(fit(r.name, w2 - 44), c2, yy);
           if (r.price !== null) { font('Archivo', 'bold', 9, PC.sig); D.text(money(r.price), c3 - 14, yy, { align: 'right' }); }
-          yy += 11; font('Archivo', 'normal', 7.6, PC.ink2); D.text(fit([r.detail, r.vintage].filter(Boolean).join(' · '), w2), c2, yy);
+          yy += 11; rich(r, c2, yy, w2, 1, 7.6, 9);
           if (r.reviews) { yy += 11; font('Archivo', 'bold', 7.2, PC.gold); D.text(fit(r.reviews, w2), c2, yy); }
           var hy = y + 13; if (r.home) { font('Archivo', 'bold', 6.8, PC.sig); D.text(fit(r.home, w3), c3, hy); hy += 8.6; }
           if (r.blurb) { font('Archivo', 'normal', 6.7, PC.ink2); var bl = lines(r.blurb, w3, r.home ? 4 : 5); bl.forEach(function (l, j) { D.text(l, c3, hy + j * 8.4); }); }
@@ -1611,7 +1624,7 @@ function wineListPdf(list, layout, from) {
           photo(r.w, x + 9, y + 9, iw, phh); badge(r.n, x + 17, y + 17);
           var yy = y + phh + 22;
           font('Playfair', 'bold', 9.2); var nl = lines(r.name, iw, 2); nl.forEach(function (l, j) { D.text(l, ix, yy + j * 10.6); }); yy += nl.length * 10.6 - 1;
-          font('Archivo', 'normal', 7, PC.ink2); var dl = lines([r.detail, r.vintage].filter(Boolean).join(' · '), iw, 2); dl.forEach(function (l, j) { D.text(l, ix, yy + j * 8.6); }); yy += dl.length * 8.6 + 2;
+          yy = rich(r, ix, yy, iw, 2, 7, 8.6) + 2;
           var pl = r.price !== null ? 'Avg. retail ' + money(r.price) : '';
           if (pl || r.reviews) { font('Archivo', 'bold', 6.8, PC.gold); var rl = lines([pl, r.reviews].filter(Boolean).join('  \u00b7  '), iw, 3); rl.forEach(function (l, j) {
               if (j === 0 && pl) { font('Archivo', 'bold', 6.8, PC.sig); D.text(pl, ix, yy); if (l.length > pl.length) { var pw0 = D.getTextWidth(pl); font('Archivo', 'bold', 6.8, PC.gold); D.text(l.slice(pl.length), ix + pw0, yy); } }
@@ -1631,4 +1644,4 @@ function wineListPdf(list, layout, from) {
     return D.output('blob');
   });
 }
-/*build*/(window.__V = window.__V || {})['app2'] = 'v3.54';
+/*build*/(window.__V = window.__V || {})['app2'] = 'v3.55';
