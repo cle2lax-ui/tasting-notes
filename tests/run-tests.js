@@ -77,7 +77,7 @@ let fails = 0; const ok = (name, cond, info) => { console.log((cond ? 'PASS ' : 
     ok('Wine-Searcher: the right wine is kept', X.right === '', X.right); ok('Wine-Searcher: 0 critic reviews gives no score', X.zero === null, X.zero);
     const WL = await p.evaluate(async () => {
       const homes = [wlHome({ aGrape: 'Pinot Noir', aRegion: 'Aloxe-Corton, Burgundy', aCountry: 'France' }), wlHome({ aGrape: 'Pinot Noir', aRegion: 'Santa Barbara', aCountry: 'USA' }), wlHome({ aGrape: 'Grenache, Syrah, Mourvèdre', aRegion: 'Chateauneuf Du Pape', aCountry: 'France' })];
-      await loadLib('lib/jspdf.min.js'); const bl = await wineListPdf(ALL.slice(0, 9), 'grid', 'Test'); const t = await bl.text();
+      await loadLib('lib/jspdf.min.js'); const bl = await wineListPdf(ALL.slice(0, 9), 'grid'); const t = await bl.text();
       const d = wlData(ALL.slice(0, 9)), keys = Object.keys(d[0] || {});
       return { homes, pages: (t.match(/\/Type \/Page\b/g) || []).length, keys };
     });

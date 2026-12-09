@@ -1535,22 +1535,13 @@ function wlData(list) {
       grape: String(w.aGrape || '').trim(), vintage: String(w.aVintage || '').trim(), price: p, reviews: wlReviews(w), blurb: wlBlurb(w), home: wlHome(w) };
   });
 }
-/* the Wine List button in a date's or event's Summary: who it's from (remembered), then the PDF */
+/* the Wine List button in a date's or event's Summary: straight to the PDF (v3.57: no "Shared by" step) */
 function wineListAsk(list) {
-  var from = recall('btn-wl-from') || '';
-  var o = overlay('full', '<div class="mo-card sp-card" role="dialog" aria-label="Wine List"><div class="mo-k">' + esc(flightTitle(list)) + '</div><h3>Wine List</h3>' +
-    '<p class="sp-sub">A one-page recap of the ' + list.length + ' wine' + (list.length === 1 ? '' : 's') + ' for the group: label photos, prices, critic scores and appellation notes. Your tasting notes stay private.</p>' +
-    '<label class="wl-l" for="wlFrom">Shared by</label><input type="text" class="ev-in" id="wlFrom" autocomplete="name" autocapitalize="words" placeholder="Your name (optional)" value="' + esc(from) + '">' +
-    '<div class="mo-btns"><button type="button" class="btn" data-mo-x>Cancel</button><button type="button" class="btn pri" data-wl-go>Make PDF</button></div></div>');
-  var go = function () {
-    var who = $('wlFrom').value.trim(); store('btn-wl-from', who); o.close(); toast('Making the Wine List…');
-    wineListPdf(list, 'grid', who).then(function (blob) {
-      var t = 'Wine List – ' + flightTitle(list);
-      readyToShare(blob, fileSafe(t) + '.pdf', t, 'Your Wine List of ' + list.length + ' wine' + (list.length === 1 ? '' : 's') + ' is ready. Tap Share to send it by Messages or Mail, print it, or save it to Files.');
-    }).catch(function (err) { toast(err.message || 'Could not make the Wine List'); });
-  };
-  o.querySelector('[data-wl-go]').onclick = go;
-  o.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+  toast('Making the Wine List\u2026');
+  wineListPdf(list, 'grid').then(function (blob) {
+    var t = 'Wine List \u2013 ' + flightTitle(list);
+    readyToShare(blob, fileSafe(t) + '.pdf', t, 'Your Wine List of ' + list.length + ' wine' + (list.length === 1 ? '' : 's') + ' is ready. Tap Share to send it by Messages or Mail, print it, or save it to Files.');
+  }).catch(function (err) { toast(err.message || 'Could not make the Wine List'); });
 }
 function wineListPdf(list, layout, from) {
   if (!list.length) return Promise.reject(new Error('No wines to list.'));
@@ -1644,4 +1635,4 @@ function wineListPdf(list, layout, from) {
     return D.output('blob');
   });
 }
-/*build*/(window.__V = window.__V || {})['app2'] = 'v3.56';
+/*build*/(window.__V = window.__V || {})['app2'] = 'v3.57';
