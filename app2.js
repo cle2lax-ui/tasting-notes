@@ -732,7 +732,7 @@ function closeSwipe() { if (SWIPE.open) { SWIPE.open.style.transform = ''; SWIPE
 /* ====================================================================== staying current (v2.9)
    A web app can't close itself on iPhone or iPad, but it can reload itself. The note in progress is
    kept on the device (the draft) and comes back exactly as it was, so a reload never loses work.
-   - the app looks for an update once a day; one that arrives loads as soon as the person pauses (20 seconds idle) */
+   - the app looks for an update whenever it comes back to the screen; one that arrives loads as soon as the person pauses (20 seconds idle) */
 var LASTINPUT = Date.now();
 ['pointerdown', 'keydown', 'input', 'touchstart', 'scroll'].forEach(function (ev) { document.addEventListener(ev, function () { LASTINPUT = Date.now(); }, true); });
 function busy() { return document.visibilityState !== 'visible' || Date.now() - LASTINPUT < 20000 || (window.Sync && Sync.state() === 'syncing') || $('modal').classList.contains('show') || $('ready').classList.contains('show') || !!document.querySelector('.sheet.show, .lx.show, .welcome.show'); }
@@ -742,10 +742,11 @@ function safeReload(why) {
   if (!busy()) return go();
   safeReload.t = setInterval(function () { if (!busy()) { clearInterval(safeReload.t); go(); } }, 4000);
 }
-/* once a day: ask for an update when the app is opened or brought back and the last check was over 24 hours ago */
+/* v4.08: ask for an update every time the app is opened or comes back to the screen (and hourly while open).
+   A check is one small file; a minute's gap keeps quick app-switching from asking twice. */
 function dailyCheck(reg) {
   var last = 0; try { last = +localStorage.getItem('btn-upd-check') || 0; } catch (e) {}
-  if (Date.now() - last < 24 * 3600 * 1000) return;
+  if (Date.now() - last < 60 * 1000) return;
   try { localStorage.setItem('btn-upd-check', String(Date.now())); } catch (e) {}
   reg.update().catch(function () {});
 }
@@ -1654,4 +1655,4 @@ function wineListPdf(list, layout, from) {
     return D.output('blob');
   });
 }
-/*build*/(window.__V = window.__V || {})['app2'] = 'v4.07';
+/*build*/(window.__V = window.__V || {})['app2'] = 'v4.08';
