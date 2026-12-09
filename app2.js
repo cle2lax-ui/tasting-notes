@@ -1617,21 +1617,21 @@ function wineListPdf(list, layout, from) {
         });
         D.setDrawColor(PC.line); D.setLineWidth(.5); D.line(c3 - 7, top + 4, c3 - 7, top + R.length * rh - 4);
       } else {
-        var gap = 10, cw = (CW - 2 * gap) / 3, ch = (bottom - top - 2 * gap) / 3, phh = 92;
+        var gap = 10, cw = (CW - 2 * gap) / 3, ch = (bottom - top - 2 * gap) / 3, phh = 80;
         R.forEach(function (r, i) {
           var x = M + (i % 3) * (cw + gap), y = top + Math.floor(i / 3) * (ch + gap), ix = x + 9, iw = cw - 18;
           D.setDrawColor(PC.line); D.setLineWidth(.6); D.setFillColor('#FFFFFF'); D.roundedRect(x, y, cw, ch, 5, 5, 'FD');
           photo(r.w, x + 9, y + 9, iw, phh); badge(r.n, x + 17, y + 17);
-          var yy = y + phh + 22;
-          font('Playfair', 'bold', 9.2); var nl = lines(r.name, iw, 2); nl.forEach(function (l, j) { D.text(l, ix, yy + j * 10.6); }); yy += nl.length * 10.6 - 1;
-          yy = rich(r, ix, yy, iw, 2, 7, 8.6) + 2;
+          var yy = y + phh + 23;
+          font('Playfair', 'bold', 10); var nl = lines(r.name, iw, 2); nl.forEach(function (l, j) { D.text(l, ix, yy + j * 11.4); }); yy += nl.length * 11.4 - 1;
+          yy = rich(r, ix, yy, iw, 2, 7.6, 9.2) + 2;
           var pl = r.price !== null ? 'Avg. retail ' + money(r.price) : '';
-          if (pl || r.reviews) { font('Archivo', 'bold', 6.8, PC.gold); var rl = lines([pl, r.reviews].filter(Boolean).join('  \u00b7  '), iw, 3); rl.forEach(function (l, j) {
-              if (j === 0 && pl) { font('Archivo', 'bold', 6.8, PC.sig); D.text(pl, ix, yy); if (l.length > pl.length) { var pw0 = D.getTextWidth(pl); font('Archivo', 'bold', 6.8, PC.gold); D.text(l.slice(pl.length), ix + pw0, yy); } }
-              else { font('Archivo', 'bold', 6.8, PC.gold); D.text(l, ix, yy + j * 8.4); } }); yy += rl.length * 8.4 + 2; }
-          if (r.blurb || r.home) { D.setDrawColor(PC.line); D.line(ix, yy - 4, ix + iw, yy - 4); var by = yy + 4, room = Math.max(1, Math.floor((y + ch - 6 - yy) / 7.6));
-            if (r.home) { font('Archivo', 'bold', 6.5, PC.sig); D.text(fit(r.home, iw), ix, by); by += 7.8; room--; }   // the classic-home flag leads the appellation note
-            if (r.blurb && room > 0) { font('Archivo', 'normal', 6.3, PC.muted); lines(r.blurb, iw, Math.min(room, r.home ? 4 : 5)).forEach(function (l, j) { D.text(l, ix, by + j * 7.6); }); } }
+          if (pl || r.reviews) { font('Archivo', 'bold', 7.3, PC.gold); var rl = lines([pl, r.reviews].filter(Boolean).join('  \u00b7  '), iw, 3); rl.forEach(function (l, j) {
+              if (j === 0 && pl) { font('Archivo', 'bold', 7.3, PC.sig); D.text(pl, ix, yy); if (l.length > pl.length) { var pw0 = D.getTextWidth(pl); font('Archivo', 'bold', 7.3, PC.gold); D.text(l.slice(pl.length), ix + pw0, yy); } }
+              else { font('Archivo', 'bold', 7.3, PC.gold); D.text(l, ix, yy + j * 9); } }); yy += rl.length * 9 + 2; }
+          if (r.blurb || r.home) { D.setDrawColor(PC.line); D.line(ix, yy - 4, ix + iw, yy - 4); var by = yy + 5, room = Math.max(1, Math.floor((y + ch - 8 - yy) / 8.6));
+            if (r.home) { font('Archivo', 'bold', 7.2, PC.sig); D.text(fit(r.home, iw), ix, by); by += 8.8; room--; }   // the classic-home flag leads the appellation note
+            if (r.blurb && room > 0) { font('Archivo', 'normal', 7, PC.ink2); lines(r.blurb, iw, Math.min(room, 6)).forEach(function (l, j) { D.text(l, ix, by + j * 8.6); }); } }
         });
       }
       // footer
@@ -1644,4 +1644,4 @@ function wineListPdf(list, layout, from) {
     return D.output('blob');
   });
 }
-/*build*/(window.__V = window.__V || {})['app2'] = 'v3.55';
+/*build*/(window.__V = window.__V || {})['app2'] = 'v3.56';
