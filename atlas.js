@@ -272,11 +272,23 @@ function atRender(fwd) {
   var el = $('atlas'); if (!el) return; atGrapes();
   var p = AT.stack[AT.stack.length - 1] || { t: 'home' }, home = p.t === 'home', prev = AT.stack.length > 1 ? AT.stack[AT.stack.length - 2] : null;
   var sub = p.t === 'grape' ? '' : p.t === 'app' ? '' : '';
-  el.innerHTML = '<div class="at-bar">' + (home ? '' : atTrailHTML(p) + '<button type="button" class="at-homeb" id="atHome" aria-label="Search the Wine Guide"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg></button>') + '</div>' +
-    '<h2 class="at-title' + (p.t === 'grape' ? ' g-' + ((atGrape(p.k) || {}).c || '') : '') + '">' + esc(atTitle(p)) + '</h2>' + sub +
+  el.innerHTML = '<div class="at-head' + (home ? ' home' : '') + '"><div class="at-bar">' + (home ? '' : atTrailHTML(p) + '<button type="button" class="at-homeb" id="atHome" aria-label="Search the Wine Guide"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg></button>') + '</div>' +
+    '<h2 class="at-title' + (p.t === 'grape' ? ' g-' + ((atGrape(p.k) || {}).c || '') : '') + '">' + esc(atTitle(p)) + '</h2></div>' + sub +
     '<div class="at-page' + (fwd === true ? ' fwd' : fwd === false ? ' bck' : '') + '">' + atBody(p) + '</div><div id="atRes"></div>';
-  window.scrollTo(0, 0);
+  window.scrollTo(0, 0); atMastH(); atStuck();
 }
+/* v4.07 the path and the page's name stay pinned under the top bar while the page scrolls */
+function atMastH() { var m = document.querySelector('.mast'); if (m) document.documentElement.style.setProperty('--masth', m.offsetHeight + 'px'); }
+function atStuck() {
+  var h = document.querySelector('#atlas .at-head'); if (!h || h.classList.contains('home')) return;
+  var top = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--masth')) || 0;
+  var was = h.classList.contains('stuck'), t = h.querySelector('.at-title'), th = was ? 0 : (t ? t.offsetHeight + 20 : 0);
+  var room = document.documentElement.scrollHeight - innerHeight - (was ? 0 : th);   // a page that only just scrolls keeps its title, so the header never flickers
+  var on = document.body.getAttribute('data-view') === 'atlas' && window.scrollY > (was ? 4 : th) && room > 60;
+  if (on !== was) h.classList.toggle('stuck', on);
+}
+window.addEventListener('scroll', function () { if (document.body.getAttribute('data-view') === 'atlas') atStuck(); }, { passive: true });
+window.addEventListener('resize', function () { atMastH(); atStuck(); });
 function renderAtlas() { if (!AT.stack.length) atLoad(); atRender(); }
 window.renderAtlas = renderAtlas;
 
@@ -313,4 +325,4 @@ document.addEventListener('click', function (e) {
   if (window.sheet) sheet('cardSheet', false);
   if (!AT.stack.length) atLoad(); AT.stack = [{ t: 'home' }, p]; atSave(); setView('atlas');
 });
-/*build*/(window.__V = window.__V || {})['atlas'] = 'v4.06';
+/*build*/(window.__V = window.__V || {})['atlas'] = 'v4.07';
