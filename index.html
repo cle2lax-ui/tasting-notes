@@ -594,10 +594,14 @@ html,body{overflow-x:clip}   /* never wider than the screen, so iOS never zooms 
 .rw2{}
 /* selection bar on phones: count, All and Done on one line; the two ways to share below, PDF in front */
 @media (max-width:599px){
-  .selbar .in{display:grid;grid-template-columns:1fr auto auto;gap:8px}
-  .selbar #selSend,.selbar #selPdf{grid-row:2}
-  .selbar #selSend{grid-column:1 / 2}
-  .selbar #selPdf{grid-column:2 / 4}
+  .selbar .in{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .selbar #selN{grid-column:1;grid-row:1;align-self:center}
+  .selbar #selAll{grid-column:2;grid-row:1}
+  .selbar #selDone{grid-column:3;grid-row:1}
+  .selbar #selSend,.selbar #selWl,.selbar #selPdf{grid-row:2;padding:0 6px;line-height:1.15}
+  .selbar #selSend{grid-column:1}
+  .selbar #selWl{grid-column:2}
+  .selbar #selPdf{grid-column:3}
 }
 /* destructive confirmations */
 .modal .btn.pri.danger{background:#B3261E;border-color:#B3261E;color:#fff}
@@ -1477,6 +1481,7 @@ body[data-view="taste"] #tasteView{display:flex;flex-direction:column;min-height
     <span class="n" id="selN">0 selected</span>
     <button class="btn" id="selAll" type="button">All Shown</button>
     <button class="btn" id="selSend" type="button">Send to a Friend</button>
+    <button class="btn" id="selWl" type="button">Wine List</button>
     <button class="btn pri" id="selPdf" type="button">Share PDF</button>
     <button class="btn" id="selDone" type="button">Done</button>
   </div></div>
@@ -1573,7 +1578,7 @@ body[data-view="taste"] #tasteView{display:flex;flex-direction:column;min-height
     <h3 class="eyebrow">Appearance</h3>
     <div class="thrRow"><span>Light or Dark</span><div class="seg" id="themeSeg"><button type="button" class="opt" data-t="auto">Automatic</button><button type="button" class="opt" data-t="light">Light</button><button type="button" class="opt" data-t="dark">Dark</button></div></div><p class="about" style="margin:8px 2px 0">Automatic follows your iPhone, iPad or computer setting.</p>
   </section>
-  <p class="about" style="margin:18px 4px 0">Tasting Notes v3.57. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
+  <p class="about" style="margin:18px 4px 0">Tasting Notes v3.58. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
 </div></div>
 
 <div class="welcome" id="welcome" role="dialog" aria-labelledby="wTitle"><div class="wc">
@@ -1609,15 +1614,15 @@ body[data-view="taste"] #tasteView{display:flex;flex-direction:column;min-height
 <div class="toast" id="toast"></div>
 <datalist id="dl-event"></datalist><datalist id="dl-grape"></datalist><datalist id="dl-country"></datalist><datalist id="dl-region"></datalist>
 
-<script>var BUILD = 'v3.57';</script>
-<script src="logic.js?v=3.57"></script>
-<script src="store.js?v=3.57"></script>
-<script src="google.js?v=3.57"></script>
-<script src="lexicon.js?v=3.57"></script>
-<script src="d3data.js?v=3.57"></script>
-<script src="app.js?v=3.57"></script>
-<script src="app2.js?v=3.57"></script>
-<script src="dash.js?v=3.57"></script>
+<script>var BUILD = 'v3.58';</script>
+<script src="logic.js?v=3.58"></script>
+<script src="store.js?v=3.58"></script>
+<script src="google.js?v=3.58"></script>
+<script src="lexicon.js?v=3.58"></script>
+<script src="d3data.js?v=3.58"></script>
+<script src="app.js?v=3.58"></script>
+<script src="app2.js?v=3.58"></script>
+<script src="dash.js?v=3.58"></script>
 <script>
 function openSettings(){ Sync.preload(); paintGoogle(); paintThemeSeg(); $('settings').classList.add('show'); }
 document.addEventListener('click', function(e){ if (e.target.closest('.opensettings')) { e.preventDefault(); openSettings(); } });

@@ -246,11 +246,12 @@ $('pdfBtn').onclick = function () { var f = NB.field !== '(no filter)' && NB.val
 
 /* ---- select → Share PDF / Send to a Friend */
 function setSelecting(on) { selecting = on; if (!on) SEL = {}; $('selbar').classList.toggle('show', on); $('selBtn').textContent = on ? 'Cancel' : 'Select'; renderNotebook(); paintSel(); }
-function paintSel() { var n = Object.keys(SEL).length; $('selN').textContent = n + ' selected'; $('selPdf').disabled = $('selSend').disabled = !n; }
+function paintSel() { var n = Object.keys(SEL).length; $('selN').textContent = n + ' selected'; $('selPdf').disabled = $('selSend').disabled = $('selWl').disabled = !n; }
 function selectedWines() { return shownWines().filter(function (w) { return SEL[w.id]; }); }
 $('selDone').onclick = function () { setSelecting(false); };
 $('selAll').onclick = function () { shownWines().forEach(function (w) { SEL[w.id] = true; }); renderNotebook(); paintSel(); };
 $('selPdf').onclick = function () { var l = selectedWines(); sharePdf(l, flightTitle(l)); };
+$('selWl').onclick = function () { var l = selectedWines(); if (l.length) wineListAsk(l); };   // v3.58: a Wine List of any wines you pick
 $('selSend').onclick = function () {
   var list = selectedWines(), title = flightTitle(list); toast('Preparing the file…');
   Backup.make(list.map(function (w) { return w.id; }), true, title).then(function (file) {
@@ -1539,14 +1540,16 @@ function wlData(list) {
 function wineListAsk(list) {
   toast('Making the Wine List\u2026');
   wineListPdf(list, 'grid').then(function (blob) {
-    var t = 'Wine List \u2013 ' + flightTitle(list);
+    var many = list.map(function (w) { return w.ymd; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).length > 1;
+    var t = 'Wine List \u2013 ' + (many ? 'Selected Wines' : flightTitle(list));
     readyToShare(blob, fileSafe(t) + '.pdf', t, 'Your Wine List of ' + list.length + ' wine' + (list.length === 1 ? '' : 's') + ' is ready. Tap Share to send it by Messages or Mail, print it, or save it to Files.');
   }).catch(function (err) { toast(err.message || 'Could not make the Wine List'); });
 }
 function wineListPdf(list, layout, from) {
   if (!list.length) return Promise.reject(new Error('No wines to list.'));
-  list = list.slice().sort(function (a, b) { return a.wineNo - b.wineNo; });
-  var imgs = {}, rows = wlData(list);
+  list = list.slice().sort(function (a, b) { return (a.ymd || '').localeCompare(b.ymd || '') || a.wineNo - b.wineNo; });
+  var imgs = {}, rows = wlData(list), days = list.map(function (w) { return w.ymd || ''; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
+  if (days.length > 1) rows.forEach(function (r, i) { r.n = i + 1; });   // v3.58: wines from several dates are numbered in order on the list
   return Promise.all([loadLib('lib/jspdf.min.js'), pdfFonts()]).then(function (r) {
     return Promise.all(list.filter(function (w) { return PHOTO_IDS[w.id]; }).map(function (w) { return wlPhoto(w.id).then(function (u) { if (u) imgs[w.id] = u; }); })).then(function () { return r[1]; });
   }).then(function (fonts) {
@@ -1579,7 +1582,8 @@ function wineListPdf(list, layout, from) {
     };
     var badge = function (n, x, y) { D.setFillColor(PC.sig); D.circle(x, y, 7.5, 'F'); font('Archivo', 'bold', 7.6, '#FFFFFF'); D.text(String(n), x, y + 2.6, { align: 'center' }); };
     var first = list[0], ev = list.map(function (w) { return w.event; }).filter(Boolean).filter(function (v, i, a) { return a.indexOf(v) === i; });
-    var when = first.ymd ? new Date(first.ymd + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) : '';
+    var dd = function (d, o) { return new Date(d + 'T12:00:00').toLocaleDateString('en-US', o); }, ds = days.filter(Boolean);
+    var when = ds.length === 1 ? dd(ds[0], { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) : ds.length ? (ds[0].slice(0, 4) === ds[ds.length - 1].slice(0, 4) ? dd(ds[0], { month: 'short', day: 'numeric' }) : dd(ds[0], { month: 'short', day: 'numeric', year: 'numeric' })) + ' \u2013 ' + dd(ds[ds.length - 1], { month: 'short', day: 'numeric', year: 'numeric' }) : '';
     var prices = rows.map(function (r) { return r.price; }).filter(function (p) { return p !== null; });
     var money = function (n) { return '$' + Math.round(n); };
     var perPage = 9, pages = Math.ceil(rows.length / perPage);
@@ -1588,7 +1592,7 @@ function wineListPdf(list, layout, from) {
       // header band
       D.setFillColor(PC.sig); D.rect(0, 0, PW, 74, 'F'); D.setFillColor(PC.gold); D.rect(0, 74, PW, 1.6, 'F');
       font('Archivo', 'bold', 7.4, '#E9C98F'); D.text('THE WINE LIST', M, 26, { charSpace: 1.6 });
-      font('Playfair', 'bold', 22, '#FFFFFF'); D.text(fit(ev.length === 1 ? ev[0] : 'Tasting', CW - 150), M, 52);
+      font('Playfair', 'bold', 22, '#FFFFFF'); D.text(fit(ev.length === 1 && list.every(function (w) { return w.event === ev[0]; }) ? ev[0] : days.length > 1 ? 'Selected Wines' : 'Tasting', CW - 150), M, 52);
       font('Archivo', 'normal', 8.6, '#F3E6EA'); D.text(T(when), PW - M, 40, { align: 'right' });
       D.text(rows.length + ' wine' + (rows.length === 1 ? '' : 's') + (pages > 1 ? '  ·  page ' + (pg + 1) + ' of ' + pages : ''), PW - M, 54, { align: 'right' });
       var R = rows.slice(pg * perPage, pg * perPage + perPage), top = 92, bottom = PH - 44;
@@ -1635,4 +1639,4 @@ function wineListPdf(list, layout, from) {
     return D.output('blob');
   });
 }
-/*build*/(window.__V = window.__V || {})['app2'] = 'v3.57';
+/*build*/(window.__V = window.__V || {})['app2'] = 'v3.58';
