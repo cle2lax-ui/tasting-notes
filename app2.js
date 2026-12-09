@@ -7,6 +7,7 @@ function setView(v) {
   $$('#tabs button').forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-view') === v)); });
   if (v === 'notebook') renderNotebook();
   if (v === 'dash' && window.renderDash) renderDash();
+  if (v === 'atlas' && window.renderAtlas) renderAtlas();   // v4.0
   window.scrollTo(0, 0);
 }
 $('tabs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; var v = b.getAttribute('data-view');
@@ -471,6 +472,7 @@ function cardHTML(w) {
   h += '<div class="tc-guess">' + (w.open ? '<span>Tasted open</span><b class="op">Not scored</b>' : '<span>Blind Tasting Guess</span><b class="' + scoreBand(w.score) + '">' + (w.score === '' ? '–' : fmtScore(w.score) + '<small>/4</small>') + '</b>') + '</div>';
   h += reviewsHTML(w);
   h += window.d3CardHTML ? d3CardHTML(w) : '';   // v3.17: the appellation, from the D3 grids
+  h += window.atlasLinksHTML ? atlasLinksHTML(w) : '';   // v4.0: its appellation and grapes in the Atlas
   h += '</div></div>';
   h += '<footer class="tc-foot">' + (w.ymd ? '<button type="button" class="btn pri addto" data-addto="' + w.ymd + '" data-ev="' + esc(w.event || '') + '"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>Add a New Wine to this Date</button>' : '') + (w.ymd ? '<button type="button" class="btn" data-edit="' + w.ymd + '|' + w.wineNo + '"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 2.5l3 3L6 13H3v-3z"/></svg>Edit</button>' : '') + '<button type="button" class="btn" data-pdf1="' + esc(w.id) + '"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10V2M5 4.8L8 2l3 2.8M4.5 7H3.5v7h9V7h-1"/></svg>Share PDF</button><button type="button" class="btn danger" data-del="' + esc(w.id) + '"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5"/></svg>Delete</button></footer></article>';
   return h;
@@ -1641,4 +1643,4 @@ function wineListPdf(list, layout, from) {
     return D.output('blob');
   });
 }
-/*build*/(window.__V = window.__V || {})['app2'] = 'v3.59';
+/*build*/(window.__V = window.__V || {})['app2'] = 'v4.0';
