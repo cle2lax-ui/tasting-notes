@@ -83,7 +83,7 @@ let fails = 0; const ok = (name, cond, info) => { console.log((cond ? 'PASS ' : 
     });
     ok('Wine List: classic homes flagged', WL.homes[0] === 'Classic home of Pinot Noir' && WL.homes[1] === '' && WL.homes[2] === 'Classic home of Grenache', WL.homes);
     ok('Wine List: nine wines on one page', WL.pages === 1, WL.pages);
-    ok('Wine List: no tasting notes or structure in its data', !WL.keys.some(k => /aroma|flavor|acid|tannin|body|quality|score|guess|note/i.test(k)), WL.keys);
+    ok('Wine List: only the aromas from the tasting note, no other notes or structure', !WL.keys.some(k => k !== 'aromas' && /aroma|flavor|acid|tannin|body|quality|score|guess|note/i.test(k)), WL.keys);
     // ---- white wines: the Tannin rail starts folded and opens on tap
     await p.click('#tabs [data-view="taste"]'); await p.waitForTimeout(300);
     const T = await p.evaluate(() => { show({ id: 'tan-test', type: 'White', color: 'Lemon' }, null); const f = !!document.querySelector('#f-tannin [data-open="tannin"]') && !document.querySelector('#f-tannin .rail');
