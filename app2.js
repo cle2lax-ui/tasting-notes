@@ -1532,12 +1532,21 @@ function wlHome(w) {
   }
   return '';
 }
+/* v4.06 the only part of the taster's note on the Wine List: the aromas, as the note writes them */
+function wlAromas(w) {
+  var raw = String(w.aromas || '').replace(/\s*[.;]\s*/g, ', ').replace(/,\s*,/g, ',').replace(/^[\s,]+|[\s,]+$/g, '');
+  if (!raw) return '';
+  try {                                                               // the note's descriptors in Lexicon order (primary, secondary, tertiary), then the taster's own words
+    var d = descParts(raw, 'aromas'), all = [].concat(d.words.p, d.words.s, d.words.t, d.own).filter(function (x, i, a) { return x && a.indexOf(x) === i; });
+    return all.length ? 'Aromas of ' + andList(all) + '.' : '';
+  } catch (e) { return 'Aromas of ' + raw.toLowerCase() + '.'; }
+}
 function wlData(list) {
   return list.map(function (w) {
     var p = window.priceOf ? priceOf(w) : null;
     return { w: w, n: w.wineNo, name: String(w.producer || '').trim() || [w.aGrape, w.aRegion].filter(Boolean).join(', ') || 'Wine ' + w.wineNo,
       detail: [w.aGrape, w.aRegion, w.aCountry].map(function (x) { return String(x || '').trim(); }).filter(Boolean).join(' · '),
-      grape: String(w.aGrape || '').trim(), vintage: String(w.aVintage || '').trim(), price: p, reviews: wlReviews(w), blurb: wlBlurb(w), home: wlHome(w) };
+      grape: String(w.aGrape || '').trim(), vintage: String(w.aVintage || '').trim(), price: p, reviews: wlReviews(w), blurb: wlBlurb(w), home: wlHome(w), aromas: wlAromas(w) };
   });
 }
 /* the Wine List button in a date's or event's Summary: straight to the PDF (v3.57: no "Shared by" step) */
@@ -1610,13 +1619,14 @@ function wineListPdf(list, layout, from) {
           font('Playfair', 'bold', 10.4); D.text(fit(r.name, w2 - 44), c2, yy);
           if (r.price !== null) { font('Archivo', 'bold', 9, PC.sig); D.text(money(r.price), c3 - 14, yy, { align: 'right' }); }
           yy += 11; rich(r, c2, yy, w2, 1, 7.6, 9);
+          if (r.aromas) { yy += 10; font('Archivo', 'normal', 7, PC.ink); D.text(fit(r.aromas, w2), c2, yy); }
           if (r.reviews) { yy += 11; font('Archivo', 'bold', 7.2, PC.gold); D.text(fit(r.reviews, w2), c2, yy); }
           var hy = y + 13; if (r.home) { font('Archivo', 'bold', 6.8, PC.sig); D.text(fit(r.home, w3), c3, hy); hy += 8.6; }
           if (r.blurb) { font('Archivo', 'normal', 6.7, PC.ink2); var bl = lines(r.blurb, w3, r.home ? 4 : 5); bl.forEach(function (l, j) { D.text(l, c3, hy + j * 8.4); }); }
         });
         D.setDrawColor(PC.line); D.setLineWidth(.5); D.line(c3 - 7, top + 4, c3 - 7, top + R.length * rh - 4);
       } else {
-        var gap = 10, cw = (CW - 2 * gap) / 3, ch = (bottom - top - 2 * gap) / 3, phh = 80;
+        var gap = 10, cw = (CW - 2 * gap) / 3, ch = (bottom - top - 2 * gap) / 3, phh = 70;   // v4.06: a little shorter to make room for the aromas
         R.forEach(function (r, i) {
           var x = M + (i % 3) * (cw + gap), y = top + Math.floor(i / 3) * (ch + gap), ix = x + 9, iw = cw - 18;
           D.setDrawColor(PC.line); D.setLineWidth(.6); D.setFillColor('#FFFFFF'); D.roundedRect(x, y, cw, ch, 5, 5, 'FD');
@@ -1624,6 +1634,7 @@ function wineListPdf(list, layout, from) {
           var yy = y + phh + 23;
           font('Playfair', 'bold', 10); var nl = lines(r.name, iw, 2); nl.forEach(function (l, j) { D.text(l, ix, yy + j * 11.4); }); yy += nl.length * 11.4 - 1;
           yy = rich(r, ix, yy, iw, 2, 7.6, 9.2) + 2;
+          if (r.aromas) { font('Archivo', 'normal', 7.2, PC.ink); var al = lines(r.aromas, iw, 3); al.forEach(function (l, j) { D.text(l, ix, yy + j * 8.8); }); yy += al.length * 8.8 + 3; }
           var pl = r.price !== null ? 'Avg. retail ' + money(r.price) : '';
           if (pl || r.reviews) { font('Archivo', 'bold', 7.3, PC.gold); var rl = lines([pl, r.reviews].filter(Boolean).join('  \u00b7  '), iw, 3); rl.forEach(function (l, j) {
               if (j === 0 && pl) { font('Archivo', 'bold', 7.3, PC.sig); D.text(pl, ix, yy); if (l.length > pl.length) { var pw0 = D.getTextWidth(pl); font('Archivo', 'bold', 7.3, PC.gold); D.text(l.slice(pl.length), ix + pw0, yy); } }
@@ -1643,4 +1654,4 @@ function wineListPdf(list, layout, from) {
     return D.output('blob');
   });
 }
-/*build*/(window.__V = window.__V || {})['app2'] = 'v4.05';
+/*build*/(window.__V = window.__V || {})['app2'] = 'v4.06';
