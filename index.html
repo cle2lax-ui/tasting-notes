@@ -1553,6 +1553,26 @@ body[data-view="atlas"] #atView{display:block}
 .at-wl{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:14px 0 4px}.at-wl>span{font:600 11.5px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--gold-ink);margin-right:4px}
 @media (max-width:420px){.at-title{font-size:29px}.at-sr{grid-template-columns:64px minmax(0,1fr);row-gap:2px}.at-sv{grid-column:2}}
 @media (max-width:599px){ .mast .tabs button{padding:4px 2px 5px} }
+
+/* v4.03 top buttons: off-white, the current tab in burgundy */
+.mast .tabs{background:#F6F1E8;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5)}
+.mast .tabs button{color:#6D1A36}
+.mast .tabs button:not([aria-selected="true"]):hover{background:rgba(109,26,54,.08)}
+.mast .tabs button[aria-selected="true"]{background:#6D1A36;color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+:root[data-theme="dim"] .mast .tabs{background:#E9E1D5}
+:root[data-theme="dim"] .mast .tabs button{color:#5A1229}
+:root[data-theme="dim"] .mast .tabs button[aria-selected="true"]{background:#7A1F3D;color:#fff}
+.mast .hbtn{background:#F6F1E8;border-color:#F6F1E8;color:#6D1A36}
+:root[data-theme="dim"] .mast .hbtn{background:#E9E1D5;border-color:#E9E1D5;color:#5A1229}
+/* v4.03 Wine Guide path: every level one tap away */
+.at-bar{gap:4px}
+.at-trail{display:flex;align-items:center;flex-wrap:wrap;gap:2px 4px;min-width:0;flex:1 1 auto;font-size:15px;line-height:1.3;padding:6px 0}
+.at-trail .at-a{border:0;background:none;padding:4px 2px;color:var(--sig);font-weight:600;font-size:inherit;cursor:pointer;text-align:left}
+.at-trail .at-a:active{opacity:.6}
+.at-trail i{font-style:normal;color:var(--faint);padding:0 1px}
+.at-trail b{font-weight:600;color:var(--ink);padding:4px 2px}
+.at-trail .at-th svg{width:19px;height:19px;display:block}
+@media (max-width:599px){ .at-trail{font-size:14px;gap:2px 3px} }
 </style>
 </head>
 <body data-view="notebook">
@@ -1701,7 +1721,7 @@ body[data-view="atlas"] #atView{display:block}
     <h3 class="eyebrow">Appearance</h3>
     <div class="thrRow"><span>Light or Dark</span><div class="seg" id="themeSeg"><button type="button" class="opt" data-t="auto">Automatic</button><button type="button" class="opt" data-t="light">Light</button><button type="button" class="opt" data-t="dark">Dark</button></div></div><p class="about" style="margin:8px 2px 0">Automatic follows your iPhone, iPad or computer setting.</p>
   </section>
-  <p class="about" style="margin:18px 4px 0">Tasting Notes v4.02. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
+  <p class="about" style="margin:18px 4px 0">Tasting Notes v4.03. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
 </div></div>
 
 <div class="welcome" id="welcome" role="dialog" aria-labelledby="wTitle"><div class="wc">
@@ -1737,17 +1757,17 @@ body[data-view="atlas"] #atView{display:block}
 <div class="toast" id="toast"></div>
 <datalist id="dl-event"></datalist><datalist id="dl-grape"></datalist><datalist id="dl-country"></datalist><datalist id="dl-region"></datalist>
 
-<script>var BUILD = 'v4.02';</script>
-<script src="logic.js?v=4.02"></script>
-<script src="store.js?v=4.02"></script>
-<script src="google.js?v=4.02"></script>
-<script src="lexicon.js?v=4.02"></script>
-<script src="d3data.js?v=4.02"></script>
-<script src="app.js?v=4.02"></script>
-<script src="app2.js?v=4.02"></script>
-<script src="dash.js?v=4.02"></script>
-<script src="atlasdata.js?v=4.02"></script>
-<script src="atlas.js?v=4.02"></script>
+<script>var BUILD = 'v4.03';</script>
+<script src="logic.js?v=4.03"></script>
+<script src="store.js?v=4.03"></script>
+<script src="google.js?v=4.03"></script>
+<script src="lexicon.js?v=4.03"></script>
+<script src="d3data.js?v=4.03"></script>
+<script src="app.js?v=4.03"></script>
+<script src="app2.js?v=4.03"></script>
+<script src="dash.js?v=4.03"></script>
+<script src="atlasdata.js?v=4.03"></script>
+<script src="atlas.js?v=4.03"></script>
 <script>
 function openSettings(){ Sync.preload(); paintGoogle(); paintThemeSeg(); $('settings').classList.add('show'); }
 document.addEventListener('click', function(e){ if (e.target.closest('.opensettings')) { e.preventDefault(); openSettings(); } });
