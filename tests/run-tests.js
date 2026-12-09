@@ -75,6 +75,15 @@ let fails = 0; const ok = (name, cond, info) => { console.log((cond ? 'PASS ' : 
     ok('shop page: scores beside another vintage are not taken', X.bleed.length === 0, X.bleed); ok('shop page: the wine\'s own quote is kept', X.own.join() === 'James Suckling 90/100', X.own);
     ok('Wine-Searcher: other color rejected (clairet, red blend)', X.clairet === 'color' && X.redblend === 'color', X); ok('Wine-Searcher: other Pinot rejected', X.pinot === 'grape', X.pinot);
     ok('Wine-Searcher: the right wine is kept', X.right === '', X.right); ok('Wine-Searcher: 0 critic reviews gives no score', X.zero === null, X.zero);
+    const WL = await p.evaluate(async () => {
+      const homes = [wlHome({ aGrape: 'Pinot Noir', aRegion: 'Aloxe-Corton, Burgundy', aCountry: 'France' }), wlHome({ aGrape: 'Pinot Noir', aRegion: 'Santa Barbara', aCountry: 'USA' }), wlHome({ aGrape: 'Grenache, Syrah, Mourvèdre', aRegion: 'Chateauneuf Du Pape', aCountry: 'France' })];
+      await loadLib('lib/jspdf.min.js'); const bl = await wineListPdf(ALL.slice(0, 9), 'grid', 'Test'); const t = await bl.text();
+      const d = wlData(ALL.slice(0, 9)), keys = Object.keys(d[0] || {});
+      return { homes, pages: (t.match(/\/Type \/Page\b/g) || []).length, keys };
+    });
+    ok('Wine List: classic homes flagged', WL.homes[0] === 'Classic home of Pinot Noir' && WL.homes[1] === '' && WL.homes[2] === 'Classic home of Grenache', WL.homes);
+    ok('Wine List: nine wines on one page', WL.pages === 1, WL.pages);
+    ok('Wine List: no tasting notes or structure in its data', !WL.keys.some(k => /aroma|flavor|acid|tannin|body|quality|score|guess|note/i.test(k)), WL.keys);
     // ---- white wines: the Tannin rail starts folded and opens on tap
     await p.click('#tabs [data-view="taste"]'); await p.waitForTimeout(300);
     const T = await p.evaluate(() => { show({ id: 'tan-test', type: 'White', color: 'Lemon' }, null); const f = !!document.querySelector('#f-tannin [data-open="tannin"]') && !document.querySelector('#f-tannin .rail');

@@ -1431,9 +1431,10 @@ function flightSummary(list) {
     '<div class="fs-list">' + list.map(function (w) {
       return '<button type="button" class="fs-row" data-fs-open="' + esc(w.id) + '"><span class="n">' + w.wineNo + '</span><span class="w"><b>' + esc(name(w)) + '</b>' + (w.quality ? '<small>' + esc(w.quality) + '</small>' : '') + '</span>' +
         '<span class="sc">' + (w.open ? '<em>Open</em>' : w.score === '' ? '<b>–</b>' : '<b>' + fmtScore(w.score) + '<small>/4</small></b>') + dotsHTML(w) + '</span></button>'; }).join('') + '</div>' +
-    '<div class="mo-btns"><button type="button" class="btn" data-mo-x>Done</button><button type="button" class="btn pri" data-fs-pdf>Share PDF</button></div></div>';
+    '<div class="mo-btns fs-btns"><button type="button" class="btn" data-mo-x>Done</button><button type="button" class="btn" data-fs-pdf>Share PDF</button><button type="button" class="btn pri" data-fs-wl>Wine List</button></div></div>';
   var o = overlay('full', html);
   o.querySelector('[data-fs-pdf]').onclick = function () { o.close(); sharePdf(list, flightTitle(list)); };
+  o.querySelector('[data-fs-wl]').onclick = function () { o.close(); wineListAsk(list); };
   o.querySelectorAll('[data-fs-open]').forEach(function (b) { b.onclick = function () { o.close();
     var w = ALL.filter(function (x) { return x.id === b.getAttribute('data-fs-open'); })[0]; if (!w) return; if (view !== 'notebook') setView('notebook'); openCard(w); }; });
 }
@@ -1457,4 +1458,176 @@ function bkNudge() {
     o.querySelector('[data-bk-now]').onclick = function () { o.close(); $('bkMake').click(); };
   }, 3300);
 }
-/*build*/(window.__V = window.__V || {})['app2'] = 'v3.52';
+/* ====================================================================== v3.53 Wine List: a one-page recap of an event's wines for the group
+   Names and the revealed details, label photos, retail prices, the top two critic scores and a short appellation note from the D3
+   grids. Never the taster's own notes, structure calls, guesses or scores. Nine bottles fit one letter page, in either layout. */
+function wlPhoto(id) {                                                  // a mid-size copy: sharp in print, light in the file
+  return Photos.get(id).then(function (p) {
+    if (!p || !(p.full || p.thumb)) return null;
+    return shrinkImage(p.full || p.thumb, [[640, 0.82]]).then(function (b) { return blobToDataUrl(b[0]); }, function () { return p.thumb ? blobToDataUrl(p.thumb) : null; });
+  }).catch(function () { return null; });
+}
+function wlReviews(w) {
+  var all = rvParse(w.reviews).items, vin = String(w.aVintage || '').trim();
+  var crit = rvTop(all.filter(function (x) { return rvGood(x) && x.score; }), 2);
+  var fmt = function (x) { var v = critic100(x), s = v ? String(v) : String(x.score).replace('/100', ''); return x.critic + ' ' + s + (x.vintage && vin && x.vintage !== vin ? ' (' + x.vintage + ')' : ''); };
+  if (crit.length) return crit.map(fmt).join('  ·  ');
+  var agg = all.filter(function (x) { return x.score && RV_AGG[x.critic]; }).map(function (x) {
+    return x.critic === 'Vivino community' ? 'Vivino ' + String(x.score).replace('/5', '') + ' / 5' : 'Critics’ average ' + String(x.score).replace('/100', '') + (/(\d[\d,]*) critic/.test(x.text || '') ? ' (' + x.text.match(/(\d[\d,]*) critic/)[1] + (x.text.match(/(\d[\d,]*) critic/)[1] === '1' ? ' review)' : ' reviews)') : ''); });
+  return agg.slice(0, 2).join('  ·  ');
+}
+function wlBlurb(w) {
+  var a = window.D3G && w.aRegion ? d3Find(w.aRegion, w.aCountry) : null; if (!a) return '';
+  var first = function (t, n) { return String(t || '').split(/;\s*/).slice(0, n).join('; ').replace(/\.$/, ''); };
+  var cl = first(a.climate, 1), fact = first(a.facts, 2);
+  return [a.name + (a.region && a.region !== a.name ? ' (' + a.region + ')' : '') + ': ' + cl, fact].filter(Boolean).join('. ') + '.';
+}
+/* the grape's classic home: the appellations or regions the wine world treats as the benchmark for it ("Burgundy, the home of Pinot Noir").
+   Matched on the D3 grid's appellation, region or sub-region; [grapes, places, label]. */
+var WL_HOME = [
+  [['pinot noir'], ['Côte de Nuits', 'Côte de Beaune', 'Côte Chalonnaise', 'Bourgogne'], 'Burgundy'],
+  [['chardonnay'], ['Burgundy'], 'Burgundy'],
+  [['cabernet sauvignon'], ['Médoc', 'Haut-Médoc', 'Pauillac', 'Margaux', 'Saint-Julien', 'Saint-Estèphe', 'Pessac-Léognan', 'Graves', 'Listrac-Médoc', 'Moulis'], 'Bordeaux'],
+  [['cabernet sauvignon'], ['Napa Valley'], 'Napa Valley'],
+  [['merlot'], ['Right Bank'], 'Bordeaux'],
+  [['cabernet franc'], ['Chinon', 'Bourgueil', 'Saint-Nicolas-de-Bourgueil', 'Saumur-Champigny'], 'the Loire'],
+  [['syrah', 'shiraz'], ['Northern Rhône'], 'the Northern Rhône'],
+  [['shiraz', 'syrah'], ['Barossa'], 'the Barossa'],
+  [['grenache', 'garnacha'], ['Châteauneuf-du-Pape', 'Gigondas', 'Vacqueyras'], 'the Southern Rhône'],
+  [['mourvedre', 'monastrell'], ['Bandol'], 'Bandol'], [['monastrell', 'mourvedre'], ['Jumilla'], 'Jumilla'],
+  [['viognier'], ['Condrieu', 'Château-Grillet'], 'Condrieu'],
+  [['sauvignon blanc'], ['Central Vineyards'], 'the Loire'], [['sauvignon blanc'], ['Marlborough'], 'Marlborough'],
+  [['chenin blanc'], ['Vouvray', 'Montlouis-sur-Loire', 'Savennières', 'Coteaux du Layon', 'Quarts de Chaume', 'Bonnezeaux', 'Anjou'], 'the Loire'],
+  [['melon'], ['Pays Nantais'], 'Muscadet'],
+  [['riesling'], ['Mosel', 'Rheingau', 'Nahe'], 'Germany'], [['riesling'], ['Wachau'], 'the Wachau'], [['riesling'], ['Alsace'], 'Alsace'],
+  [['riesling'], ['Clare Valley', 'Eden Valley'], 'South Australia'],
+  [['gewurztraminer', 'pinot gris', 'pinot grigio'], ['Alsace'], 'Alsace'],
+  [['gamay'], ['Beaujolais'], 'Beaujolais'],
+  [['nebbiolo'], ['Barolo', 'Barbaresco'], 'Piedmont'],
+  [['sangiovese'], ['Chianti Classico', 'Brunello di Montalcino', 'Vino Nobile di Montepulciano', 'Chianti'], 'Tuscany'],
+  [['tempranillo'], ['Rioja', 'Ribera del Duero'], 'Spain'],
+  [['albarino', 'alvarinho'], ['Rías Baixas'], 'Rías Baixas'], [['godello'], ['Valdeorras'], 'Valdeorras'], [['mencia'], ['Bierzo'], 'Bierzo'], [['verdejo'], ['Rueda'], 'Rueda'],
+  [['assyrtiko'], ['Santorini'], 'Santorini'], [['xinomavro'], ['Naoussa'], 'Naoussa'], [['agiorgitiko'], ['Nemea'], 'Nemea'],
+  [['gruner veltliner'], ['Danube regions'], 'Austria'], [['blaufrankisch'], ['Burgenland'], 'Burgenland'], [['furmint'], ['Tokaj', 'Tokaji'], 'Tokaj'],
+  [['malbec'], ['Mendoza'], 'Mendoza'], [['malbec', 'cot'], ['Cahors'], 'Cahors'], [['torrontes'], ['Salta and Calchaquí Valleys'], 'Salta'],
+  [['touriga nacional'], ['Douro', 'Dão'], 'Portugal'], [['zinfandel', 'primitivo'], ['Dry Creek Valley', 'Lodi'], 'California'],
+  [['semillon'], ['Sauternes', 'Barsac'], 'Sauternes'], [['semillon'], ['Hunter Valley'], 'the Hunter Valley'],
+  [['barbera'], ['Barbera d’Asti', 'Barbera d’Alba', "Barbera d'Asti", "Barbera d'Alba"], 'Piedmont'],
+  [['corvina'], ['Valpolicella', 'Amarone della Valpolicella'], 'the Veneto'], [['garganega'], ['Soave'], 'Soave'], [['glera'], ['Prosecco'], 'Prosecco'],
+  [['aglianico'], ['Taurasi', 'Aglianico del Vulture'], 'southern Italy'], [['tannat'], ['Madiran'], 'Madiran']
+];
+function wlHome(w) {
+  var a = window.D3G && w.aRegion ? d3Find(w.aRegion, w.aCountry) : null;
+  var here = (a ? [a.name, a.region, a.sub, a.area].concat(a.alts || []) : []).concat(String(w.aRegion || '').split(/\s*,\s*/)).map(regionKey).filter(Boolean);
+  var gk = String(w.aGrape || '').split(/\s*[,+\/&]\s*|\s+and\s+/).map(function (g) { return answerKey(g); }).filter(Boolean);
+  for (var i = 0; i < gk.length; i++) for (var j = 0; j < WL_HOME.length; j++) {
+    var H = WL_HOME[j]; if (!H[0].some(function (g) { return gk[i] === g || gk[i].indexOf(g + ' ') === 0 || gk[i].indexOf(' ' + g) >= 0; })) continue;
+    if (H[1].some(function (pl) { var k = regionKey(pl); return here.some(function (h) { return h === k || h.indexOf(k + ' ') === 0; }); }))
+      return 'Classic home of ' + String(w.aGrape).split(/\s*[,+\/&]\s*|\s+and\s+/)[i].replace(/\s+blend$/i, '').trim();
+  }
+  return '';
+}
+function wlData(list) {
+  return list.map(function (w) {
+    var p = window.priceOf ? priceOf(w) : null;
+    return { w: w, n: w.wineNo, name: String(w.producer || '').trim() || [w.aGrape, w.aRegion].filter(Boolean).join(', ') || 'Wine ' + w.wineNo,
+      detail: [w.aGrape, w.aRegion, w.aCountry].map(function (x) { return String(x || '').trim(); }).filter(Boolean).join(' · '),
+      vintage: String(w.aVintage || '').trim(), price: p, reviews: wlReviews(w), blurb: wlBlurb(w), home: wlHome(w) };
+  });
+}
+/* the Wine List button in a date's or event's Summary: who it's from (remembered), then the PDF */
+function wineListAsk(list) {
+  var from = recall('btn-wl-from') || '';
+  var o = overlay('full', '<div class="mo-card sp-card" role="dialog" aria-label="Wine List"><div class="mo-k">' + esc(flightTitle(list)) + '</div><h3>Wine List</h3>' +
+    '<p class="sp-sub">A one-page recap of the ' + list.length + ' wine' + (list.length === 1 ? '' : 's') + ' for the group: label photos, prices, critic scores and appellation notes. Your tasting notes stay private.</p>' +
+    '<label class="wl-l" for="wlFrom">Shared by</label><input type="text" class="ev-in" id="wlFrom" autocomplete="name" autocapitalize="words" placeholder="Your name (optional)" value="' + esc(from) + '">' +
+    '<div class="mo-btns"><button type="button" class="btn" data-mo-x>Cancel</button><button type="button" class="btn pri" data-wl-go>Make PDF</button></div></div>');
+  var go = function () {
+    var who = $('wlFrom').value.trim(); store('btn-wl-from', who); o.close(); toast('Making the Wine List…');
+    wineListPdf(list, 'grid', who).then(function (blob) {
+      var t = 'Wine List – ' + flightTitle(list);
+      readyToShare(blob, fileSafe(t) + '.pdf', t, 'Your Wine List of ' + list.length + ' wine' + (list.length === 1 ? '' : 's') + ' is ready. Tap Share to send it by Messages or Mail, print it, or save it to Files.');
+    }).catch(function (err) { toast(err.message || 'Could not make the Wine List'); });
+  };
+  o.querySelector('[data-wl-go]').onclick = go;
+  o.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+}
+function wineListPdf(list, layout, from) {
+  if (!list.length) return Promise.reject(new Error('No wines to list.'));
+  list = list.slice().sort(function (a, b) { return a.wineNo - b.wineNo; });
+  var imgs = {}, rows = wlData(list);
+  return Promise.all([loadLib('lib/jspdf.min.js'), pdfFonts()]).then(function (r) {
+    return Promise.all(list.filter(function (w) { return PHOTO_IDS[w.id]; }).map(function (w) { return wlPhoto(w.id).then(function (u) { if (u) imgs[w.id] = u; }); })).then(function () { return r[1]; });
+  }).then(function (fonts) {
+    var D = new jspdf.jsPDF({ orientation: 'portrait', unit: 'pt', format: 'letter', compress: true });
+    fonts.forEach(function (f) { D.addFileToVFS(f.file, f.data); D.addFont(f.file, f.fam, f.st); });
+    var PW = 612, PH = 792, M = 36, CW = PW - 2 * M;
+    var font = function (f, st, sz, c) { D.setFont(f, st); D.setFontSize(sz); D.setTextColor(c || PC.ink); };
+    var T = pdfText;
+    var lines = function (t, w, max) { var ls = D.splitTextToSize(T(t), w); if (ls.length > max) { ls = ls.slice(0, max); var l = ls[max - 1]; while (l.length > 3 && D.getTextWidth(l + '…') > w) l = l.slice(0, -1); ls[max - 1] = l.replace(/[\s,;:]+$/, '') + '…'; } return ls; };
+    var fit = function (t, w) { t = T(t); if (D.getTextWidth(t) <= w) return t; while (t.length > 3 && D.getTextWidth(t + '…') > w) t = t.slice(0, -1); return t.replace(/[\s,]+$/, '') + '…'; };
+    var photo = function (w, x, y, bw, bh) {
+      var u = imgs[w.id];
+      D.setFillColor('#F4EEE6'); D.roundedRect(x, y, bw, bh, 3, 3, 'F');
+      if (!u) { font('Archivo', 'normal', 6.4, PC.faint); D.text('No label photo', x + bw / 2, y + bh / 2 + 2, { align: 'center' }); return; }
+      var pr = D.getImageProperties(u), s = Math.min(bw / pr.width, bh / pr.height), iw = pr.width * s, ih = pr.height * s;
+      D.addImage(u, 'JPEG', x + (bw - iw) / 2, y + (bh - ih) / 2, iw, ih, undefined, 'MEDIUM');
+    };
+    var badge = function (n, x, y) { D.setFillColor(PC.sig); D.circle(x, y, 7.5, 'F'); font('Archivo', 'bold', 7.6, '#FFFFFF'); D.text(String(n), x, y + 2.6, { align: 'center' }); };
+    var first = list[0], ev = list.map(function (w) { return w.event; }).filter(Boolean).filter(function (v, i, a) { return a.indexOf(v) === i; });
+    var when = first.ymd ? new Date(first.ymd + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) : '';
+    var prices = rows.map(function (r) { return r.price; }).filter(function (p) { return p !== null; });
+    var money = function (n) { return '$' + Math.round(n); };
+    var perPage = 9, pages = Math.ceil(rows.length / perPage);
+    for (var pg = 0; pg < pages; pg++) {
+      if (pg) D.addPage('letter', 'portrait');
+      // header band
+      D.setFillColor(PC.sig); D.rect(0, 0, PW, 74, 'F'); D.setFillColor(PC.gold); D.rect(0, 74, PW, 1.6, 'F');
+      font('Archivo', 'bold', 7.4, '#E9C98F'); D.text('THE WINE LIST', M, 26, { charSpace: 1.6 });
+      font('Playfair', 'bold', 22, '#FFFFFF'); D.text(fit(ev.length === 1 ? ev[0] : 'Tasting', CW - 150), M, 52);
+      font('Archivo', 'normal', 8.6, '#F3E6EA'); D.text(T(when), PW - M, 40, { align: 'right' });
+      D.text(rows.length + ' wine' + (rows.length === 1 ? '' : 's') + (pages > 1 ? '  ·  page ' + (pg + 1) + ' of ' + pages : ''), PW - M, 54, { align: 'right' });
+      var R = rows.slice(pg * perPage, pg * perPage + perPage), top = 92, bottom = PH - 44;
+      if (layout === 'rows') {
+        var rh = (bottom - top) / 9, pw = 46, ph = rh - 12, c2 = M + pw + 14, c3 = M + CW * 0.6, w2 = c3 - c2 - 14, w3 = PW - M - c3;
+        R.forEach(function (r, i) {
+          var y = top + i * rh;
+          if (i) { D.setDrawColor(PC.line); D.setLineWidth(.5); D.line(M, y, PW - M, y); }
+          photo(r.w, M, y + 6, pw, ph); badge(r.n, M + 2, y + 8);
+          var yy = y + 17;
+          font('Playfair', 'bold', 10.4); D.text(fit(r.name, w2 - 44), c2, yy);
+          if (r.price !== null) { font('Archivo', 'bold', 9, PC.sig); D.text(money(r.price), c3 - 14, yy, { align: 'right' }); }
+          yy += 11; font('Archivo', 'normal', 7.6, PC.ink2); D.text(fit([r.detail, r.vintage].filter(Boolean).join(' · '), w2), c2, yy);
+          if (r.reviews) { yy += 11; font('Archivo', 'bold', 7.2, PC.gold); D.text(fit(r.reviews, w2), c2, yy); }
+          if (r.home) { yy += 10; font('Archivo', 'bold', 6.6, PC.sig); D.text(fit(r.home, w2), c2, yy); }
+          if (r.blurb) { font('Archivo', 'normal', 6.7, PC.ink2); var bl = lines(r.blurb, w3, 5); bl.forEach(function (l, j) { D.text(l, c3, y + 13 + j * 8.4); }); }
+        });
+        D.setDrawColor(PC.line); D.setLineWidth(.5); D.line(c3 - 7, top + 4, c3 - 7, top + R.length * rh - 4);
+      } else {
+        var gap = 10, cw = (CW - 2 * gap) / 3, ch = (bottom - top - 2 * gap) / 3, phh = 92;
+        R.forEach(function (r, i) {
+          var x = M + (i % 3) * (cw + gap), y = top + Math.floor(i / 3) * (ch + gap), ix = x + 9, iw = cw - 18;
+          D.setDrawColor(PC.line); D.setLineWidth(.6); D.setFillColor('#FFFFFF'); D.roundedRect(x, y, cw, ch, 5, 5, 'FD');
+          photo(r.w, x + 9, y + 9, iw, phh); badge(r.n, x + 17, y + 17);
+          var yy = y + phh + 22;
+          font('Playfair', 'bold', 9.2); var nl = lines(r.name, iw, 2); nl.forEach(function (l, j) { D.text(l, ix, yy + j * 10.6); }); yy += nl.length * 10.6 - 1;
+          font('Archivo', 'normal', 7, PC.ink2); var dl = lines([r.detail, r.vintage].filter(Boolean).join(' · '), iw, 2); dl.forEach(function (l, j) { D.text(l, ix, yy + j * 8.6); }); yy += dl.length * 8.6 + 2;
+          if (r.home) { font('Archivo', 'bold', 6.4, PC.sig); var ht = fit(r.home, iw - 10), hw = D.getTextWidth(ht) + 10; D.setFillColor('#F6E9EC'); D.roundedRect(ix, yy - 6.6, hw, 10.4, 5.2, 5.2, 'F'); D.text(ht, ix + 5, yy + 0.6); yy += 11; }
+          var pl = r.price !== null ? 'Avg. retail ' + money(r.price) : '';
+          if (pl || r.reviews) { font('Archivo', 'bold', 6.8, PC.gold); var rl = lines([pl, r.reviews].filter(Boolean).join('  \u00b7  '), iw, 3); rl.forEach(function (l, j) {
+              if (j === 0 && pl) { font('Archivo', 'bold', 6.8, PC.sig); D.text(pl, ix, yy); if (l.length > pl.length) { var pw0 = D.getTextWidth(pl); font('Archivo', 'bold', 6.8, PC.gold); D.text(l.slice(pl.length), ix + pw0, yy); } }
+              else { font('Archivo', 'bold', 6.8, PC.gold); D.text(l, ix, yy + j * 8.4); } }); yy += rl.length * 8.4 + 2; }
+          if (r.blurb) { D.setDrawColor(PC.line); D.line(ix, yy - 4, ix + iw, yy - 4); font('Archivo', 'normal', 6.3, PC.muted); var room = Math.max(1, Math.floor((y + ch - 6 - yy) / 7.6)); lines(r.blurb, iw, Math.min(room, 5)).forEach(function (l, j) { D.text(l, ix, yy + 4 + j * 7.6); }); }
+        });
+      }
+      // footer
+      D.setDrawColor(PC.gold); D.setLineWidth(.6); D.line(M, PH - 32, PW - M, PH - 32);
+      font('Archivo', 'normal', 7.2, PC.ink2);
+      var fl = [prices.length ? 'Bottles ' + (prices.length > 1 ? money(Math.min.apply(null, prices)) + '–' + money(Math.max.apply(null, prices)) + '  ·  average ' + money(prices.reduce(function (a, b) { return a + b; }, 0) / prices.length) : money(prices[0])) : '', from ? 'Shared by ' + from : ''].filter(Boolean).join('   \u00b7   ');
+      D.text(T(fl), M, PH - 20);
+      font('Archivo', 'normal', 6.2, PC.muted); D.text('Retail prices and critic scores are approximate, from web searches. Appellation notes from the WSET Diploma D3 grids.', PW - M, PH - 20, { align: 'right' });
+    }
+    return D.output('blob');
+  });
+}
+/*build*/(window.__V = window.__V || {})['app2'] = 'v3.53';
