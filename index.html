@@ -1474,9 +1474,12 @@ body.tidle .tidle-msg{display:block}
 .tc-foot .btn svg{flex:none}
 @media (max-width:374px){ .tc-foot .btn:not(.addto){font-size:13px;gap:4px;padding:0 4px} .tc-foot .btn:not(.addto) svg{width:13px;height:13px} }
 .tc-foot .btn.addto{grid-column:1/-1}
-.mtools .hbtn{flex:1 1 0;min-width:118px;justify-content:center;white-space:nowrap}
+@media (min-width:900px){ body[data-view="notebook"] .mtools{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;flex:none} .mtools .hbtn{min-width:106px} }
+.mtools .hbtn{justify-content:center;white-space:nowrap}
 .dft:has(.dbtn+.dbtn) .dbtn{flex:1 1 0;min-width:0;max-width:260px;justify-content:center;white-space:normal;text-align:center;line-height:1.15}
-@media (min-width:601px){ .mast .tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)} .mast .tabs button{justify-content:center} }
+@media (min-width:601px){ .mast .tabs button{white-space:nowrap} }
+@media (min-width:601px) and (max-width:999px){ .mast .tabs button .ti{display:none} .mast .tabs button{padding:8px 13px} }
+@media (min-width:1000px){ .mast .tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr} .mast .tabs button{justify-content:center} }
 @media (min-width:600px){ .selbar .in{display:grid;grid-template-columns:auto repeat(5,minmax(0,1fr));gap:8px} .selbar .n{margin-right:12px} .selbar .btn{width:100%;justify-content:center} }
 
 /* ===================================================================== v4.0 Atlas */
@@ -1697,7 +1700,7 @@ body[data-view="atlas"] #atView{display:block}
     <h3 class="eyebrow">Appearance</h3>
     <div class="thrRow"><span>Light or Dark</span><div class="seg" id="themeSeg"><button type="button" class="opt" data-t="auto">Automatic</button><button type="button" class="opt" data-t="light">Light</button><button type="button" class="opt" data-t="dark">Dark</button></div></div><p class="about" style="margin:8px 2px 0">Automatic follows your iPhone, iPad or computer setting.</p>
   </section>
-  <p class="about" style="margin:18px 4px 0">Tasting Notes v4.0. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
+  <p class="about" style="margin:18px 4px 0">Tasting Notes v4.01. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
 </div></div>
 
 <div class="welcome" id="welcome" role="dialog" aria-labelledby="wTitle"><div class="wc">
@@ -1733,17 +1736,17 @@ body[data-view="atlas"] #atView{display:block}
 <div class="toast" id="toast"></div>
 <datalist id="dl-event"></datalist><datalist id="dl-grape"></datalist><datalist id="dl-country"></datalist><datalist id="dl-region"></datalist>
 
-<script>var BUILD = 'v4.0';</script>
-<script src="logic.js?v=4.0"></script>
-<script src="store.js?v=4.0"></script>
-<script src="google.js?v=4.0"></script>
-<script src="lexicon.js?v=4.0"></script>
-<script src="d3data.js?v=4.0"></script>
-<script src="app.js?v=4.0"></script>
-<script src="app2.js?v=4.0"></script>
-<script src="dash.js?v=4.0"></script>
-<script src="atlasdata.js?v=4.0"></script>
-<script src="atlas.js?v=4.0"></script>
+<script>var BUILD = 'v4.01';</script>
+<script src="logic.js?v=4.01"></script>
+<script src="store.js?v=4.01"></script>
+<script src="google.js?v=4.01"></script>
+<script src="lexicon.js?v=4.01"></script>
+<script src="d3data.js?v=4.01"></script>
+<script src="app.js?v=4.01"></script>
+<script src="app2.js?v=4.01"></script>
+<script src="dash.js?v=4.01"></script>
+<script src="atlasdata.js?v=4.01"></script>
+<script src="atlas.js?v=4.01"></script>
 <script>
 function openSettings(){ Sync.preload(); paintGoogle(); paintThemeSeg(); $('settings').classList.add('show'); }
 document.addEventListener('click', function(e){ if (e.target.closest('.opensettings')) { e.preventDefault(); openSettings(); } });
