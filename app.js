@@ -1,5 +1,5 @@
 /* Tasting Notes 2 — Taste view, Lexicon sheet, shared helpers. Data layer: logic.js, store.js, google.js. */
-var VERSION_LABEL = 'v4.35';
+var VERSION_LABEL = 'v4.36';
 var S = {}, ALL = [], WINES = [], LISTS = {};
 var rec = {}, orig = null, dirty = false, view = 'taste';
 var DRAFT_KEY = 'btn2-draft', NB_KEY = 'btn2-notebook';
@@ -431,7 +431,7 @@ $('cEvent').addEventListener('input', function () { rec.event = this.value; touc
 $('cUp').onclick = function () { rec.wineNo = (+rec.wineNo || 0) + 1; $('cNo').textContent = rec.wineNo; touch(); };
 $('cDn').onclick = function () { rec.wineNo = Math.max(1, (+rec.wineNo || 1) - 1); $('cNo').textContent = rec.wineNo; touch(); };
 function newWine() { guard('Start a new wine?').then(function (go) { if (!go) return; var d = today(), ev = rec.date === d ? rec.event : ''; clearDraft(); show({ date: d, wineNo: nextNo(d), event: ev || '' }, null, false); sheet('changeSheet', false); window.scrollTo(0, 0); toast('New wine: ' + label()); }); }
-$('cNew').onclick = newWine;
+if ($('cNew')) $('cNew').onclick = newWine;   // v4.36 button removed from the wine sheet
 /* v3.11: start a new wine at any saved date or event (it takes the next wine number there) */
 function startAt(d, ev) {
   return guard('Start a new wine?').then(function (go) {
@@ -624,4 +624,4 @@ document.addEventListener('pointerup', function () { setTimeout(function () { PD
   window.addEventListener('pageshow', again); window.addEventListener('focus', again); window.addEventListener('orientationchange', again); window.addEventListener('resize', again);
   if (window.visualViewport) window.visualViewport.addEventListener('resize', again);
 })();
-/*build*/(window.__V = window.__V || {})['app'] = 'v4.35';
+/*build*/(window.__V = window.__V || {})['app'] = 'v4.36';

@@ -1803,7 +1803,6 @@ body[data-view="atlas"] #atView{display:block}
     <label>Wine number</label><div class="stepper"><button type="button" id="cDn" aria-label="Previous number">−</button><span id="cNo">1</span><button type="button" id="cUp" aria-label="Next number">+</button></div>
     <label for="cEvent">Tasting or event</label><input type="text" id="cEvent" list="dl-event" placeholder="e.g. Diploma class" autocomplete="off" autocapitalize="words">
   </div>
-  <button class="btn" id="cNew" type="button">Start a New Wine</button>
   <h3 class="eyebrow">Open a saved wine</h3>
   <div class="search"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><input type="search" id="openQ" placeholder="Producer, grape, event" autocomplete="off"></div>
   <div class="olist" id="openList"></div>
@@ -1889,7 +1888,7 @@ body[data-view="atlas"] #atView{display:block}
     <h3 class="eyebrow">Appearance</h3>
     <div class="thrRow"><span>Light or Dark</span><div class="seg" id="themeSeg"><button type="button" class="opt" data-t="auto">Automatic</button><button type="button" class="opt" data-t="light">Light</button><button type="button" class="opt" data-t="dark">Dark</button></div></div><p class="about" style="margin:8px 2px 0">Automatic follows your iPhone, iPad or computer setting.</p>
   </section>
-  <p class="about" style="margin:18px 4px 0">Tasting Notes v4.35. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
+  <p class="about" style="margin:18px 4px 0">Tasting Notes v4.36. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
 </div></div>
 
 <div class="welcome" id="welcome" role="dialog" aria-labelledby="wTitle"><div class="wc">
@@ -1925,18 +1924,18 @@ body[data-view="atlas"] #atView{display:block}
 <div class="toast" id="toast"></div>
 <datalist id="dl-event"></datalist><datalist id="dl-grape"></datalist><datalist id="dl-country"></datalist><datalist id="dl-region"></datalist>
 
-<script>var BUILD = 'v4.35';</script>
-<script src="logic.js?v=4.35"></script>
-<script src="store.js?v=4.35"></script>
-<script src="google.js?v=4.35"></script>
-<script src="lexicon.js?v=4.35"></script>
-<script src="d3data.js?v=4.35"></script>
-<script src="app.js?v=4.35"></script>
-<script src="app2.js?v=4.35"></script>
-<script src="dash.js?v=4.35"></script>
-<script src="atlasdata.js?v=4.35"></script>
-<script src="atlas.js?v=4.35"></script>
-<script src="geomap.js?v=4.35"></script>
+<script>var BUILD = 'v4.36';</script>
+<script src="logic.js?v=4.36"></script>
+<script src="store.js?v=4.36"></script>
+<script src="google.js?v=4.36"></script>
+<script src="lexicon.js?v=4.36"></script>
+<script src="d3data.js?v=4.36"></script>
+<script src="app.js?v=4.36"></script>
+<script src="app2.js?v=4.36"></script>
+<script src="dash.js?v=4.36"></script>
+<script src="atlasdata.js?v=4.36"></script>
+<script src="atlas.js?v=4.36"></script>
+<script src="geomap.js?v=4.36"></script>
 <script>
 function openSettings(){ Sync.preload(); paintGoogle(); paintThemeSeg(); $('settings').classList.add('show'); }
 document.addEventListener('click', function(e){ if (e.target.closest('.opensettings')) { e.preventDefault(); openSettings(); } });
