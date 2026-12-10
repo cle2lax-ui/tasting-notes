@@ -663,8 +663,9 @@ function start(init) {
   findOrphans().then(function (o) { if (o.length && !loadRows.repaired) setTimeout(function () { toast(o.length + ' label photo' + (o.length === 1 ? ' isn\u2019t' : 's aren\u2019t') + ' attached to a wine. Open the wine, then tap Use a photo on this device.'); }, 1800); });
   if (loadRows.repaired) { toast('Removed a stray web link from ' + (loadRows.repaired === 1 ? 'one wine’s' : loadRows.repaired + ' wines’') + ' aromas or flavors'); loadRows.repaired = 0; }
   var back = ''; try { back = sessionStorage.getItem('btn-view') || ''; sessionStorage.removeItem('btn-view'); } catch (e) {}
-  var want = new URLSearchParams(location.search).get('view') || back || 'notebook';   // opens on the Notebook; an unsaved note waits in Tasting (back = the view kept across an update reload)
-  setView(want === 'taste' || want === 'dash' ? want : 'notebook');
+  var want = new URLSearchParams(location.search).get('view') || back || 'atlas';   // v4.25 opens on the Wine Guide home; an unsaved note waits in Tasting (back = the view kept across an update reload)
+  if (want === 'atlas' && !back && window.AT) { if (window.atLoad && !AT.stack.length) atLoad(); var t0 = AT.stack[AT.stack.length - 1]; if (t0 && t0.t !== 'home') { AT.stack.push({ t: 'home' }); if (window.atSave) atSave(); } }
+  setView(['taste', 'dash', 'notebook', 'atlas'].indexOf(want) >= 0 ? want : 'atlas');
   spy();
 }
 
@@ -1658,4 +1659,4 @@ function wineListPdf(list, layout, from) {
     return D.output('blob');
   });
 }
-/*build*/(window.__V = window.__V || {})['app2'] = 'v4.24';
+/*build*/(window.__V = window.__V || {})['app2'] = 'v4.25';
