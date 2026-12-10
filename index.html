@@ -1607,7 +1607,6 @@ body[data-view="atlas"] #atView{display:block}
 .at-map b{display:block;font:600 13px/1.25 var(--sans);color:var(--ink);padding:8px 10px 2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .at-map small{display:block;font-size:11.5px;color:var(--muted);padding:0 10px 9px}
 @media (min-width:700px){ .at-map{width:200px} .at-map .im{height:140px} }
-.gmv-in text{transform-box:fill-box;transform-origin:50% 50%;transform:scale(var(--ts,1))}
 /* v4.13 Wine Guide home: the three doors lead; the daily picks sit quietly below */
 .at-door{background:linear-gradient(150deg,#7A1F3D 0%,#5A1229 100%);border:0;box-shadow:0 6px 18px -8px rgba(90,18,41,.55);padding:22px 18px 20px;min-height:150px;justify-content:flex-end}
 .at-door .at-ic{width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,.14);color:#F3DFA8}.at-door .at-ic svg{width:29px;height:29px}
@@ -1619,6 +1618,8 @@ body[data-view="atlas"] #atView{display:block}
 .at-today b{font:600 16px/1.25 var(--serif)}.at-today small{font-size:12px}
 .at-today-f{font-size:12.5px;margin-top:2px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
 .at-today .at-wd{transform:scale(.85)}
+.gmap .gm-city{fill:#2E2A26;stroke:#FAF7F1;stroke-width:1.2;pointer-events:none}.gmap .gm-city.cap{fill:#FAF7F1;stroke:#2E2A26;stroke-width:1.8}
+.gmap .gm-ct{fill:#3A3530;font-family:var(--sans);font-weight:500;text-anchor:middle;paint-order:stroke;stroke:#FAF7F1;stroke-width:3px;stroke-linejoin:round;pointer-events:none}.gmap .gm-ct.cap{font-weight:700;fill:#1F1B18}
 .mapv{position:fixed;inset:0;z-index:80;background:#140B10;display:flex;flex-direction:column;touch-action:none}
 .mapv-top{display:flex;align-items:center;gap:10px;padding:calc(10px + var(--sat)) 14px 10px;color:#fff}
 .mapv-top b{flex:1;font:600 15px/1.25 var(--sans);min-width:0}
@@ -1663,6 +1664,7 @@ body[data-view="atlas"] #atView{display:block}
 .gmap .gm-gs{fill:#4F7A92;font-style:italic;font-weight:500;letter-spacing:.06em;stroke:#DCE7EC}
 .gmap .gm-gr{fill:#3F7395;font-style:italic;font-weight:600;stroke:#FAF7F1;stroke-width:2.6px}
 .gmap .gm-gm{fill:#8A7356;font-weight:600;letter-spacing:.16em;stroke:#FAF7F1;opacity:.9}
+.gmap .gm-gn{fill:#8E8A84;font-weight:600;letter-spacing:.16em;stroke:#FAF7F1}
 .gmap .gm-iname{fill:#4A3A28;font-weight:700;stroke-width:0;letter-spacing:.02em}
 .gmap .gm-title{text-anchor:start;fill:#2A1A1F;font-weight:700;stroke-width:0}
 .gmap .gm-x{fill:#EAD9A2;stroke:#C2A65A;stroke-dasharray:3 2}
@@ -1822,7 +1824,7 @@ body[data-view="atlas"] #atView{display:block}
     <h3 class="eyebrow">Appearance</h3>
     <div class="thrRow"><span>Light or Dark</span><div class="seg" id="themeSeg"><button type="button" class="opt" data-t="auto">Automatic</button><button type="button" class="opt" data-t="light">Light</button><button type="button" class="opt" data-t="dark">Dark</button></div></div><p class="about" style="margin:8px 2px 0">Automatic follows your iPhone, iPad or computer setting.</p>
   </section>
-  <p class="about" style="margin:18px 4px 0">Tasting Notes v4.14. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
+  <p class="about" style="margin:18px 4px 0">Tasting Notes v4.15. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
 </div></div>
 
 <div class="welcome" id="welcome" role="dialog" aria-labelledby="wTitle"><div class="wc">
@@ -1858,18 +1860,18 @@ body[data-view="atlas"] #atView{display:block}
 <div class="toast" id="toast"></div>
 <datalist id="dl-event"></datalist><datalist id="dl-grape"></datalist><datalist id="dl-country"></datalist><datalist id="dl-region"></datalist>
 
-<script>var BUILD = 'v4.14';</script>
-<script src="logic.js?v=4.14"></script>
-<script src="store.js?v=4.14"></script>
-<script src="google.js?v=4.14"></script>
-<script src="lexicon.js?v=4.14"></script>
-<script src="d3data.js?v=4.14"></script>
-<script src="app.js?v=4.14"></script>
-<script src="app2.js?v=4.14"></script>
-<script src="dash.js?v=4.14"></script>
-<script src="atlasdata.js?v=4.14"></script>
-<script src="atlas.js?v=4.14"></script>
-<script src="geomap.js?v=4.14"></script>
+<script>var BUILD = 'v4.15';</script>
+<script src="logic.js?v=4.15"></script>
+<script src="store.js?v=4.15"></script>
+<script src="google.js?v=4.15"></script>
+<script src="lexicon.js?v=4.15"></script>
+<script src="d3data.js?v=4.15"></script>
+<script src="app.js?v=4.15"></script>
+<script src="app2.js?v=4.15"></script>
+<script src="dash.js?v=4.15"></script>
+<script src="atlasdata.js?v=4.15"></script>
+<script src="atlas.js?v=4.15"></script>
+<script src="geomap.js?v=4.15"></script>
 <script>
 function openSettings(){ Sync.preload(); paintGoogle(); paintThemeSeg(); $('settings').classList.add('show'); }
 document.addEventListener('click', function(e){ if (e.target.closest('.opensettings')) { e.preventDefault(); openSettings(); } });
