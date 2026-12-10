@@ -138,11 +138,62 @@ function atPlacesHTML() {
     return atLink({ t: 'country', c: c }, '<span class="at-fl">' + fl + '</span><span class="at-rt"><b>' + esc(c) + '</b><small>' + by[c] + ' appellation' + (by[c] === 1 ? '' : 's') + (cov.byC[c] ? ' · ' + cov.byC[c] + ' tasted' : '') + '</small></span><i aria-hidden="true">›</i>', 'at-row');
   }).join('') + '</div>';
 }
+/* v4.17 quality levels: a small pyramid for each country (PDO / PGI / no GI in local terms); nesting boxes where GIs sit inside each other */
+var AT_PYR = {
+  France: [['PDO', ['AOC / AOP']], ['PGI', ['IGP (Vin de Pays)']], ['No GI', ['Vin de France']]],
+  Italy: [['PDO', ['DOCG', 'DOC']], ['PGI', ['IGT / IGP']], ['No GI', ['Vino']]],
+  Spain: [['PDO', ['Vino de Pago', 'DOCa / DOQ', 'DO', 'Vino de Calidad (VC)']], ['PGI', ['Vino de la Tierra']], ['No GI', ['Vino']]],
+  Portugal: [['PDO', ['DOC / DOP']], ['PGI', ['Vinho Regional (IGP)']], ['No GI', ['Vinho']]],
+  Germany: [['PDO', ['Prädikatswein', 'Qualitätswein']], ['PGI', ['Landwein']], ['No GI', ['Deutscher Wein']]],
+  Austria: [['PDO', ['DAC', 'Prädikatswein', 'Qualitätswein']], ['PGI', ['Landwein']], ['No GI', ['Wein aus Österreich']]],
+  Hungary: [['PDO', ['OEM (e.g. Tokaj)']], ['PGI', ['OFJ']], ['No GI', ['Bor']]],
+  Greece: [['PDO', ['PDO (ΠΟΠ)']], ['PGI', ['PGI (ΠΓΕ)']], ['No GI', ['Wine']]],
+  Canada: [['GI', ['VQA sub-appellation', 'VQA DVA', 'VQA Ontario / BC VQA']], ['No GI', ['Non-VQA blends']]],
+  'New Zealand': [['GI', ['Sub-regional GI', 'Regional GI', 'New Zealand']], ['No GI', ['Wine']]],
+  Chile: [['GI', ['DO zone and area', 'DO valley (subregion)', 'DO region']], ['No GI', ['Vino sin DO']]],
+  Argentina: [['GI', ['DOC', 'IG', 'IP']], ['No GI', ['Vino']]],
+  China: [['GI', ['Protected GI']], ['No GI', ['Wine']]]
+};
+var AT_PYR_NOTE = {
+  Chile: 'Since 2011 a DO may add Costa, Entre Cordilleras or Andes.',
+  Canada: 'VQA is provincial: Ontario and British Columbia each run their own.',
+  Germany: 'Prädikatswein grades run Kabinett to Trockenbeerenauslese.',
+  Austria: 'DACs are regionally typical styles; many sit on top of the Qualitätswein rules.',
+  'New Zealand': 'GIs are registered under the Geographical Indications Act 2006.',
+  China: 'GIs such as Helan Mountain East Foothill (Ningxia) are national GI products.'
+};
+var AT_NEST = {
+  USA: { lv: [['State', 'California'], ['Multi-county AVA', 'North Coast'], ['AVA', 'Napa Valley'], ['AVA within an AVA', 'Oakville']], note: 'Name a state or county: 75% of the grapes from there (California asks 100%). Name an AVA: 85%. Wine with no GI is labeled American.' },
+  Australia: { lv: [['State', 'South Australia'], ['Zone', 'Mount Lofty Ranges Zone'], ['Region', 'Adelaide Hills'], ['Subregion', 'Lenswood']], note: 'Name a GI: 85% of the grapes from it. South Eastern Australia is a zone spanning several states, for blends.' },
+  'South Africa': { lv: [['Geographical unit', 'Western Cape'], ['Region', 'Coastal Region'], ['District', 'Stellenbosch'], ['Ward', 'Simonsberg-Stellenbosch']], note: 'Wine of Origin: 100% of the grapes from the unit named.' }
+};
+function atPyramidHTML(c) {
+  var nz = AT_NEST[c];
+  if (nz) {
+    var rowOf = function (n) { for (var i = 0; i < D3G.rows.length; i++) if (D3G.rows[i][4] === n && atCountry(D3G.rows[i]) === c) return i; return -1; };
+    var box = function (k) {
+      if (k >= nz.lv.length) return '';
+      var L = nz.lv[k], ri = rowOf(L[1]), nm = ri >= 0 ? atLink({ t: 'app', i: ri }, esc(L[1]), 'at-nb-n') : '<b class="at-nb-n">' + esc(L[1]) + '</b>';
+      return '<div class="at-nb at-nb' + k + '"><div class="at-nb-h"><small>' + esc(L[0]) + '</small>' + nm + '</div>' + box(k + 1) + '</div>';
+    };
+    return '<section class="at-qual"><h3 class="at-h">How the appellations nest</h3>' + box(0) + '<p class="at-qn">' + esc(nz.note) + '</p></section>';
+  }
+  var P = AT_PYR[c]; if (!P) return '';
+  var bands = []; P.forEach(function (t) { t[1].forEach(function (n) { bands.push({ t: t[0], n: n }); }); });
+  var N = bands.length, bh = 30, H = N * bh, W = 118, svg = '<svg class="at-pyr" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" aria-hidden="true">';
+  bands.forEach(function (b, i) {
+    var w0 = W * (0.16 + 0.84 * i / N), w1 = W * (0.16 + 0.84 * (i + 1) / N), y0 = i * bh + 1, y1 = (i + 1) * bh - 1;
+    svg += '<path class="pq ' + (b.t === 'No GI' ? 'pn' : b.t === 'PGI' ? 'pg' : 'pd') + '" d="M' + ((W - w0) / 2).toFixed(1) + ' ' + y0 + 'H' + ((W + w0) / 2).toFixed(1) + 'L' + ((W + w1) / 2).toFixed(1) + ' ' + y1 + 'H' + ((W - w1) / 2).toFixed(1) + 'Z"/>';
+  });
+  svg += '</svg>';
+  var labels = bands.map(function (b, i) { var first = !i || bands[i - 1].t !== b.t; return '<div class="at-pl"><b>' + esc(b.n) + '</b>' + (first ? '<small class="' + (b.t === 'No GI' ? 'pn' : b.t === 'PGI' ? 'pg' : 'pd') + '">' + esc(b.t) + '</small>' : '') + '</div>'; }).join('');
+  return '<section class="at-qual"><h3 class="at-h">Quality levels</h3><div class="at-pw">' + svg + '<div class="at-pls" style="--bh:' + bh + 'px">' + labels + '</div></div>' + (AT_PYR_NOTE[c] ? '<p class="at-qn">' + esc(AT_PYR_NOTE[c]) + '</p>' : '') + '</section>';
+}
 function atCountryHTML(c) {
   var regs = [], n = {}, rows = atRows();
   rows.forEach(function (r) { if (atCountry(r) !== c) return; if (!(r[1] in n)) { n[r[1]] = 0; regs.push(r[1]); } n[r[1]]++; });
   var cov = window.d3Coverage ? d3Coverage(window.ALL || []) : { byR: {} };
-  return '<p class="at-lede">' + regs.length + ' region' + (regs.length === 1 ? '' : 's') + ' in your D3 grids.</p><div class="at-list">' +
+  return atPyramidHTML(c) + '<p class="at-lede">' + regs.length + ' region' + (regs.length === 1 ? '' : 's') + ' in your D3 grids.</p><div class="at-list">' +
     regs.map(function (rg) { var t = cov.byR[c + '|' + rg] || 0; return atRowBtn({ t: 'region', c: c, r: rg }, rg, n[rg] + ' appellation' + (n[rg] === 1 ? '' : 's') + (t ? ' · ' + t + ' tasted' : '')); }).join('') + '</div>';
 }
 /* v4.16 nesting: in the USA, Australia and South Africa each appellation knows the one it sits inside (D3G.nest) */
@@ -387,4 +438,4 @@ document.addEventListener('click', function (e) {
   if (window.sheet) sheet('cardSheet', false);
   if (!AT.stack.length) atLoad(); AT.stack = [{ t: 'home' }, p]; atSave(); setView('atlas');
 });
-/*build*/(window.__V = window.__V || {})['atlas'] = 'v4.16';
+/*build*/(window.__V = window.__V || {})['atlas'] = 'v4.17';
