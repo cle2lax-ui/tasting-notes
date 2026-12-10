@@ -5,7 +5,7 @@ var DB = (function () {
   /* One connection is reused, but the system can close it under us: iOS does when the app goes to the background
      (as it does while Google's sign-in window is open), and another copy of the app can ask it to close for an
      upgrade. A closed connection is dropped and reopened, and the step that hit it is tried once more. */
-  var NAME = 'blind-tasting-notes', VER = 1, dbp = null;
+  var NAME = 'blind-tasting-notes', VER = 2, dbp = null;   // v4.10: VER 2 adds the 'maps' store (D3 maps kept on this device)
   function open() {
     if (dbp) return dbp;
     dbp = new Promise(function (res, rej) {
@@ -14,6 +14,7 @@ var DB = (function () {
         var db = r.result;
         if (!db.objectStoreNames.contains('wines')) db.createObjectStore('wines', { keyPath: 'id' });
         if (!db.objectStoreNames.contains('photos')) db.createObjectStore('photos', { keyPath: 'id' });
+        if (!db.objectStoreNames.contains('maps')) db.createObjectStore('maps', { keyPath: 'id' });
       };
       r.onsuccess = function () {
         var db = r.result;
@@ -313,4 +314,4 @@ function shareFile(blob, name, title) {
   document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
   return Promise.resolve();
 }
-/*build*/(window.__V = window.__V || {})['store'] = 'v4.09';
+/*build*/(window.__V = window.__V || {})['store'] = 'v4.10';
