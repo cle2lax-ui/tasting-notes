@@ -71,7 +71,17 @@ function geoPlan(d, p) {
   // dotted places only on their own area's page, or beside their sister places
   if (cur && d.mk) have = have.filter(function (x) { return !d.mk[x.i] || String(x.i) === cur || d.via[x.i] === row[4] || (d.mk[cur] && d.via[x.i] === d.via[cur]); });
   if (cur) have = have.filter(function (x) { return String(x.i) === cur || (d.mk && d.mk[x.i]) || !(Math.abs((d.ar[x.i] || 0) - (d.ar[cur] || 0)) <= (d.ar[cur] || 0) * 0.03 && d.lp[x.i] && d.lp[cur] && Math.abs(d.lp[x.i][0] - d.lp[cur][0]) < 30 && Math.abs(d.lp[x.i][1] - d.lp[cur][1]) < 30); });
-  if (mode === 'country') frame = d.frame ? d.frame.slice() : geoBox(geoPolys(d.home));
+  if (mode === 'country') {                      // frame the wine regions, keeping at least half the country around them
+    var cf = d.frame ? d.frame.slice() : geoBox(geoPolys(d.home)), rb = null;
+    Object.keys(d.regions).forEach(function (n) { rb = geoBox(geoPolys(d.regions[n]), rb); });
+    Object.keys(d.extra || {}).forEach(function (n) { rb = geoBox(geoPolys(d.extra[n]), rb); });
+    if (!rb) frame = cf;
+    else {
+      var rx = (rb[0] + rb[2]) / 2, ry = (rb[1] + rb[3]) / 2, rw = Math.max((rb[2] - rb[0]) * 0.62, (cf[2] - cf[0]) * 0.27), rh = Math.max((rb[3] - rb[1]) * 0.62, (cf[3] - cf[1]) * 0.27);
+      rx = Math.max(cf[0] + rw, Math.min(cf[2] - rw, rx)); ry = Math.max(cf[1] + rh, Math.min(cf[3] - rh, ry));   // stay over the country
+      frame = [rx - rw, ry - rh, rx + rw, ry + rh];
+    }
+  }
   else {
     have.filter(function (x) { return !wide(x); }).forEach(function (x) { frame = geoBox(polysOf[x.i], frame.length ? frame : null); });
     if (!frame.length && cur && polysOf[cur]) frame = geoBox(polysOf[cur]);
@@ -91,6 +101,16 @@ function geoPlan(d, p) {
   var kx = Math.cos(((frame[1] + frame[3]) / 2) * Math.PI / 180), minDeg = 0.23, fw = (frame[2] - frame[0]) * kx, fh = frame[3] - frame[1];
   if (fw < minDeg) { var gx = (minDeg - fw) / kx / 2; frame[0] -= gx; frame[2] += gx; fw = minDeg; }
   if (fh < minDeg * 0.7) { var gy = (minDeg * 0.7 - fh) / 2; frame[1] -= gy; frame[3] += gy; fh = minDeg * 0.7; }
+  if (mode === 'app') {                           // neighbors from the rest of the region, for context (never move the frame)
+    var inF = function (b) { return b[0] < frame[2] && b[2] > frame[0] && b[1] < frame[3] && b[3] > frame[1]; };
+    var covers = function (b) { return b[0] <= frame[0] && b[2] >= frame[2] && b[1] <= frame[1] && b[3] >= frame[3]; };
+    var seen = have.map(function (x) { return d.apps[x.i]; });
+    geoRows(c).forEach(function (x) {
+      if (x.r[1] !== row[1] || polysOf[x.i] || !d.apps[x.i] || (d.mk && d.mk[x.i]) || stand(d.via[x.i]) || /^Regional/i.test(x.r[2] || '') || seen.indexOf(d.apps[x.i]) >= 0) return;
+      var pp = geoPolys(d.apps[x.i]), b = geoBox(pp); if (!inF(b) || covers(b)) return;
+      seen.push(d.apps[x.i]); polysOf[x.i] = pp; x.nb = 1; have.push(x);
+    });
+  }
   var keyOf = function (x) { var k = x.r[2] && !/^-$/.test(x.r[2]) ? x.r[2] : (x.r[3] || ''); return /^Regional/i.test(k) ? 'Regional appellations' : k; };
   var tones = {}, ti = 0;
   if (mode === 'region') have.forEach(function (x) { var k = keyOf(x); if (!(k in tones)) tones[k] = GEO_TONES[ti++ % GEO_TONES.length]; });
@@ -122,7 +142,7 @@ function geoSVG(d, pl, W, H, zoom, card) {
   if (mode === 'country') {
     Object.keys(d.regions).forEach(function (n, j) {
       s += '<path class="gm-reg ' + GEO_TONES[j % GEO_TONES.length] + '" data-geor="' + esc(n) + '" d="' + geoD(geoPolys(d.regions[n]), P) + '"/>';
-      if (d.rl[n] && n !== pl.c) labels.push({ x: P([d.rl[n][0] / 1e4, d.rl[n][1] / 1e4]), t: n, cls: 'gm-lr', f: fsR, must: 1 });
+      if (d.rl[n] && n !== pl.c && !/^Other /.test(n)) { var rb2 = geoBox(geoPolys(d.regions[n])), ra = P([rb2[0], rb2[3]]), rz = P([rb2[2], rb2[1]]); labels.push({ x: P([d.rl[n][0] / 1e4, d.rl[n][1] / 1e4]), t: n, cls: 'gm-lr', f: fsR, must: !card, nudge: 1, pri: 2e6 + (rz[0] - ra[0]) * (rz[1] - ra[1]) }); }
     });
     Object.keys(d.extra || {}).forEach(function (n) {
       s += '<path class="gm-reg gm-x" d="' + geoD(geoPolys(d.extra[n]), P) + '"/>';
@@ -140,10 +160,14 @@ function geoSVG(d, pl, W, H, zoom, card) {
     });
     have.forEach(function (x) {
       var m = d.mk && d.mk[x.i], pt = m ? [m[0], m[1] - 0] : d.lp[x.i]; if (!pt) return; var v = P([pt[0] / 1e4, pt[1] / 1e4]), isCur = String(x.i) === cur;
+      if (!isCur && !m && !pl.wide(x) && (pt[0] / 1e4 < frame[0] || pt[0] / 1e4 > frame[2] || pt[1] / 1e4 < frame[1] || pt[1] / 1e4 > frame[3])) {   // a neighbor mostly off the map: name the part that shows
+        var nb0 = geoBox(polysOf[x.i]), q = [(Math.max(nb0[0], frame[0]) + Math.min(nb0[2], frame[2])) / 2, (Math.max(nb0[1], frame[1]) + Math.min(nb0[3], frame[3])) / 2];
+        if (!geoInside(q, polysOf[x.i])) return; v = P(q);
+      }
       if (isCur && pl.nk && !m) { var tb = geoBox(polysOf[x.i]); v = [P([(tb[0] + tb[2]) / 2, tb[3]])[0], Math.max(18, P([0, tb[3]])[1] - 12)]; }   // above the shape, clear of its dotted places
       if (v[0] < 0 || v[1] < 0 || v[0] > W || v[1] > H || (pl.wide(x) && !isCur && !m)) return;
       var bb = geoBox(polysOf[x.i]), a = P([bb[0], bb[3]]), b2 = P([bb[2], bb[1]]);
-      labels.push({ x: v, t: x.r[4], cls: isCur ? 'gm-lc' : 'gm-l' + (pl.umb[x.i] ? ' gm-lu' : ''), f: isCur ? fsC : fsA, pri: isCur ? 1e9 : (pl.kids[x.i] ? 3e6 : pl.umb[x.i] ? 0 : 1e6) + Math.max(b2[0] - a[0], b2[1] - a[1]), must: isCur || (!!pl.kids[x.i] && pl.nk <= 4), nudge: !pl.umb[x.i], dot: !!m });
+      labels.push({ x: v, t: x.r[4], cls: isCur ? 'gm-lc' : 'gm-l' + (pl.umb[x.i] ? ' gm-lu' : ''), f: isCur ? fsC : fsA, pri: isCur ? 1e9 : (pl.kids[x.i] ? 3e6 : pl.umb[x.i] ? 0 : 1e6) + Math.max(b2[0] - a[0], b2[1] - a[1]), must: isCur, nudge: !pl.umb[x.i], dot: !!m });
     });
   }
   // place labels, most important first; nudge ones that must show, drop others that would collide
@@ -298,9 +322,9 @@ function geoOpen(d, p, title) {
   document.body.appendChild(v);
   var st = v.querySelector('.mapv-st'), inner = v.querySelector('.gmv-in'), w, h, R = 1, S = { k: 1, x: 0, y: 0, min: 1 }, P = {}, last = 0, pinch = null, moved = 0, rt, dbl = 0;
   var draw = function () { inner.innerHTML = geoSVG(d, pl, Math.round(w * R), Math.round(h * R), R); inner.style.width = Math.round(w * R) + 'px'; inner.style.height = Math.round(h * R) + 'px'; };
-  var apply = function () { inner.style.transform = 'translate(' + S.x + 'px,' + S.y + 'px) scale(' + (S.k / R) + ')'; };
+  var apply = function () { inner.style.transform = 'translate(' + S.x + 'px,' + S.y + 'px) scale(' + (S.k / R) + ')'; inner.style.setProperty('--ts', (R / S.k).toFixed(4)); };   // v4.13 names keep their size mid-pinch
   var clamp = function () { var W = st.clientWidth, H = st.clientHeight, ww = w * S.k, hh = h * S.k; S.x = ww <= W ? (W - ww) / 2 : Math.min(0, Math.max(W - ww, S.x)); S.y = hh <= H ? (H - hh) / 2 : Math.min(0, Math.max(H - hh, S.y)); };
-  var settle = function () { clearTimeout(rt); rt = setTimeout(function () { var k = Math.min(6, Math.max(1, S.k)); if (Math.abs(k / R - 1) > 0.15) { R = k; draw(); apply(); } }, 180); };   // redraw sharp, with more names, once a zoom settles
+  var settle = function () { clearTimeout(rt); rt = setTimeout(function () { var k = Math.min(6, Math.max(1, S.k)); if (Math.abs(k / R - 1) > 0.06) { R = k; draw(); apply(); } }, 120); };   // redraw sharp, with more names, once a zoom settles
   var fit = function () { var W = st.clientWidth, H = st.clientHeight; w = W; h = Math.round(W * pl.aspect); if (h > H) { h = H; w = Math.round(H / pl.aspect); } S.min = 1; S.k = 1; R = 1; draw(); clamp(); apply(); };
   var zoomAt = function (k, cx, cy) { k = Math.max(S.min, Math.min(8, k)); S.x = cx - (cx - S.x) * k / S.k; S.y = cy - (cy - S.y) * k / S.k; S.k = k; clamp(); apply(); settle(); };
   var key = function (e) { if (e.key === 'Escape') close(); };
@@ -336,4 +360,4 @@ function geoOpen(d, p, title) {
   st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up);
   st.addEventListener('wheel', function (e) { e.preventDefault(); var q = rel(e); zoomAt(S.k * (e.deltaY < 0 ? 1.15 : 1 / 1.15), q.x, q.y); }, { passive: false });
 }
-/*build*/(window.__V = window.__V || {})['geomap'] = 'v4.12';
+/*build*/(window.__V = window.__V || {})['geomap'] = 'v4.13';
