@@ -1624,11 +1624,19 @@ body[data-view="atlas"] #atView{display:block}
 .gmap .gm-ct{fill:#3A3530;font-family:var(--sans);font-weight:500;text-anchor:middle;paint-order:stroke;stroke:#FAF7F1;stroke-width:3px;stroke-linejoin:round;pointer-events:none}.gmap .gm-ct.cap{font-weight:700;fill:#1F1B18}
 /* v4.17 quality pyramid and nesting boxes on country pages */
 .at-qual{margin:4px 0 22px}
+/* v4.38 fortified (D5) */
+.at-sec.at-fort .at-qn{font-size:13px;line-height:1.45;margin-top:10px}
+.at-lv.at-lv4.at-lv5{background:#F1E1D6;color:#7A3B12}.at-fort .at-src{background:#F1E1D6;color:#7A3B12}.at-src.at-srcx{background:var(--line);color:var(--muted)}
+.at-tm-t.at-rg i{left:auto}.at-tm-t.at-rg i.open{border-radius:8px 0 0 8px;background:linear-gradient(90deg,#7A1F3D 60%,rgba(122,31,61,.25))}
+.at-tm-t.at-rg em{transform:translate(6px,-50%)}.at-rgv{font:700 12px/1 var(--sans);color:var(--gold-ink);margin-left:4px;white-space:nowrap}
+.at-dl dl{margin:4px 0 0;display:grid;gap:0}.at-dl dl>div{display:grid;grid-template-columns:minmax(0,34%) minmax(0,1fr);gap:12px;padding:9px 0;border-bottom:1px dashed var(--line)}.at-dl dl>div:last-child{border-bottom:0}
+.at-dl dt{font-size:14.5px;font-weight:650;color:var(--ink);line-height:1.25}.at-dl dd{margin:0;font-size:13px;color:var(--ink-2,var(--ink));line-height:1.4}
+.at-fort .at-qual{margin-top:14px}
 /* v4.35 ageing */
 .at-age .at-qual{margin-top:14px}.at-agesub{font:500 12px/1.2 var(--sans);color:var(--muted);letter-spacing:0;text-transform:none;margin-left:6px}.at-qual.at-age .at-qual .at-h{font:700 12px/1.3 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--gold-ink);margin:14px 0 8px}
 /* v4.34 tier pyramid */
 .at-sec .at-tpyr .at-qn{font-size:13px;line-height:1.45;margin-top:10px}
-.at-tpyr{margin:14px 0 4px}.at-pl.at-tpl{flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;text-align:left}.at-tpl b{font-size:14.5px}.at-tpl span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;font-size:12.5px;color:var(--muted,#6b6259);line-height:1.25}
+.at-tpyr{margin:14px 0 4px}.at-pl.at-tpl{flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;text-align:left}.at-tpl b{font-size:14.5px}.at-tpl span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%;font-size:12.5px;color:var(--muted,#6b6259);line-height:1.25}
 .at-pw{display:flex;align-items:flex-start;gap:14px}
 .at-pyr{flex:none}.at-pyr .pq{stroke:var(--paper);stroke-width:1}.at-pyr .pd{fill:#7A1F3D}.at-pyr .pg{fill:#C9A45C}.at-pyr .pn{fill:#D8CFC2}
 .at-pls{flex:1;min-width:0}.at-pl{height:var(--bh);display:flex;align-items:center;gap:8px;border-bottom:1px dashed var(--line)}.at-pl:last-child{border-bottom:0}
@@ -1888,7 +1896,7 @@ body[data-view="atlas"] #atView{display:block}
     <h3 class="eyebrow">Appearance</h3>
     <div class="thrRow"><span>Light or Dark</span><div class="seg" id="themeSeg"><button type="button" class="opt" data-t="auto">Automatic</button><button type="button" class="opt" data-t="light">Light</button><button type="button" class="opt" data-t="dark">Dark</button></div></div><p class="about" style="margin:8px 2px 0">Automatic follows your iPhone, iPad or computer setting.</p>
   </section>
-  <p class="about" style="margin:18px 4px 0">Tasting Notes v4.37. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
+  <p class="about" style="margin:18px 4px 0">Tasting Notes v4.38. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
 </div></div>
 
 <div class="welcome" id="welcome" role="dialog" aria-labelledby="wTitle"><div class="wc">
@@ -1924,18 +1932,18 @@ body[data-view="atlas"] #atView{display:block}
 <div class="toast" id="toast"></div>
 <datalist id="dl-event"></datalist><datalist id="dl-grape"></datalist><datalist id="dl-country"></datalist><datalist id="dl-region"></datalist>
 
-<script>var BUILD = 'v4.37';</script>
-<script src="logic.js?v=4.37"></script>
-<script src="store.js?v=4.37"></script>
-<script src="google.js?v=4.37"></script>
-<script src="lexicon.js?v=4.37"></script>
-<script src="d3data.js?v=4.37"></script>
-<script src="app.js?v=4.37"></script>
-<script src="app2.js?v=4.37"></script>
-<script src="dash.js?v=4.37"></script>
-<script src="atlasdata.js?v=4.37"></script>
-<script src="atlas.js?v=4.37"></script>
-<script src="geomap.js?v=4.37"></script>
+<script>var BUILD = 'v4.38';</script>
+<script src="logic.js?v=4.38"></script>
+<script src="store.js?v=4.38"></script>
+<script src="google.js?v=4.38"></script>
+<script src="lexicon.js?v=4.38"></script>
+<script src="d3data.js?v=4.38"></script>
+<script src="app.js?v=4.38"></script>
+<script src="app2.js?v=4.38"></script>
+<script src="dash.js?v=4.38"></script>
+<script src="atlasdata.js?v=4.38"></script>
+<script src="atlas.js?v=4.38"></script>
+<script src="geomap.js?v=4.38"></script>
 <script>
 function openSettings(){ Sync.preload(); paintGoogle(); paintThemeSeg(); $('settings').classList.add('show'); }
 document.addEventListener('click', function(e){ if (e.target.closest('.opensettings')) { e.preventDefault(); openSettings(); } });

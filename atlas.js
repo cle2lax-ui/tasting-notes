@@ -221,7 +221,7 @@ function atSparkHTML(i) {
 }
 /* v4.34 tiers that rank places (e.g. Champagne's échelle des crus): a pyramid, top tier first */
 function atTierPyrHTML(title, T, note) {
-  var N = T.length, bh = 46, H = N * bh, W = 118, cl = ['pd', 'pg', 'pn'];
+  var N = T.length, bh = Math.max.apply(null, T.map(function (t) { return String(t[1]).length; })) > 30 ? 62 : 46, H = N * bh, W = 118, cl = ['pd', 'pg', 'pn'];
   var svg = '<svg class="at-pyr" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" aria-hidden="true">';
   T.forEach(function (t, i) {
     var w0 = W * (0.16 + 0.84 * i / N), w1 = W * (0.16 + 0.84 * (i + 1) / N), y0 = i * bh + 1, y1 = (i + 1) * bh - 1;
@@ -233,17 +233,62 @@ function atTierPyrHTML(title, T, note) {
 }
 /* v4.32 tiers set by time on lees: a time meter (months as bars on a year scale) instead of a thermometer */
 function atTimeTiers(T) { return T.every(function (x) { return /\b\d+\s+months?\b/.test(x[1]); }); }
-function atTimeHTML(title, T) {
-  var mo = T.map(function (x) { var m = String(x[1]).match(/(\d+)\s+months?/); return m ? +m[1] : 0; }), top = Math.max(12, Math.ceil((Math.max.apply(null, mo) + 1) / 12) * 12);
-  var ticks = []; for (var y = 0; y <= top; y += 12) ticks.push(y);
+function atTimeHTML(title, T, cap) {
+  var mo = T.map(function (x) { var m = String(x[1]).match(/(\d+)\s+months?/); return m ? +m[1] : 0; }), mx = Math.max.apply(null, mo), st = mx > 480 ? 120 : mx > 220 ? 60 : mx > 100 ? 24 : 12, top = Math.max(12, Math.ceil((mx + 1) / st) * st);   // v4.38 coarser steps for long ages
+  var ticks = []; for (var y = 0; y <= top; y += st) ticks.push(y);
+  var lm = ticks.length > 5 ? Math.ceil((ticks.length - 1) / 4) : 1; while ((ticks.length - 1) % lm) { top += st; ticks.push(top); }   // at most about five labels, the last on the end
   var rows = T.map(function (x, i) {
     var w = (mo[i] / top * 100).toFixed(1), other = String(x[1]).replace(/\s*(with\s+)?(min(imum)?\s+)?\d+\s+months?(\s+on (the )?lees)?/i, '').replace(/^[;:,\s]+|[;:,\s]+$/g, '').replace(/;\s*;/g, ';').replace(/^(NV|Millesimato)$/, function (m) { return m === 'NV' ? 'Non-vintage' : 'Vintage (Millesimato)'; });; other = other.charAt(0).toUpperCase() + other.slice(1);   // the bar shows the months
     return '<div class="at-tm-r"><div class="at-tm-n"><b>' + esc(x[0]) + '</b>' + (other ? '<span>' + esc(other) + '</span>' : '') + '</div>' +
-      '<div class="at-tm-t"><i style="width:' + w + '%;--tm:' + (0.35 + 0.65 * mo[i] / top).toFixed(2) + '"></i><em style="left:' + w + '%">' + mo[i] + ' mo</em></div></div>';
+      '<div class="at-tm-t"><i style="width:' + w + '%;--tm:' + (0.35 + 0.65 * mo[i] / top).toFixed(2) + '"></i><em style="left:' + w + '%">' + (mo[i] >= 60 && mo[i] % 12 === 0 ? mo[i] / 12 + ' yrs' : mo[i] + ' mo') + '</em></div></div>';
   }).join('');
-  var axis = '<div class="at-tm-ax">' + ticks.map(function (t) { return '<span style="left:' + (t / top * 100).toFixed(1) + '%">' + (!t ? '0' : ticks.length > 7 && (t / 12) % 2 && t !== top ? '' : t / 12 + (t === 12 ? ' yr' : ' yrs')) + '</span>'; }).join('') + '</div>';
+  var axis = '<div class="at-tm-ax">' + ticks.map(function (t, k) { return '<span style="left:' + (t / top * 100).toFixed(1) + '%">' + (!t ? '0' : k % lm ? '' : t / 12 + (t === 12 ? ' yr' : ' yrs')) + '</span>'; }).join('') + '</div>';
   return '<section class="at-qual at-tm">' + (title ? '<h3 class="at-h"><svg class="at-tm-ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 5.5V10l3 2"/></svg>' + esc(title) + '</h3>' : '') +
-    (!title || /lees|ageing|release|^red$|^white|garrafeira/i.test(title) ? '' : '<p class="at-thcap">Minimum time on the lees</p>') + '<div class="at-tm-g" style="--tk:' + ticks.length + '">' + rows + '<div class="at-tm-r at-tm-axr"><div></div>' + axis + '</div></div></section>';
+    (cap !== undefined ? (cap ? '<p class="at-thcap">' + esc(cap) + '</p>' : '') : !title || /lees|ageing|release|^red$|^white|garrafeira/i.test(title) ? '' : '<p class="at-thcap">Minimum time on the lees</p>') + '<div class="at-tm-g" style="--tk:' + ticks.length + '">' + rows + '<div class="at-tm-r at-tm-axr"><div></div>' + axis + '</div></div></section>';
+}
+/* v4.38 D5 fortified: range meters (sugar g/L, average age), style lists and the fortified panel */
+function atRangeHTML(title, R, unit, max, note) {
+  var top = max || Math.max.apply(null, R.map(function (x) { return x[2] == null ? x[1] * 1.25 : x[2]; }));
+  var st = [5, 10, 20, 25, 50, 100, 200, 250, 500].filter(function (v) { return top / v <= 6; })[0] || 1000; top = Math.ceil(top / st) * st;
+  var ticks = []; for (var y = 0; y <= top; y += st) ticks.push(y);
+  var lm = ticks.length > 5 ? Math.ceil((ticks.length - 1) / 4) : 1; while ((ticks.length - 1) % lm) { top += st; ticks.push(top); }   // at most about five labels, the last on the end
+  var rows = R.map(function (x) {
+    var lo = x[1], hi = x[2] == null ? top : x[2], l = (lo / top * 100), w = Math.max(1.6, (hi - lo) / top * 100), op = (0.35 + 0.65 * hi / top).toFixed(2);
+    var lab = x[2] == null ? lo + '+ ' + unit : lo === hi ? lo + ' ' + unit : lo + '–' + hi + ' ' + unit;
+    return '<div class="at-tm-r"><div class="at-tm-n"><b>' + esc(x[0]) + ' <small class="at-rgv">' + esc(lab) + '</small></b>' + (x[3] ? '<span>' + esc(x[3]) + '</span>' : '') + '</div>' +
+      '<div class="at-tm-t at-rg"><i style="left:' + l.toFixed(1) + '%;width:' + w.toFixed(1) + '%;--tm:' + op + '"' + (x[2] == null ? ' class="open"' : '') + '></i></div></div>';
+  }).join('');
+  var axis = '<div class="at-tm-ax">' + ticks.map(function (t, k) { return '<span style="left:' + (t / top * 100).toFixed(1) + '%">' + (k % lm ? '' : t) + '</span>'; }).join('') + '</div>';
+  return '<section class="at-qual at-tm"><h3 class="at-h">' + esc(title) + '</h3><div class="at-tm-g" style="--tk:' + ticks.length + '">' + rows + '<div class="at-tm-r at-tm-axr"><div></div>' + axis + '</div></div>' + (note ? '<p class="at-qn">' + esc(note) + '</p>' : '') + '</section>';
+}
+function atListHTML(title, L, note) {
+  return '<section class="at-qual at-dl"><h3 class="at-h">' + esc(title) + '</h3><dl>' + L.map(function (x) { return '<div><dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd></div>'; }).join('') + '</dl>' + (note ? '<p class="at-qn">' + esc(note) + '</p>' : '') + '</section>';
+}
+function atBlocksHTML(B) {
+  return (B || []).map(function (b) {
+    if (b.k === 'time') return atTimeHTML(b.t, b.T, '') + (b.note ? '<p class="at-qn">' + esc(b.note) + '</p>' : '');
+    if (b.k === 'range') return atRangeHTML(b.t, b.T, b.u || '', b.max, b.note);
+    if (b.k === 'pyr') return atTierPyrHTML(b.t, b.T, b.note);
+    if (b.k === 'ladder') return atLadderHTML(b.t, b.T, b.cap || '', b.note);
+    return atListHTML(b.t, b.T, b.note);
+  }).join('');
+}
+function atRulesHTML(R) { return '<ul class="at-rules">' + R.map(function (r) { var k = r.indexOf(': '); return '<li>' + (k > 0 && k < 30 ? '<b>' + esc(r.slice(0, k)) + '</b> ' + esc(r.slice(k + 2)) : esc(r)) + '</li>'; }).join('') + '</ul>'; }
+function atFortHTML(i) {
+  var X = window.D3G && D3G.d5 && D3G.d5[i]; if (!X) return '';
+  var prod = X.prod && !(D3G.src && D3G.src[i]) ? '<p class="at-sprod"><b>' + esc(X.pl || 'Fortified producers') + '</b> ' + esc(X.prod) + '</p>' : '';
+  return '<section class="at-sec at-spark at-fort"><h3>Fortified wine <span class="at-src' + (X.x ? ' at-srcx' : '') + '">' + (X.x ? 'Beyond D5' : 'D5') + '</span></h3>' + (X.rules ? atRulesHTML(X.rules) : '') + prod + atBlocksHTML(X.b) + '</section>';
+}
+/* v4.38 country-level fortified notes (D5) */
+var AT_FORTC = {
+  Spain: ['Sherry: DO Jerez-Xérès-Sherry and DO Manzanilla-Sanlúcar de Barrameda; Spain’s first Consejo Regulador (1933)', 'Since 2021: unfortified Sherry allowed where base wine naturally reaches 15% abv', 'Market: about 26 million L a year (150 million at the 1970s peak); Spain is the biggest market, the UK the biggest export market', 'Businesses: production bodegas, almacenistas (ageing and storage) and shippers (ageing and shipping)'],
+  Portugal: ['Port: regulated by the IVDP (since 2003) with the beneficio limiting each year’s production', 'Madeira: regulated by IVBAM (since 2006); eight producers, over 1,600 growers', 'Port market: about 70 million L sold; about 82% exported, France first by volume', 'Port groups: Gran Cruz, Symington, Sogrape, Fladgate and Sogevinus make about 80% of sales'],
+  France: ['VDN: sweet wines fortified during fermentation, in Roussillon, Languedoc and the southern Rhône', 'Roussillon: makes about 80% of all VDN; six VDN appellations', 'Market: almost all VDN is drunk in France; only about 2% is exported (UK, Japan, Germany lead)'],
+  Australia: ['Fortified: once over 80% of Australia’s wine (mid-1900s); now about 2% of sales', 'Rutherglen Muscat: the country’s own world-famous style, from Brown Muscat in north-east Victoria']
+};
+function atFortCountryHTML(c) {
+  var L = AT_FORTC[c]; if (!L) return '';
+  return '<section class="at-qual at-spark at-fort"><h3 class="at-h">Fortified wine <span class="at-src">D5</span></h3>' + atRulesHTML(L) + '</section>';
 }
 /* v4.30 country-level sparkling notes */
 var AT_SPARKC = {
@@ -350,11 +395,11 @@ function atAppHTML(i) {
   var mineAll = {}; (window.ALL || []).forEach(function (w) { if (w.aRegion && window.d3RowOf) { var x = d3RowOf(w); if (x >= 0) mineAll[x] = (mineAll[x] || 0) + 1; } });
   var inside = kids.length ? '<section class="at-sec at-kids"><h3>Inside ' + esc(r[4]) + '</h3><div class="at-list">' + kids.map(function (j) { return atNestRow(j, mineAll); }).join('') + '</div></section>' : '';
   return (path ? '<div class="at-path">' + path + '</div>' : '') +
-    '<div class="at-hd">' + (r[6] ? '<span class="at-lv">' + esc(r[6]) + '</span>' : '') + (D3G.d4 && D3G.d4[i] ? '<span class="at-lv at-lv4">D4 Sparkling</span>' : '') + (r[5] && r[5].length ? '<span class="at-alt">Also: ' + esc(r[5].join(', ')) + '</span>' : '') + '</div>' +
+    '<div class="at-hd">' + (r[6] ? '<span class="at-lv">' + esc(r[6]) + '</span>' : '') + (D3G.d4 && D3G.d4[i] ? '<span class="at-lv at-lv4">D4 Sparkling</span>' : '') + (D3G.d5 && D3G.d5[i] ? '<span class="at-lv at-lv4 at-lv5">' + (D3G.d5[i].x ? 'Fortified' : 'D5 Fortified') + '</span>' : '') + (r[5] && r[5].length ? '<span class="at-alt">Also: ' + esc(r[5].join(', ')) + '</span>' : '') + '</div>' +
     homes.map(function (h) { return '<p class="at-home">Classic home of ' + esc(h) + '</p>'; }).join('') +
     sec('Climate', r[7]) + sec('Soil and terroir', r[8]) +
     (r[9] ? '<section class="at-sec"><h3>Main grapes</h3>' + (chips || '<p>' + esc(r[9]) + '</p>') + '</section>' : '') +   // v4.21 pills only (text when no grape is recognized)
-    sec('Wine styles', r[10]) + sec('D3 facts', r[11]) + sec('Benchmark producers', r[12]) + atAgeHTML(i) + atSparkHTML(i) + inside +   // v4.17 map and facts first, then the areas inside
+    sec('Wine styles', r[10]) + sec('D3 facts', r[11]) + sec('Benchmark producers', r[12]) + atAgeHTML(i) + atSparkHTML(i) + atFortHTML(i) + inside +   // v4.17 map and facts first, then the areas inside
     '<section class="at-sec at-you"><h3>Your wines from here</h3>' + (mine.length ? '<div class="at-list">' + mine.map(atWineRow).join('') + '</div>' : '<p class="at-mute">None yet.</p>') + '</section>' +
     (neighbors.length ? '<section class="at-sec"><h3>' + (nest ? 'Also inside ' + esc(D3G.rows[par][4]) : 'Nearby in ' + esc(r[2] || r[1])) + '</h3><div class="at-chips">' + neighbors.slice(0, 24).map(function (j) { return atLink({ t: 'app', i: j }, esc(D3G.rows[j][4]), 'at-chip n'); }).join('') + '</div></section>' : '');
 }
@@ -436,7 +481,7 @@ function atSearchHTML(q) {
 function atBody(p) {
   if (!window.D3G) return '<p class="at-lede">The appellation data is still loading.</p>';
   switch (p.t) {
-    case 'places': return atPlacesHTML(); case 'country': return '<div class="at-top2">' + atMapsHTML(p) + '<div class="at-quals">' + atPyramidHTML(p.c) + atPyr2HTML(p.c) + atSparkCountryHTML(p.c) + atAgeCountryHTML(p.c) + '</div></div>' + atCountryHTML(p.c); case 'region': return atMapsHTML(p) + atRegionHTML(p.c, p.r); case 'app': return atAppMapsHTML(p);
+    case 'places': return atPlacesHTML(); case 'country': return '<div class="at-top2">' + atMapsHTML(p) + '<div class="at-quals">' + atPyramidHTML(p.c) + atPyr2HTML(p.c) + atSparkCountryHTML(p.c) + atAgeCountryHTML(p.c) + atFortCountryHTML(p.c) + '</div></div>' + atCountryHTML(p.c); case 'region': return atMapsHTML(p) + atRegionHTML(p.c, p.r); case 'app': return atAppMapsHTML(p);
     case 'grapes': return atGrapesHTML(); case 'grape': return atGrapeHTML(p.k); case 'making': return atMakingHTML(); case 'topic': return atTopicHTML(p.id);
     default: return atHomeHTML();
   }
@@ -538,4 +583,4 @@ document.addEventListener('click', function (e) {
   if (window.sheet) sheet('cardSheet', false);
   if (!AT.stack.length) atLoad(); AT.stack = [{ t: 'home' }, p]; atSave(); setView('atlas');
 });
-/*build*/(window.__V = window.__V || {})['atlas'] = 'v4.37';
+/*build*/(window.__V = window.__V || {})['atlas'] = 'v4.38';
