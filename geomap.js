@@ -62,15 +62,21 @@ function geoPlan(d, p) {
     var row = D3G.rows[p.i]; c = atCountry(row); mode = 'app'; cur = String(p.i);
     var k0 = function (r) { var k = r[2] && !/^-$/.test(r[2]) ? r[2] : (r[3] || ''); return /^Regional/i.test(k) ? 'Regional appellations' : k; };
     rows = geoRows(c).filter(function (x) { return x.r[1] === row[1] && k0(x.r) === k0(row); });
+    var nest = window.atNested && atNested(c), nkids = nest ? atKids(p.i) : [];
+    if (nest) { var np = atPar(p.i), keep = [p.i].concat(nkids, np >= 0 ? atKids(np) : []); rows = geoRows(c).filter(function (x) { return keep.indexOf(x.i) >= 0; }); }   // v4.16 this area, the areas inside it, its sister areas
     if (d.via[cur]) note = d.via[cur].charAt(0) === '=' ? d.via[cur].slice(1) : 'Shown within ' + d.via[cur] + ', the appellation it belongs to.';
     if (d.mk && d.mk[cur]) note = 'The boundary data has no outline for ' + row[4] + '; the dot marks ' + d.mk[cur][2] + (d.via[cur] && d.via[cur].charAt(0) !== '=' ? ', within ' + d.via[cur] + '.' : '.');
-  } else if (p.t === 'region') { c = p.c; mode = 'region'; rows = geoRows(c).filter(function (x) { return x.r[1] === p.r; }); }
+  } else if (p.t === 'region') {
+    c = p.c; mode = 'region'; rows = geoRows(c).filter(function (x) { return x.r[1] === p.r; });
+    if (window.atNested && atNested(c)) { var T = atRegionTops(c, p.r), kp = T.list.concat(T.root >= 0 ? [T.root] : []); rows = rows.filter(function (x) { return kp.indexOf(x.i) >= 0; }); }   // v4.16 the outermost areas only
+  }
   else { c = p.c; mode = 'country'; rows = []; }
   var have = rows.filter(function (x) { return d.apps[x.i]; }), polysOf = {};
   have.forEach(function (x) { polysOf[x.i] = geoPolys(d.apps[x.i]); });
   // catch-all appellations (Bordeaux, Bourgogne …) sit underneath, dashed, and don't set the frame
   var stand = function (v) { return !!v && (v.charAt(0) !== '=' || /^=Shown as the appellations within/.test(v)); };   // drawn with another area's outline, not its own
-  var wide = function (x) { return (/^Regional/i.test(x.r[2] || '') || stand(d.via[x.i])) && String(x.i) !== cur; };
+  var isKid = function (x) { return mode === 'app' && nest && nkids.indexOf(x.i) >= 0; };
+  var wide = function (x) { return (/^Regional/i.test(x.r[2] || '') || stand(d.via[x.i])) && String(x.i) !== cur && !isKid(x) && !(mode === 'region' && window.atNested && atNested(c) && x.r[4] !== p.r && atPar(x.i) >= 0); };
   // the European data draws grand crus with their village's outline: on a village's page, leave out shapes identical to it
   // dotted places only on their own area's page, or beside their sister places
   if (cur && d.mk) have = have.filter(function (x) { return !d.mk[x.i] || String(x.i) === cur || d.via[x.i] === row[4] || (d.mk[cur] && d.via[x.i] === d.via[cur]); });
@@ -96,10 +102,10 @@ function geoPlan(d, p) {
       var ccx = mk0 ? mk0[0] / 1e4 : (cb0[0] + cb0[2]) / 2, ccy = mk0 ? mk0[1] / 1e4 : (cb0[1] + cb0[3]) / 2;
       var chw = (cb0[2] - cb0[0]) / 2, chh = (cb0[3] - cb0[1]) / 2;
       if (mk0) { chw = Math.min(chw, 0.12); chh = Math.min(chh, 0.09); }
-      var kids = d.mk && have.some(function (x) { return d.mk[x.i] && d.via[x.i] === row[4]; }), reach = kids ? 1.35 : 2.2;   // its own dotted places need room to read
+      var kids = (nest && nkids.length) || (d.mk && have.some(function (x) { return d.mk[x.i] && d.via[x.i] === row[4]; })), reach = kids ? 1.15 : 2.2;   // its own dotted places need room to read
       var hw = Math.max(chw * 1.25, Math.min(Math.max(ccx - frame[0], frame[2] - ccx), Math.max(chw * reach, 0.2)));
       var hh = Math.max(chh * 1.25, Math.min(Math.max(ccy - frame[1], frame[3] - ccy), Math.max(chh * reach, 0.15)));
-      if (!mk0) {                                // v4.15 reach out until a few neighbors from the region are in view (Clare Valley, remote GIs)
+      if (!mk0 && !kids) {                       // v4.15 reach out until a few neighbors from the region are in view (Clare Valley, remote GIs)
         var kc = Math.cos(ccy * Math.PI / 180), ds = [];
         geoRows(c).forEach(function (x) {
           if (String(x.i) === cur || x.r[1] !== row[1] || !d.apps[x.i] || (d.mk && d.mk[x.i]) || stand(d.via[x.i]) || /^Regional/i.test(x.r[2] || '')) return;
@@ -117,11 +123,12 @@ function geoPlan(d, p) {
   var kx = Math.cos(((frame[1] + frame[3]) / 2) * Math.PI / 180), minDeg = 0.23, fw = (frame[2] - frame[0]) * kx, fh = frame[3] - frame[1];
   if (fw < minDeg) { var gx = (minDeg - fw) / kx / 2; frame[0] -= gx; frame[2] += gx; fw = minDeg; }
   if (fh < minDeg * 0.7) { var gy = (minDeg * 0.7 - fh) / 2; frame[1] -= gy; frame[3] += gy; fh = minDeg * 0.7; }
-  if (mode === 'app') {                           // neighbors from the rest of the region, for context (never move the frame)
+  if (mode === 'app' && !nest) {                  // neighbors from the rest of the region, for context (never move the frame)
     var inF = function (b) { return b[0] < frame[2] && b[2] > frame[0] && b[1] < frame[3] && b[3] > frame[1]; };
     var covers = function (b) { return b[0] <= frame[0] && b[2] >= frame[2] && b[1] <= frame[1] && b[3] >= frame[3]; };
     var seen = have.map(function (x) { return d.apps[x.i]; });
     geoRows(c).forEach(function (x) {
+      if (nest && (function (j) { for (var n = 0; n < 9 && j >= 0; n++) { j = atPar(j); if (j === p.i) return true; } return false; })(x.i)) return;
       if (x.r[1] !== row[1] || polysOf[x.i] || !d.apps[x.i] || (d.mk && d.mk[x.i]) || stand(d.via[x.i]) || /^Regional/i.test(x.r[2] || '') || seen.indexOf(d.apps[x.i]) >= 0) return;
       var pp = geoPolys(d.apps[x.i]), b = geoBox(pp); if (!inF(b) || covers(b)) return;
       seen.push(d.apps[x.i]); polysOf[x.i] = pp; x.nb = 1; have.push(x);
@@ -137,7 +144,7 @@ function geoPlan(d, p) {
     have.forEach(function (y) { if (y !== x && d.lp[y.i] && (d.ar[y.i] || 0) < (d.ar[x.i] || 0) && geoInside([d.lp[y.i][0] / 1e4, d.lp[y.i][1] / 1e4], polysOf[x.i])) n++; });
     if (n >= 2) umb[x.i] = 1;
   });
-  var kidsOf = {}; if (cur && d.mk) have.forEach(function (x) { if (d.mk[x.i] && String(x.i) !== cur && d.via[x.i] === D3G.rows[+cur][4]) kidsOf[x.i] = 1; });
+  var kidsOf = {}; if (cur) have.forEach(function (x) { if (String(x.i) !== cur && ((d.mk && d.mk[x.i] && d.via[x.i] === D3G.rows[+cur][4]) || isKid(x))) kidsOf[x.i] = 1; });
   return { kids: kidsOf, nk: Object.keys(kidsOf).length, c: c, mode: mode, cur: cur, have: have, polysOf: polysOf, wide: wide, umb: umb, frame: frame, note: note, tones: tones, keyOf: keyOf,
     aspect: Math.max(0.62, Math.min(1.25, fh / fw * 1.12)) };
 }
@@ -185,7 +192,9 @@ function geoSVG(d, pl, W, H, zoom, card) {
       if (far && !isCur && !tp) return;                                       // state-wide view: only the umbrellas and the famous
       if (v[0] < 0 || v[1] < 0 || v[0] > W || v[1] > H || (pl.wide(x) && !isCur && !m && !(far && tp))) return;
       var bb = geoBox(polysOf[x.i]), a = P([bb[0], bb[3]]), b2 = P([bb[2], bb[1]]);
-      labels.push({ x: v, t: x.r[4], cls: isCur ? 'gm-lc' : 'gm-l' + (pl.umb[x.i] ? ' gm-lu' : ''), f: isCur ? fsC : fsA, pri: isCur ? 1e9 : far && tp ? 5e6 + tp * 1e5 : (pl.kids[x.i] ? 3e6 : pl.umb[x.i] ? 0 : 1e6) + Math.max(b2[0] - a[0], b2[1] - a[1]), must: isCur, nudge: !pl.umb[x.i] || (far && tp), dot: !!m, poly: !isCur && !m ? polysOf[x.i] : null });
+      var kdot = pl.kids[x.i] && !m && Math.max(b2[0] - a[0], b2[1] - a[1]) < 70;   // v4.16 a small area inside this one: a dot on it, its name beside
+      if (kdot) { var lpk = d.lp[x.i] ? P([d.lp[x.i][0] / 1e4, d.lp[x.i][1] / 1e4]) : v; v = lpk; s += '<circle class="gm-dot kid" cx="' + v[0].toFixed(1) + '" cy="' + v[1].toFixed(1) + '" r="3.6" data-geo="' + x.i + '"/>'; dots.push([v[0] - 5, v[1] - 5, 10, 10]); }
+      labels.push({ x: v, t: x.r[4], cls: isCur ? 'gm-lc' : 'gm-l' + (pl.umb[x.i] ? ' gm-lu' : ''), f: isCur ? fsC : fsA, pri: isCur ? 1e9 : far && tp ? 5e6 + tp * 1e5 : (pl.kids[x.i] ? 3e6 + tp * 1e5 : pl.umb[x.i] ? 0 : 1e6) + Math.max(b2[0] - a[0], b2[1] - a[1]), must: isCur, nudge: !pl.umb[x.i] || (far && tp), dot: !!m || kdot, poly: !isCur && !m && !kdot ? polysOf[x.i] : null });
     });
   }
   // place labels, most important first; nudge ones that must show, drop others that would collide
@@ -209,7 +218,7 @@ function geoSVG(d, pl, W, H, zoom, card) {
     s += (ct[3] ? '<rect class="gm-city cap" x="' + (v[0] - 3.6).toFixed(1) + '" y="' + (v[1] - 3.6).toFixed(1) + '" width="7.2" height="7.2"/>' : '<circle class="gm-city" cx="' + v[0].toFixed(1) + '" cy="' + v[1].toFixed(1) + '" r="2.8"/>') +
       '<text class="gm-ct' + (ct[3] ? ' cap' : '') + '" x="' + (r[0] + w / 2).toFixed(1) + '" y="' + (r[1] + h * 0.76).toFixed(1) + '" font-size="' + f + '">' + esc(ct[2]) + '</text>';
   }); };
-  placeCities(Math.min(cityMax, mode === 'country' ? 1 : 3));   // the biggest cities first, so the wine names make room for them
+  placeCities(Math.min(cityMax, pl.nk ? 0 : mode === 'country' ? 1 : 3));   // the biggest cities first, so the wine names make room for them
   labels = labels.filter(function (L) { return L.x[0] >= 0 && L.x[1] >= 0 && L.x[0] <= W && L.x[1] <= H; });   // nothing for places off the map
   labels.sort(function (a, b) { return (b.must ? 1 : 0) - (a.must ? 1 : 0) || (b.pri || 0) - (a.pri || 0); }).forEach(function (L) {
     var w = L.t.length * L.f * 0.58 + 4, h = L.f * 1.3, cx = L.x[0], cy = L.x[1], tries = L.dot ? [[w / 2 + 9, 0], [-w / 2 - 9, 0], [0, -h * 0.9], [0, h * 0.9]] : L.must ? [[0, 0], [0, -h], [0, h], [w * 0.35, 0], [-w * 0.35, 0], [0, -2 * h], [0, 2 * h]] : L.nudge ? [[0, 0], [-w * 0.3, 0], [w * 0.3, 0], [0, -h * 0.8], [0, h * 0.8], [-w * 0.5, 0], [w * 0.5, 0]] : [[0, 0]], r = null;
@@ -399,4 +408,4 @@ function geoOpen(d, p, title) {
   st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up);
   st.addEventListener('wheel', function (e) { e.preventDefault(); var q = rel(e); zoomAt(S.k * (e.deltaY < 0 ? 1.15 : 1 / 1.15), q.x, q.y); }, { passive: false });
 }
-/*build*/(window.__V = window.__V || {})['geomap'] = 'v4.15';
+/*build*/(window.__V = window.__V || {})['geomap'] = 'v4.16';

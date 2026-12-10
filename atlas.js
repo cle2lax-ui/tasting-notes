@@ -145,9 +145,47 @@ function atCountryHTML(c) {
   return '<p class="at-lede">' + regs.length + ' region' + (regs.length === 1 ? '' : 's') + ' in your D3 grids.</p><div class="at-list">' +
     regs.map(function (rg) { var t = cov.byR[c + '|' + rg] || 0; return atRowBtn({ t: 'region', c: c, r: rg }, rg, n[rg] + ' appellation' + (n[rg] === 1 ? '' : 's') + (t ? ' · ' + t + ' tasted' : '')); }).join('') + '</div>';
 }
+/* v4.16 nesting: in the USA, Australia and South Africa each appellation knows the one it sits inside (D3G.nest) */
+var AT_KIDS = null;
+function atNested(c) { return !!(window.D3G && D3G.nest) && (c === 'USA' || c === 'Australia' || c === 'South Africa'); }
+function atPar(i) { var p = window.D3G && D3G.nest ? D3G.nest[i] : undefined; return p === undefined ? -1 : p; }
+function atKids(i) {
+  if (!AT_KIDS) { AT_KIDS = {}; Object.keys((window.D3G && D3G.nest) || {}).forEach(function (k) { var p = D3G.nest[k]; (AT_KIDS[p] = AT_KIDS[p] || []).push(+k); }); }
+  return (AT_KIDS[i] || []).slice().sort(function (a, b) { return D3G.rows[a][4].localeCompare(D3G.rows[b][4]); });
+}
+function atAllKids(i, n) { n = n || 0; if (n > 8) return 0; return atKids(i).reduce(function (t, j) { return t + 1 + atAllKids(j, n + 1); }, 0); }
+function atAncestors(i) {                                       // up the nest, staying inside the D3 region; a root named like the region is the region page itself
+  var r = D3G.rows[i], out = [], p = atPar(i), n = 0;
+  while (p >= 0 && n++ < 8 && D3G.rows[p][1] === r[1]) { if (D3G.rows[p][4] !== r[1]) out.unshift(p); p = atPar(p); }
+  return out;
+}
+function atRegionTops(c, rg) {                                  // what a region page lists: its outermost areas (the root's areas when one root covers it all)
+  var tops = [];
+  atRows().forEach(function (r, i) { if (atCountry(r) !== c || r[1] !== rg) return; var p = atPar(i); if (p < 0 || D3G.rows[p][1] !== rg) tops.push(i); });
+  var root = tops.length === 1 && atKids(tops[0]).length ? tops[0] : -1;
+  if (root < 0) tops.forEach(function (i) { if (D3G.rows[i][4] === rg && atKids(i).length) root = i; });
+  var list = tops.filter(function (i) { return i !== root; });
+  if (root >= 0) atKids(root).forEach(function (j) { if (D3G.rows[j][1] === rg && list.indexOf(j) < 0) list.push(j); });
+  return { root: root, list: list };
+}
+function atNestRow(i, mine) {
+  var r = D3G.rows[i], k = atAllKids(i);
+  return atRowBtn({ t: 'app', i: i }, r[4], [r[6], k ? k + ' appellation' + (k === 1 ? '' : 's') + ' inside' : ''].filter(Boolean).join(' · '), mine && mine[i] ? '<span class="at-mine">' + mine[i] + ' tasted</span>' : '');
+}
 function atRegionHTML(c, rg) {
   var groups = {}, order = [], mine = {};
   (window.ALL || []).forEach(function (w) { if (w.aRegion && window.d3RowOf) { var i = d3RowOf(w); if (i >= 0) mine[i] = (mine[i] || 0) + 1; } });
+  if (atNested(c)) {
+    var T = atRegionTops(c, rg);
+    return (T.root >= 0 ? '<h3 class="at-h">The whole region</h3><div class="at-list">' + atNestRow(T.root, mine) + '</div><h3 class="at-h">Inside ' + esc(D3G.rows[T.root][4]) + '</h3>' : '') +
+      (function () {                             // areas whose parent lies in another D3 region (Australian zones) are grouped under it
+        var by = {}, ord = [];
+        T.list.forEach(function (i) { var q = T.root >= 0 ? -1 : atPar(i); if (!(q in by)) { by[q] = []; ord.push(q); } by[q].push(i); });
+        return ord.map(function (q) {
+          return (q >= 0 && ord.length > 1 ? '<h3 class="at-h">' + atLink({ t: 'app', i: q }, esc(D3G.rows[q][4]) + ' ›', 'at-hl') + '</h3>' : '') + '<div class="at-list">' + by[q].map(function (i) { return atNestRow(i, mine); }).join('') + '</div>';
+        }).join('');
+      })();
+  }
   atRows().forEach(function (r, i) { if (atCountry(r) !== c || r[1] !== rg) return; var k = r[2] || ''; if (!(k in groups)) { groups[k] = []; order.push(k); } groups[k].push(i); });
   return order.map(function (k) {
     return (k ? '<h3 class="at-h">' + esc(k) + '</h3>' : (order.length > 1 ? '<h3 class="at-h">' + esc(rg) + '</h3>' : '')) + '<div class="at-list">' + groups[k].map(function (i) {
@@ -159,18 +197,22 @@ function atRegionHTML(c, rg) {
 function atAppHTML(i) {
   var r = D3G.rows[i]; if (!r) return '<p class="at-lede">Not found.</p>';
   var c = atCountry(r), homes = atHome(i), mine = atMyWinesAt(i), gk = atRowGrapes(i);
-  var path = [r[2], r[3]].filter(Boolean).map(function (x) { return '<span>' + esc(x) + '</span>'; }).join(' <i>›</i> ');
+  var nest = atNested(c), par = nest ? atPar(i) : -1, kids = nest ? atKids(i) : [];
+  var path = nest ? (par >= 0 ? '<span>Inside ' + atLink({ t: 'app', i: par }, esc(D3G.rows[par][4]), 'at-in') + '</span>' : '') : [r[2], r[3]].filter(Boolean).map(function (x) { return '<span>' + esc(x) + '</span>'; }).join(' <i>›</i> ');
   var sec = function (t, v) { return v ? '<section class="at-sec"><h3>' + t + '</h3><p>' + esc(v) + '</p></section>' : ''; };
   var chips = gk.length ? '<div class="at-chips">' + gk.map(function (k) { var g = atGrape(k); var nm = g ? g.n : (window.gName ? gName(k) : k); return g ? atLink({ t: 'grape', k: g.k }, esc(nm), 'at-chip ' + g.c) : '<span class="at-chip">' + esc(nm) + '</span>'; }).join('') + '</div>' : '';
   var neighbors = []; atRows().forEach(function (x, j) { if (j !== i && atCountry(x) === c && x[1] === r[1] && (x[2] || '') === (r[2] || '')) neighbors.push(j); });
+  if (nest) neighbors = par >= 0 ? atKids(par).filter(function (j) { return j !== i; }) : [];
+  var mineAll = {}; (window.ALL || []).forEach(function (w) { if (w.aRegion && window.d3RowOf) { var x = d3RowOf(w); if (x >= 0) mineAll[x] = (mineAll[x] || 0) + 1; } });
+  var inside = kids.length ? '<section class="at-sec at-kids"><h3>Inside ' + esc(r[4]) + '</h3><div class="at-list">' + kids.map(function (j) { return atNestRow(j, mineAll); }).join('') + '</div></section>' : '';
   return (path ? '<div class="at-path">' + path + '</div>' : '') +
     '<div class="at-hd">' + (r[6] ? '<span class="at-lv">' + esc(r[6]) + '</span>' : '') + (r[5] && r[5].length ? '<span class="at-alt">Also: ' + esc(r[5].join(', ')) + '</span>' : '') + '</div>' +
     homes.map(function (h) { return '<p class="at-home">Classic home of ' + esc(h) + '</p>'; }).join('') +
-    sec('Climate', r[7]) + sec('Soil and terroir', r[8]) +
+    inside + sec('Climate', r[7]) + sec('Soil and terroir', r[8]) +
     (r[9] ? '<section class="at-sec"><h3>Main grapes</h3><p>' + esc(r[9]) + '</p>' + chips + '</section>' : '') +
     sec('Wine styles', r[10]) + sec('D3 facts', r[11]) + sec('Benchmark producers', r[12]) +
     '<section class="at-sec at-you"><h3>Your wines from here</h3>' + (mine.length ? '<div class="at-list">' + mine.map(atWineRow).join('') + '</div>' : '<p class="at-mute">None yet.</p>') + '</section>' +
-    (neighbors.length ? '<section class="at-sec"><h3>Nearby in ' + esc(r[2] || r[1]) + '</h3><div class="at-chips">' + neighbors.slice(0, 24).map(function (j) { return atLink({ t: 'app', i: j }, esc(D3G.rows[j][4]), 'at-chip n'); }).join('') + '</div></section>' : '');
+    (neighbors.length ? '<section class="at-sec"><h3>' + (nest ? 'Also inside ' + esc(D3G.rows[par][4]) : 'Nearby in ' + esc(r[2] || r[1])) + '</h3><div class="at-chips">' + neighbors.slice(0, 24).map(function (j) { return atLink({ t: 'app', i: j }, esc(D3G.rows[j][4]), 'at-chip n'); }).join('') + '</div></section>' : '');
 }
 function atWineRow(w) {
   return '<button type="button" class="at-a at-row at-wine" data-atw="' + esc(w.id) + '"><span class="at-rt"><b>' + esc(w.producer || w.aGrape || 'Wine ' + w.wineNo) + '</b><small>' + esc([w.aGrape, w.aVintage, w.dateLabel || w.ymd].filter(Boolean).join(' · ')) + '</small></span>' + (w.quality ? '<em>' + esc(w.quality) + '</em>' : '') + '<i aria-hidden="true">›</i></button>';
@@ -261,7 +303,7 @@ function atTrail(p) {
   if (p.t === 'places' || p.t === 'country' || p.t === 'region' || p.t === 'app') t.push({ t: 'places' });
   if (p.t === 'country' || p.t === 'region') t.push({ t: 'country', c: p.c });
   if (p.t === 'region') t.push({ t: 'region', c: p.c, r: p.r });
-  if (p.t === 'app') { var r = D3G.rows[p.i]; if (r) { var c = atCountry(r); t.push({ t: 'country', c: c }); t.push({ t: 'region', c: c, r: r[1] }); } }
+  if (p.t === 'app') { var r = D3G.rows[p.i]; if (r) { var c = atCountry(r); t.push({ t: 'country', c: c }); t.push({ t: 'region', c: c, r: r[1] }); if (atNested(c)) atAncestors(p.i).forEach(function (j) { t.push({ t: 'app', i: j }); }); } }
   if (p.t === 'grapes' || p.t === 'grape') t.push({ t: 'grapes' });
   if (p.t === 'making' || p.t === 'topic') t.push({ t: 'making' });
   if (p.t === 'app' || p.t === 'grape' || p.t === 'topic' || p.t === 'search') t.push(p);
@@ -345,4 +387,4 @@ document.addEventListener('click', function (e) {
   if (window.sheet) sheet('cardSheet', false);
   if (!AT.stack.length) atLoad(); AT.stack = [{ t: 'home' }, p]; atSave(); setView('atlas');
 });
-/*build*/(window.__V = window.__V || {})['atlas'] = 'v4.15';
+/*build*/(window.__V = window.__V || {})['atlas'] = 'v4.16';

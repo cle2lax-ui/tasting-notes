@@ -1526,7 +1526,7 @@ body[data-view="atlas"] #atView{display:block}
 .at-lede{font-size:16px;line-height:1.5;color:var(--ink-2);margin:0 0 14px}
 .at-tools{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.at-tools .seg{flex:1 1 260px}
 .at-path{font-size:13.5px;color:var(--muted);margin:-6px 0 10px;display:flex;flex-wrap:wrap;align-items:center;gap:4px}
-.at-path i{font-style:normal;color:var(--faint)}.at-crumb{color:var(--sig);font-weight:600}
+.at-path i{font-style:normal;color:var(--faint)}.at-h .at-hl{border:0;background:none;padding:0;font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer}.at-path .at-in{border:0;background:none;padding:0;color:var(--sig);font-weight:600;font-size:inherit;text-decoration:underline;text-underline-offset:2px}.at-crumb{color:var(--sig);font-weight:600}
 .at-hd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
 .at-lv,.at-col{font-size:12px;font-weight:700;letter-spacing:.04em;padding:3px 10px;border-radius:10px;background:var(--sig-tint);color:var(--sig)}
 .at-col.w{background:var(--gold-tint);color:var(--gold-ink)}
@@ -1651,7 +1651,7 @@ body[data-view="atlas"] #atView{display:block}
 .gmap .gm-app.umb{fill-opacity:.45;stroke-dasharray:4 2.5}
 .gmap .gm-lu{fill:#7A6A55;font-weight:500;font-style:italic}
 .gmap .gm-app.curarea{fill:#E7C9CF;fill-opacity:.75;stroke:#7A1F3D;stroke-width:1.2}
-.gmap .gm-dot{fill:#7A1F3D;stroke:#fff;stroke-width:1.6;cursor:pointer}.gmap .gm-dot.cur{fill:#5A1229;stroke-width:2.2}
+.gmap .gm-dot{fill:#7A1F3D;stroke:#fff;stroke-width:1.6;cursor:pointer}.gmap .gm-dot.kid{fill:#fff;stroke:#7A1F3D;stroke-width:1.8}.gmap .gm-dot.cur{fill:#5A1229;stroke-width:2.2}
 .gmap .gm-app.cur{fill:#7A1F3D;fill-opacity:.92;stroke:#4D0F25;stroke-width:1.3}
 .gmap text{font-family:Archivo,system-ui,sans-serif;text-anchor:middle;paint-order:stroke;stroke:#FAF7F1;stroke-width:3.2px;stroke-linejoin:round;pointer-events:none}
 .gmap .gm-l{fill:#5B4A35;font-weight:600}
@@ -1824,7 +1824,7 @@ body[data-view="atlas"] #atView{display:block}
     <h3 class="eyebrow">Appearance</h3>
     <div class="thrRow"><span>Light or Dark</span><div class="seg" id="themeSeg"><button type="button" class="opt" data-t="auto">Automatic</button><button type="button" class="opt" data-t="light">Light</button><button type="button" class="opt" data-t="dark">Dark</button></div></div><p class="about" style="margin:8px 2px 0">Automatic follows your iPhone, iPad or computer setting.</p>
   </section>
-  <p class="about" style="margin:18px 4px 0">Tasting Notes v4.15. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
+  <p class="about" style="margin:18px 4px 0">Tasting Notes v4.16. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
 </div></div>
 
 <div class="welcome" id="welcome" role="dialog" aria-labelledby="wTitle"><div class="wc">
@@ -1860,18 +1860,18 @@ body[data-view="atlas"] #atView{display:block}
 <div class="toast" id="toast"></div>
 <datalist id="dl-event"></datalist><datalist id="dl-grape"></datalist><datalist id="dl-country"></datalist><datalist id="dl-region"></datalist>
 
-<script>var BUILD = 'v4.15';</script>
-<script src="logic.js?v=4.15"></script>
-<script src="store.js?v=4.15"></script>
-<script src="google.js?v=4.15"></script>
-<script src="lexicon.js?v=4.15"></script>
-<script src="d3data.js?v=4.15"></script>
-<script src="app.js?v=4.15"></script>
-<script src="app2.js?v=4.15"></script>
-<script src="dash.js?v=4.15"></script>
-<script src="atlasdata.js?v=4.15"></script>
-<script src="atlas.js?v=4.15"></script>
-<script src="geomap.js?v=4.15"></script>
+<script>var BUILD = 'v4.16';</script>
+<script src="logic.js?v=4.16"></script>
+<script src="store.js?v=4.16"></script>
+<script src="google.js?v=4.16"></script>
+<script src="lexicon.js?v=4.16"></script>
+<script src="d3data.js?v=4.16"></script>
+<script src="app.js?v=4.16"></script>
+<script src="app2.js?v=4.16"></script>
+<script src="dash.js?v=4.16"></script>
+<script src="atlasdata.js?v=4.16"></script>
+<script src="atlas.js?v=4.16"></script>
+<script src="geomap.js?v=4.16"></script>
 <script>
 function openSettings(){ Sync.preload(); paintGoogle(); paintThemeSeg(); $('settings').classList.add('show'); }
 document.addEventListener('click', function(e){ if (e.target.closest('.opensettings')) { e.preventDefault(); openSettings(); } });
