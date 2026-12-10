@@ -4,13 +4,13 @@
    One small file per country (geo/FR.json …), fetched the first time it's needed and kept offline. */
 "use strict";
 
-var GEO_SRC = { USA: 'UC Davis AVA Project', Australia: 'Wine Australia', 'New Zealand': 'IPONZ GI register', Chile: 'Decree 464 comunas (geoBoundaries)',
+var GEO_SRC = { 'England and Wales': 'Natural Earth counties', USA: 'UC Davis AVA Project', Australia: 'Wine Australia', 'New Zealand': 'IPONZ GI register', Chile: 'Decree 464 comunas (geoBoundaries)',
   Argentina: 'INV departments (geoBoundaries)', 'South Africa': 'municipalities (geoBoundaries)', Canada: 'census subdivisions (geoBoundaries)', China: 'Natural Earth provinces' };
 // v4.15 zoomed-out views name only the big umbrella areas and a few famous ones (higher = first)
 var GEO_TOP = { USA: { 'North Coast': 9, 'Central Coast': 9, 'South Coast': 9, 'Sierra Foothills': 9, 'Central Valley': 9, 'Napa Valley': 6, 'Sonoma County': 6, 'Lodi': 5, 'Paso Robles': 5,
   'Mendocino': 4, 'Santa Cruz Mountains': 4, 'Monterey': 4, 'Sta. Rita Hills': 3, 'Santa Ynez Valley': 3, 'Livermore Valley': 3, 'Willamette Valley': 8, 'Columbia Valley': 8, 'Walla Walla Valley': 5,
   'Yakima Valley': 5, 'Southern Oregon': 6, 'Finger Lakes': 8, 'Long Island': 6, 'Hudson River Region': 4 } };
-var GEO_CC = { 'New Zealand':'NZ', Australia: 'AU', Chile: 'CL', Argentina: 'AR', 'South Africa': 'ZA', Canada: 'CA', China: 'CN', France: 'FR', Italy: 'IT', Spain: 'ES', Portugal: 'PT', Germany: 'DE', Austria: 'AT', Greece: 'GR', Hungary: 'HU', USA: 'US' };
+var GEO_CC = { 'England and Wales': 'GB', 'New Zealand':'NZ', Australia: 'AU', Chile: 'CL', Argentina: 'AR', 'South Africa': 'ZA', Canada: 'CA', China: 'CN', France: 'FR', Italy: 'IT', Spain: 'ES', Portugal: 'PT', Germany: 'DE', Austria: 'AT', Greece: 'GR', Hungary: 'HU', USA: 'US' };
 var GEO = {}, GEO_P = {};
 function geoLoad(c) {
   var k = GEO_CC[c]; if (!k) return Promise.resolve(null);
@@ -72,6 +72,8 @@ function geoPlan(d, p) {
   }
   else { c = p.c; mode = 'country'; rows = []; }
   var have = rows.filter(function (x) { return d.apps[x.i]; }), polysOf = {};
+  if (mode === 'region') have = have.filter(function (x) { return x.r[6] !== 'Grand cru village'; });   // the 17 grand crus show on the Champagne and subregion pages
+  if (mode === 'region') { var seenA = []; have = have.filter(function (x) { if (seenA.indexOf(d.apps[x.i]) >= 0 && !(d.mk && d.mk[x.i])) return false; seenA.push(d.apps[x.i]); return true; }); }   // v4.30 one shape drawn once (Coteaux Champenois = Champagne)
   have.forEach(function (x) { polysOf[x.i] = geoPolys(d.apps[x.i]); });
   // catch-all appellations (Bordeaux, Bourgogne …) sit underneath, dashed, and don't set the frame
   var stand = function (v) { return !!v && (v.charAt(0) !== '=' || /^=Shown as the appellations within/.test(v)); };   // drawn with another area's outline, not its own
@@ -194,7 +196,7 @@ function geoSVG(d, pl, W, H, zoom, card) {
       var bb = geoBox(polysOf[x.i]), a = P([bb[0], bb[3]]), b2 = P([bb[2], bb[1]]);
       var kdot = pl.kids[x.i] && !m && Math.max(b2[0] - a[0], b2[1] - a[1]) < 70;   // v4.16 a small area inside this one: a dot on it, its name beside
       if (kdot) { var lpk = d.lp[x.i] ? P([d.lp[x.i][0] / 1e4, d.lp[x.i][1] / 1e4]) : v; v = lpk; s += '<circle class="gm-dot kid" cx="' + v[0].toFixed(1) + '" cy="' + v[1].toFixed(1) + '" r="3.6" data-geo="' + x.i + '"/>'; dots.push([v[0] - 5, v[1] - 5, 10, 10]); }
-      labels.push({ x: v, t: x.r[4], cls: isCur ? 'gm-lc' : 'gm-l' + (pl.umb[x.i] ? ' gm-lu' : ''), f: isCur ? fsC : fsA, pri: isCur ? 1e9 : far && tp ? 5e6 + tp * 1e5 : (pl.kids[x.i] ? 3e6 + tp * 1e5 : pl.umb[x.i] ? 0 : 1e6) + Math.max(b2[0] - a[0], b2[1] - a[1]), must: isCur, nudge: !pl.umb[x.i] || (far && tp), dot: !!m || kdot, poly: !isCur && !m && !kdot ? polysOf[x.i] : null });
+      labels.push({ x: v, t: x.r[4], cls: isCur ? 'gm-lc' : 'gm-l' + (pl.umb[x.i] ? ' gm-lu' : ''), f: isCur ? fsC : fsA, pri: isCur ? 1e9 : far && tp ? 5e6 + tp * 1e5 : (pl.kids[x.i] ? 3e6 + tp * 1e5 : pl.umb[x.i] ? 0 : 1e6) + (x.r[6] === 'Subregion' ? 2e5 : 0) + Math.max(b2[0] - a[0], b2[1] - a[1]), must: isCur, nudge: !pl.umb[x.i] || (far && tp), dot: !!m || kdot, poly: !isCur && !m && !kdot ? polysOf[x.i] : null });
     });
   }
   // place labels, most important first; nudge ones that must show, drop others that would collide
@@ -430,4 +432,4 @@ function geoOpen(d, p, title) {
   st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up);
   st.addEventListener('wheel', function (e) { e.preventDefault(); var q = rel(e); zoomAt(S.k * (e.deltaY < 0 ? 1.15 : 1 / 1.15), q.x, q.y); }, { passive: false });
 }
-/*build*/(window.__V = window.__V || {})['geomap'] = 'v4.29';
+/*build*/(window.__V = window.__V || {})['geomap'] = 'v4.30';

@@ -125,7 +125,7 @@ function atHomeHTML() {
     (last ? '<p class="at-k">Continue where you left off</p>' + atRowBtn(last, atTitle(last), { places: 'Places', grapes: 'Grapes', making: 'Winemaking', country: 'Country', region: 'Region', app: 'Appellation', grape: 'Grape', topic: 'Winemaking', search: 'Search' }[last.t] || '') : '') +
     (tr ? '<p class="at-k">Today’s appellation</p>' + atLink({ t: 'app', i: ti }, '<b>' + esc(tr[4]) + '</b><small>' + esc([tr[2] || tr[1], atCountry(tr)].filter(Boolean).join(' · ')) + '</small><span class="at-today-f">' + esc(String(tr[11] || tr[7] || '').split(/;\s*/)[0]) + '</span>', 'at-today') : '') +
     atWeekHTML() +
-    '<p class="at-src">Places from your WSET D3 grids. Grape profiles and winemaking notes written for this app and checked against the D1, D3, D4 and D5 study texts.</p>';
+    '<p class="at-src">Places from your WSET D3 grids and the D4 sparkling guide. Grape profiles and winemaking notes written for this app and checked against the D1, D3, D4 and D5 study texts.</p>';
 }
 /* v4.09 grape of the week: a new profile every Monday, the same one all week */
 function atWeekGrape() {
@@ -152,6 +152,7 @@ var AT_PYR = {
   France: [['PDO', ['AOC / AOP']], ['PGI', ['IGP (Vin de Pays)']], ['No GI', ['Vin de France']]],
   Italy: [['PDO', ['DOCG', 'DOC']], ['PGI', ['IGT / IGP']], ['No GI', ['Vino']]],
   Spain: [['PDO', ['Vino de Pago', 'DOCa / DOQ', 'DO', 'Vino de Calidad (VC)']], ['PGI', ['Vino de la Tierra']], ['No GI', ['Vino']]],
+  'England and Wales': [['PDO', ['Sussex PDO', 'English or Welsh Quality Sparkling Wine PDO']], ['PGI', ['English or Welsh Regional Wine PGI']], ['No GI', ['UK wine']]],
   Portugal: [['PDO', ['DOC / DOP']], ['PGI', ['Vinho Regional (IGP)']], ['No GI', ['Vinho']]],
   Germany: [['PDO', ['Prädikatswein', 'Qualitätswein']], ['PGI', ['Landwein']], ['No GI', ['Deutscher Wein']]],
   Austria: [['PDO', ['DAC', 'Prädikatswein', 'Qualitätswein']], ['PGI', ['Landwein']], ['No GI', ['Wein aus Österreich']]],
@@ -178,19 +179,41 @@ var AT_NEST = {
 };
 var AT_PYR2 = { Germany: { t: 'Prädikat levels', note: 'Graded by the grapes’ minimum must weight (°Oechsle) at harvest, not by sweetness: Kabinett, Spätlese and Auslese can be trocken. Exact minimums vary by region and grape.',
   b: [['Trockenbeerenauslese', 'Shriveled botrytized berries'], ['Beerenauslese · Eiswein', 'Botrytized berries · frozen grapes'], ['Auslese', 'Selected very ripe bunches'], ['Spätlese', 'Late harvest'], ['Kabinett', 'Lightest, fully ripe']] } };
-function atPyr2HTML(c) {                                         // v4.23 the Prädikat ladder as a thermometer: riper grapes higher up
-  var Q = AT_PYR2[c]; if (!Q) return '';
-  var N = Q.b.length, bh = 38, H = N * bh, W = 46, cx = 17, tw = 12, bulb = 13, top = bh / 2 - 6, bot = H - bh / 2;
+function atLadderHTML(title, items, cap, note) {                   // v4.30 a thermometer ladder: top item first
+  var ml = Math.max.apply(null, items.map(function (x) { return String(x[1] || '').length; })), bh = Math.min(76, 38 + 17 * Math.max(0, Math.ceil(ml / 38) - 1));   // room for two- and three-line notes
+  var N = items.length, H = N * bh, W = 46, cx = 17, tw = 12, bulb = 13, top = bh / 2 - 6, uid = 'atTh' + (++AT_LUID);
   var svg = '<svg class="at-pyr at-thermo" viewBox="0 0 ' + W + ' ' + (H + bulb + 6) + '" width="' + W + '" height="' + (H + bulb + 6) + '" aria-hidden="true">' +
-    '<defs><linearGradient id="atTh" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#E7CFC9"/><stop offset=".45" stop-color="#B26A78"/><stop offset="1" stop-color="#5A1229"/></linearGradient></defs>' +
-    '<rect class="th-glass" x="' + (cx - tw / 2 - 2) + '" y="' + (top - 2) + '" width="' + (tw + 4) + '" height="' + (bot - top + 4) + '" rx="' + (tw / 2 + 2) + '"/>' +
+    '<defs><linearGradient id="' + uid + '" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#E7CFC9"/><stop offset=".45" stop-color="#B26A78"/><stop offset="1" stop-color="#5A1229"/></linearGradient></defs>' +
+    '<rect class="th-glass" x="' + (cx - tw / 2 - 2) + '" y="' + (top - 2) + '" width="' + (tw + 4) + '" height="' + (H - top + 4) + '" rx="' + (tw / 2 + 2) + '"/>' +
     '<circle class="th-glass" cx="' + cx + '" cy="' + (H + 2) + '" r="' + (bulb + 2) + '"/>' +
-    '<rect x="' + (cx - tw / 2) + '" y="' + top + '" width="' + tw + '" height="' + (H - top) + '" rx="' + tw / 2 + '" fill="url(#atTh)"/>' +
+    '<rect x="' + (cx - tw / 2) + '" y="' + top + '" width="' + tw + '" height="' + (H - top) + '" rx="' + tw / 2 + '" fill="url(#' + uid + ')"/>' +
     '<circle cx="' + cx + '" cy="' + (H + 2) + '" r="' + bulb + '" fill="#E7CFC9"/>';
-  Q.b.forEach(function (x, i) { var y = i * bh + bh / 2; svg += '<line class="th-tick" x1="' + (cx + tw / 2 + 3) + '" x2="' + (W - 2) + '" y1="' + y + '" y2="' + y + '"/>'; });
+  items.forEach(function (x, i) { var y = i * bh + bh / 2; svg += '<line class="th-tick" x1="' + (cx + tw / 2 + 3) + '" x2="' + (W - 2) + '" y1="' + y + '" y2="' + y + '"/>'; });
   svg += '</svg>';
-  return '<section class="at-qual"><h3 class="at-h">' + esc(Q.t) + '</h3><p class="at-thcap">Riper grapes, higher must weight ↑</p><div class="at-pw">' + svg + '<div class="at-pls" style="--bh:' + bh + 'px">' +
-    Q.b.map(function (x) { return '<div class="at-pl at-pl2"><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span></div>'; }).join('') + '</div></div><p class="at-qn">' + esc(Q.note) + '</p></section>';
+  return '<section class="at-qual"><h3 class="at-h">' + esc(title) + '</h3>' + (cap ? '<p class="at-thcap">' + esc(cap) + '</p>' : '') + '<div class="at-pw">' + svg + '<div class="at-pls" style="--bh:' + bh + 'px">' +
+    items.map(function (x) { return '<div class="at-pl at-pl2"><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span></div>'; }).join('') + '</div></div>' + (note ? '<p class="at-qn">' + esc(note) + '</p>' : '') + '</section>';
+}
+var AT_LUID = 0;
+function atPyr2HTML(c) { var Q = AT_PYR2[c]; return Q ? atLadderHTML(Q.t, Q.b, 'Riper grapes, higher must weight ↑', Q.note) : ''; }
+/* v4.30 D4 sparkling panel on an appellation page */
+function atSparkHTML(i) {
+  var X = window.D3G && D3G.d4 && D3G.d4[i]; if (!X) return '';
+  return '<section class="at-sec at-spark"><h3>Sparkling wine <span class="at-src">D4</span></h3><ul class="at-rules">' + X.rules.map(function (r) { var k = r.indexOf(': '); return '<li>' + (k > 0 && k < 28 ? '<b>' + esc(r.slice(0, k)) + '</b> ' + esc(r.slice(k + 2)) : esc(r)) + '</li>'; }).join('') + '</ul>' +
+    (X.tiers ? atLadderHTML(X.tt || 'Quality tiers', X.tiers, 'Higher tiers, stricter rules ↑') : '') + '</section>';
+}
+/* v4.30 country-level sparkling notes */
+var AT_SPARKC = {
+  Germany: ['Sekt: tank method from inexpensive EU base wine; about 90% of output', 'Deutscher Sekt: German grapes only; min 85% of a named variety', 'Deutscher Sekt b.A.: from one of the 13 regions (e.g. Rheingau)', 'Winzersekt: estate grapes, estate bottled, traditional method, min 9 months on lees; often Riesling', 'Perlwein (Secco): semi-sparkling, tank or carbonated; not taxed as sparkling wine'],
+  'South Africa': ['Cap Classique: traditional method, whole-bunch pressing, min 3 bar after disgorgement, min 12 months on lees (producer association rules)', 'Cap Classique Extended Lees Ageing (2022): Chardonnay, Pinot Noir, Meunier only; min 36 months on lees', 'Main sources: Robertson, Stellenbosch, Paarl, Darling, Tulbagh; Simonsig made the first in 1971'],
+  Australia: ['All methods used: traditional (Tasmania, Yarra Valley, Adelaide Hills, alpine Victoria and NSW), transfer, tank, ancestral and carbonation', 'Specialties: sparkling Shiraz (Great Western), sparkling Moscato (Asti method, about 5% abv), King Valley Glera/‘Prosecco’'],
+  'New Zealand': ['Mostly traditional method from Marlborough Chardonnay and Pinot Noir; transfer and tank for larger brands; fruity sparkling Sauvignon Blanc; Gisborne for volume'],
+  Chile: ['About 90% tank method, fruity; traditional method from Chardonnay and Pinot Noir; Casablanca, Leyda, Limarí and Bío Bío are key; Valdivieso is the largest producer'],
+  Argentina: ['Mostly tank method; quality sparkling from high Luján de Cuyo and Uco Valley sites; Seco (up to 11 g/L) is the top style; Chandon has been here since 1959'],
+  USA: ['Traditional method from fog-cooled Anderson Valley, Russian River Valley, Carneros and Santa Barbara; Champagne and Cava houses founded Chandon, Roederer Estate, Domaine Carneros and Gloria Ferrer; Willamette Valley in Oregon']
+};
+function atSparkCountryHTML(c) {
+  var L = AT_SPARKC[c]; if (!L) return '';
+  return '<section class="at-qual at-spark"><h3 class="at-h">Sparkling wine <span class="at-src">D4</span></h3><ul class="at-rules">' + L.map(function (r) { var k = r.indexOf(': '); return '<li>' + (k > 0 && k < 32 ? '<b>' + esc(r.slice(0, k)) + '</b> ' + esc(r.slice(k + 2)) : esc(r)) + '</li>'; }).join('') + '</ul></section>';
 }
 function atPyramidHTML(c) {
   var nz = AT_NEST[c];
@@ -282,11 +305,11 @@ function atAppHTML(i) {
   var mineAll = {}; (window.ALL || []).forEach(function (w) { if (w.aRegion && window.d3RowOf) { var x = d3RowOf(w); if (x >= 0) mineAll[x] = (mineAll[x] || 0) + 1; } });
   var inside = kids.length ? '<section class="at-sec at-kids"><h3>Inside ' + esc(r[4]) + '</h3><div class="at-list">' + kids.map(function (j) { return atNestRow(j, mineAll); }).join('') + '</div></section>' : '';
   return (path ? '<div class="at-path">' + path + '</div>' : '') +
-    '<div class="at-hd">' + (r[6] ? '<span class="at-lv">' + esc(r[6]) + '</span>' : '') + (r[5] && r[5].length ? '<span class="at-alt">Also: ' + esc(r[5].join(', ')) + '</span>' : '') + '</div>' +
+    '<div class="at-hd">' + (r[6] ? '<span class="at-lv">' + esc(r[6]) + '</span>' : '') + (D3G.d4 && D3G.d4[i] ? '<span class="at-lv at-lv4">D4 Sparkling</span>' : '') + (r[5] && r[5].length ? '<span class="at-alt">Also: ' + esc(r[5].join(', ')) + '</span>' : '') + '</div>' +
     homes.map(function (h) { return '<p class="at-home">Classic home of ' + esc(h) + '</p>'; }).join('') +
     sec('Climate', r[7]) + sec('Soil and terroir', r[8]) +
     (r[9] ? '<section class="at-sec"><h3>Main grapes</h3>' + (chips || '<p>' + esc(r[9]) + '</p>') + '</section>' : '') +   // v4.21 pills only (text when no grape is recognized)
-    sec('Wine styles', r[10]) + sec('D3 facts', r[11]) + sec('Benchmark producers', r[12]) + inside +   // v4.17 map and facts first, then the areas inside
+    sec('Wine styles', r[10]) + sec('D3 facts', r[11]) + sec('Benchmark producers', r[12]) + atSparkHTML(i) + inside +   // v4.17 map and facts first, then the areas inside
     '<section class="at-sec at-you"><h3>Your wines from here</h3>' + (mine.length ? '<div class="at-list">' + mine.map(atWineRow).join('') + '</div>' : '<p class="at-mute">None yet.</p>') + '</section>' +
     (neighbors.length ? '<section class="at-sec"><h3>' + (nest ? 'Also inside ' + esc(D3G.rows[par][4]) : 'Nearby in ' + esc(r[2] || r[1])) + '</h3><div class="at-chips">' + neighbors.slice(0, 24).map(function (j) { return atLink({ t: 'app', i: j }, esc(D3G.rows[j][4]), 'at-chip n'); }).join('') + '</div></section>' : '');
 }
@@ -350,7 +373,7 @@ function atTopicHTML(id) {
   var m = atTopic(id); if (!m) return '<p class="at-lede">Not found.</p>';
   var sib = (window.ATLAS_MAKING || []).filter(function (x) { return x.g === m.g && x.id !== m.id; });
   var sec = function (t, v) { return v ? '<section class="at-sec"><h3>' + t + '</h3><p>' + esc(v) + '</p></section>' : ''; };
-  return '<p class="at-k">' + esc(m.g) + '</p><p class="at-lede">' + esc(m.sum) + '</p>' + sec('How it works', m.how) + sec('Effect on the wine', m.effect) + sec('Where you’ll see it', m.where) +
+  return '<p class="at-k">' + esc(m.g) + (m.src ? ' <span class="at-src">' + esc(m.src) + '</span>' : '') + '</p><p class="at-lede">' + esc(m.sum) + '</p>' + sec('How it works', m.how) + sec('Effect on the wine', m.effect) + sec('Where you’ll see it', m.where) +
     (m.terms ? '<section class="at-sec"><h3>Key terms</h3><div class="at-chips">' + m.terms.replace(/\.$/, '').split(/;\s*/).map(function (t) { return '<span class="at-chip t">' + esc(t) + '</span>'; }).join('') + '</div></section>' : '') +
     (sib.length ? '<section class="at-sec"><h3>More on ' + esc(m.g.toLowerCase()) + '</h3><div class="at-list">' + sib.map(function (x) { return atRowBtn({ t: 'topic', id: x.id }, x.t, ''); }).join('') + '</div></section>' : '');
 }
@@ -368,7 +391,7 @@ function atSearchHTML(q) {
 function atBody(p) {
   if (!window.D3G) return '<p class="at-lede">The appellation data is still loading.</p>';
   switch (p.t) {
-    case 'places': return atPlacesHTML(); case 'country': return '<div class="at-top2">' + atMapsHTML(p) + '<div class="at-quals">' + atPyramidHTML(p.c) + atPyr2HTML(p.c) + '</div></div>' + atCountryHTML(p.c); case 'region': return atMapsHTML(p) + atRegionHTML(p.c, p.r); case 'app': return atAppMapsHTML(p);
+    case 'places': return atPlacesHTML(); case 'country': return '<div class="at-top2">' + atMapsHTML(p) + '<div class="at-quals">' + atPyramidHTML(p.c) + atPyr2HTML(p.c) + atSparkCountryHTML(p.c) + '</div></div>' + atCountryHTML(p.c); case 'region': return atMapsHTML(p) + atRegionHTML(p.c, p.r); case 'app': return atAppMapsHTML(p);
     case 'grapes': return atGrapesHTML(); case 'grape': return atGrapeHTML(p.k); case 'making': return atMakingHTML(); case 'topic': return atTopicHTML(p.id);
     default: return atHomeHTML();
   }
@@ -470,4 +493,4 @@ document.addEventListener('click', function (e) {
   if (window.sheet) sheet('cardSheet', false);
   if (!AT.stack.length) atLoad(); AT.stack = [{ t: 'home' }, p]; atSave(); setView('atlas');
 });
-/*build*/(window.__V = window.__V || {})['atlas'] = 'v4.29';
+/*build*/(window.__V = window.__V || {})['atlas'] = 'v4.30';
