@@ -1655,4 +1655,4 @@ function wineListPdf(list, layout, from) {
     return D.output('blob');
   });
 }
-/*build*/(window.__V = window.__V || {})['app2'] = 'v4.11';
+/*build*/(window.__V = window.__V || {})['app2'] = 'v4.12';

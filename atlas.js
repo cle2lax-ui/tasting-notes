@@ -268,7 +268,7 @@ function atTrail(p) {
   return t;
 }
 function atTrailHTML(p) {
-  var t = atTrail(p), last = t.length - 1;
+  var t = atTrail(p).slice(0, -1), last = -1;   // v4.12 the path ends one level up; the big title names this page
   return '<nav class="at-trail" aria-label="Wine Guide path">' + t.map(function (x, n) {
     var label = x.t === 'home' ? '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.2L10 3l7 6.2"/><path d="M5 8v8.5h3.6v-4.8h2.8v4.8H15V8"/></svg>' : esc(atTitle(x));
     return (n ? '<i aria-hidden="true">›</i>' : '') + (n === last ? '<b aria-current="page">' + label + '</b>' : '<button type="button" class="at-a' + (x.t === 'home' ? ' at-th' : '') + '"' + (x.t === 'home' ? ' aria-label="Wine Guide home"' : '') + ' data-atj=\'' + esc(JSON.stringify(x)) + '\'>' + label + '</button>');
@@ -288,16 +288,15 @@ function atRender(fwd) {
   el.innerHTML = '<div class="at-head' + (home ? ' home' : '') + '"><div class="at-bar">' + (home ? '' : atTrailHTML(p) + '<button type="button" class="at-homeb" id="atHome" aria-label="Search the Wine Guide"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg></button>') + '</div>' +
     '<h2 class="at-title' + (p.t === 'grape' ? ' g-' + ((atGrape(p.k) || {}).c || '') : '') + '">' + esc(atTitle(p)) + '</h2></div>' + sub +
     '<div class="at-page' + (fwd === true ? ' fwd' : fwd === false ? ' bck' : '') + '">' + atBody(p) + '</div><div id="atRes"></div>';
-  window.scrollTo(0, 0); atMastH(); atStuck(); atFillMapThumbs(); if (window.geoFill) geoFill();
+  window.scrollTo(0, 0); atMastH(); atStuck(); if (window.geoFill) geoFill();
 }
 /* v4.07 the path and the page's name stay pinned under the top bar while the page scrolls */
 function atMastH() { var m = document.querySelector('.mast'); if (m) document.documentElement.style.setProperty('--masth', m.offsetHeight + 'px'); }
 function atStuck() {
   var h = document.querySelector('#atlas .at-head'); if (!h || h.classList.contains('home')) return;
   var top = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--masth')) || 0;
-  var was = h.classList.contains('stuck'), t = h.querySelector('.at-title'), th = was ? 0 : (t ? t.offsetHeight + 20 : 0);
-  var room = document.documentElement.scrollHeight - innerHeight - (was ? 0 : th);   // a page that only just scrolls keeps its title, so the header never flickers
-  var on = document.body.getAttribute('data-view') === 'atlas' && window.scrollY > (was ? 4 : th) && room > 60;
+  var was = h.classList.contains('stuck');   // v4.12 the title stays in the pinned header, so its height never changes
+  var on = document.body.getAttribute('data-view') === 'atlas' && window.scrollY > 4;
   if (on !== was) h.classList.toggle('stuck', on);
 }
 window.addEventListener('scroll', function () { if (document.body.getAttribute('data-view') === 'atlas') atStuck(); }, { passive: true });
@@ -323,123 +322,12 @@ document.addEventListener('input', function (e) {
     $$('#atlas .at-doors, #atlas .at-k, #atlas .at-today, #atlas .at-src, #atlas .at-page > .at-row').forEach(function (x) { x.style.display = q.trim() ? 'none' : ''; });
   }, 90);
 });
-/* ---------------------------------------------------------------- v4.10 D3 maps (kept on this device)
-   The maps come from Steve's own D3 maps file, added in Settings; they are stored in this device's database
-   and never travel with the app's code. Each map carries rules "Country/Region/Sub" (* = any) that tie it to
-   the D3 grids, so an appellation shows its most detailed map first, then the wider ones. */
-var MAPS_KEY = 'btn-maps-ix', MAP_URL = {};
-function mapsIx() { try { return JSON.parse(localStorage.getItem(MAPS_KEY) || '[]') || []; } catch (e) { return []; } }
-function mapRule(x) { var p = String(x).split('/'); return { c: p[0], r: p[1] || '*', s: p[2] || '*' }; }
-function atMapsFor(p) {
-  var ix = mapsIx(); if (!ix.length || !window.D3G) return [];
-  var c, rg, sb, mode;
-  if (p.t === 'app') { var row = D3G.rows[p.i]; if (!row) return []; c = atCountry(row); rg = row[1]; sb = row[2] || '-'; mode = 'row'; }
-  else if (p.t === 'region') { c = p.c; rg = p.r; mode = 'region'; }
-  else if (p.t === 'country') { c = p.c; mode = 'country'; }
-  else return [];
-  var hits = [];
-  ix.forEach(function (m) {
-    var best = -1;
-    (m.rules || []).forEach(function (x) {
-      var R = mapRule(x), sc = -1; if (R.c !== c) return;
-      if (mode === 'row') { if ((R.r === '*' || R.r === rg) && (R.s === '*' || R.s === sb)) sc = (R.r !== '*') + (R.s !== '*'); }
-      else if (mode === 'region') { if (R.r === rg) sc = R.s === '*' ? 3 : 2; else if (R.r === '*') sc = 1; }
-      else sc = R.r === '*' ? 3 : R.s === '*' ? 2 : 1;
-      if (sc > best) best = sc;
-    });
-    if (best >= 0) hits.push({ m: m, sc: best });
-  });
-  return hits.sort(function (a, b) { return b.sc - a.sc || a.m.pg - b.m.pg; }).map(function (h) { return h.m; });
-}
-function atMapsHTML(p) {
-  var gm = window.geoCardHTML ? geoCardHTML(p) : '';
-  var list = atMapsFor(p); if (!list.length) return gm;
-  return gm + '<section class="at-maps"><div class="at-maps-k"><p class="at-k">' + (list.length === 1 ? 'D3 map' : 'D3 maps') + '</p></div><div class="at-mstrip">' + list.map(function (m) {
-    return '<button type="button" class="at-map" data-atmap="' + esc(m.id) + '" aria-label="Open the map: ' + esc(m.t) + '"><span class="im" data-mth="' + esc(m.id) + '"></span><b>' + esc(m.t) + '</b><small>D3 p. ' + esc(m.pg) + '</small></button>';
-  }).join('') + '</div></section>';
-}
-function atAppMapsHTML(p) { var h = atAppHTML(p.i), mp = atMapsHTML(p); if (!mp) return h; var cut = h.indexOf('<section class="at-sec">'); return cut < 0 ? mp + h : h.slice(0, cut) + mp + h.slice(cut); }   // maps sit just above the climate notes
-function mapUrl(id, which) {
-  var k = id + ':' + which; if (MAP_URL[k]) return Promise.resolve(MAP_URL[k]);
-  return DB.get('maps', id).then(function (r) { if (!r || !r[which]) return null; return (MAP_URL[k] = URL.createObjectURL(r[which])); }).catch(function () { return null; });
-}
-function atFillMapThumbs() {
-  $$('#atlas [data-mth]').forEach(function (el) { mapUrl(el.getAttribute('data-mth'), 'th').then(function (u) { if (u) el.style.backgroundImage = 'url("' + u + '")'; }); });
-}
-/* the map viewer: pinch or double-tap to zoom, drag to move */
-function atOpenMap(id) {
-  var m = mapsIx().filter(function (x) { return x.id === id; })[0]; if (!m) return;
-  var v = document.createElement('div'); v.className = 'mapv'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-label', m.t);
-  v.innerHTML = '<div class="mapv-top"><b>' + esc(m.t) + '<small>WSET D3 Wines of the World, p. ' + esc(m.pg) + ' · for personal study</small></b><button type="button" data-mx>Done</button></div><div class="mapv-st"><img alt="' + esc(m.t) + '"></div><div class="mapv-hint">Pinch or double-tap to zoom · drag to move</div>';
-  document.body.appendChild(v);
-  var st = v.querySelector('.mapv-st'), img = v.querySelector('img'), S = { k: 1, x: 0, y: 0, min: 1 }, P = {}, last = 0, pinch = null;
-  var apply = function () { img.style.transform = 'translate(' + S.x + 'px,' + S.y + 'px) scale(' + S.k + ')'; };
-  var clamp = function () {
-    var W = st.clientWidth, H = st.clientHeight, w = m.w * S.k, h = m.h * S.k;
-    S.x = w <= W ? (W - w) / 2 : Math.min(0, Math.max(W - w, S.x)); S.y = h <= H ? (H - h) / 2 : Math.min(0, Math.max(H - h, S.y));
-  };
-  var fit = function () { S.min = Math.min(st.clientWidth / m.w, st.clientHeight / m.h); S.k = S.min; S.x = 0; S.y = 0; clamp(); apply(); };
-  var zoomAt = function (k, cx, cy) { k = Math.max(S.min, Math.min(S.min * 8, k)); S.x = cx - (cx - S.x) * k / S.k; S.y = cy - (cy - S.y) * k / S.k; S.k = k; clamp(); apply(); };
-  img.style.width = m.w + 'px'; img.style.height = m.h + 'px';
-  mapUrl(id, 'img').then(function (u) { if (u) img.src = u; fit(); });
-  var key = function (e) { if (e.key === 'Escape') close(); };
-  var close = function () { window.removeEventListener('resize', fit); document.removeEventListener('keydown', key); v.remove(); };
-  document.addEventListener('keydown', key); window.addEventListener('resize', fit);
-  v.querySelector('[data-mx]').onclick = close;
-  var rel = function (e) { var b = st.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top }; };
-  st.addEventListener('pointerdown', function (e) {
-    try { st.setPointerCapture(e.pointerId); } catch (x) {} P[e.pointerId] = rel(e);
-    var ids = Object.keys(P);
-    if (ids.length === 2) { var a = P[ids[0]], b = P[ids[1]]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, k: S.k }; }
-    else if (ids.length === 1) { var now = Date.now(); if (now - last < 300) { var q = rel(e); zoomAt(S.k > S.min * 1.2 ? S.min : S.min * 3, q.x, q.y); last = 0; } else last = now; }
-  });
-  st.addEventListener('pointermove', function (e) {
-    if (!P[e.pointerId]) return; var q = rel(e), ids = Object.keys(P);
-    if (ids.length === 1) { S.x += q.x - P[e.pointerId].x; S.y += q.y - P[e.pointerId].y; P[e.pointerId] = q; clamp(); apply(); return; }
-    P[e.pointerId] = q; var a = P[ids[0]], b = P[ids[1]]; if (!pinch) return;
-    zoomAt(pinch.k * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d, (a.x + b.x) / 2, (a.y + b.y) / 2);
-  });
-  var up = function (e) { delete P[e.pointerId]; if (Object.keys(P).length < 2) pinch = null; };
-  st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up);
-  st.addEventListener('wheel', function (e) { e.preventDefault(); var q = rel(e); zoomAt(S.k * (e.deltaY < 0 ? 1.15 : 1 / 1.15), q.x, q.y); }, { passive: false });
-}
-document.addEventListener('click', function (e) { var b = e.target.closest('[data-atmap]'); if (b) atOpenMap(b.getAttribute('data-atmap')); });
-/* Settings: add or remove the maps file */
-function paintMapState() {
-  var el = $('mapState'); if (!el) return; var n = mapsIx().length;
-  el.textContent = n ? n + ' D3 maps on this device.' : 'No maps on this device yet.';
-  var d = $('mapDel'); if (d) d.disabled = !n;
-}
-function importMaps(file) {
-  toast('Adding the maps…');
-  return file.text().then(function (txt) {
-    var pk; try { pk = JSON.parse(txt); } catch (e) { throw new Error('That file isn’t a maps file.'); }
-    if (!pk || pk.kind !== 'tasting-notes-maps' || !(pk.maps || []).length) throw new Error('That file isn’t a Tasting Notes maps file.');
-    var recs = pk.maps.map(function (m) { return { id: m.id, t: m.t, pg: m.pg, rules: m.rules, w: m.w, h: m.h, img: dataUrlToBlob(m.img), th: dataUrlToBlob(m.th) }; });
-    return DB.clear('maps').then(function () {
-      var chain = Promise.resolve();
-      for (var i = 0; i < recs.length; i += 6) (function (part) { chain = chain.then(function () { return DB.putMany('maps', part); }); })(recs.slice(i, i + 6));
-      return chain;
-    }).then(function () {
-      Object.keys(MAP_URL).forEach(function (k) { URL.revokeObjectURL(MAP_URL[k]); }); MAP_URL = {};
-      try { localStorage.setItem(MAPS_KEY, JSON.stringify(recs.map(function (r) { return { id: r.id, t: r.t, pg: r.pg, rules: r.rules, w: r.w, h: r.h }; }))); } catch (e) {}
-      paintMapState(); if (document.body.getAttribute('data-view') === 'atlas') atRender();
-      toast(recs.length + ' D3 maps added to this device');
-      return recs.length;
-    });
-  }).catch(function (err) { toast(err.message || 'Could not add the maps'); });
-}
+/* v4.12 maps come only from open boundary data (geomap.js); the v4.10 private D3 maps are cleared from this device */
+function atMapsHTML(p) { return window.geoCardHTML ? geoCardHTML(p) : ''; }
+function atAppMapsHTML(p) { var h = atAppHTML(p.i), mp = atMapsHTML(p); if (!mp) return h; var cut = h.indexOf('<section class="at-sec">'); return cut < 0 ? mp + h : h.slice(0, cut) + mp + h.slice(cut); }   // the map sits just above the climate notes
 (function () {
-  var add = $('mapAdd'), del = $('mapDel'), f = $('mapFile'); if (!add) return;
-  add.onclick = function () { f.value = ''; f.click(); };
-  f.onchange = function () { if (f.files && f.files[0]) importMaps(f.files[0]); };
-  del.onclick = function () {
-    ask('Remove the D3 maps from this device? You can add the maps file again any time.', 'Remove Maps', 'Cancel', true).then(function (go) {
-      if (!go) return;
-      DB.clear('maps').then(function () { Object.keys(MAP_URL).forEach(function (k) { URL.revokeObjectURL(MAP_URL[k]); }); MAP_URL = {}; try { localStorage.removeItem(MAPS_KEY); } catch (e) {} paintMapState(); if (document.body.getAttribute('data-view') === 'atlas') atRender(); toast('Maps removed from this device'); });
-    });
-  };
-  paintMapState();
+  try { if (localStorage.getItem('btn-maps-ix') === null) return; localStorage.removeItem('btn-maps-ix'); } catch (e) { return; }
+  if (window.DB && DB.clear) DB.clear('maps').catch(function () {});
 })();
 
 /* from a wine's page in the Notebook: its appellation and grapes in the Atlas */
@@ -457,4 +345,4 @@ document.addEventListener('click', function (e) {
   if (window.sheet) sheet('cardSheet', false);
   if (!AT.stack.length) atLoad(); AT.stack = [{ t: 'home' }, p]; atSave(); setView('atlas');
 });
-/*build*/(window.__V = window.__V || {})['atlas'] = 'v4.11';
+/*build*/(window.__V = window.__V || {})['atlas'] = 'v4.12';
