@@ -744,11 +744,14 @@ document.addEventListener('click', function (e) {
 var D3GRAPES = null;
 function d3Grapes() {
   if (D3GRAPES) return D3GRAPES; D3GRAPES = { by: {}, row: [] }; if (!window.D3G) return D3GRAPES;
-  var I = gIndex(), sp = I.spellings.filter(function (x) { return x.length >= 3; }).sort(function (a, b) { return b.length - a.length; });
+  var I = gIndex(), X = window.atD3Spell ? atD3Spell() : {}, all = I.spellings.slice();   // v4.22 also every name the Wine Guide's grape profiles answer to
+  Object.keys(X).forEach(function (x) { if (!(x in I.spell)) all.push(x); });
+  var sp = all.filter(function (x) { return x.length >= 3; }).sort(function (a, b) { return b.length - a.length; });
+  var keyOf = function (x) { return x in I.spell ? gKeyOf(x) : X[x]; };
   D3G.rows.forEach(function (r, ri) {
     var t = ' ' + gNorm(r[9]).replace(/\b(\w+) (dominant|led|based)\b/g, '$1') + ' ', found = [];
     sp.forEach(function (x) { var pat = ' ' + x + ' ', at = t.indexOf(pat);
-      while (at >= 0) { found.push({ at: at, key: gKeyOf(x) }); t = t.slice(0, at + 1) + new Array(x.length + 1).join('#') + t.slice(at + 1 + x.length); at = t.indexOf(pat); } });
+      while (at >= 0) { found.push({ at: at, key: keyOf(x) }); t = t.slice(0, at + 1) + new Array(x.length + 1).join('#') + t.slice(at + 1 + x.length); at = t.indexOf(pat); } });
     var keys = []; found.sort(function (a, b) { return a.at - b.at; }).forEach(function (f) { if (keys.indexOf(f.key) < 0) keys.push(f.key); });
     D3GRAPES.row[ri] = keys;
     keys.forEach(function (k, j) { var o = D3GRAPES.by[k] = D3GRAPES.by[k] || { key: k, n: 0, lead: [], any: [] }; o.n++; o.any.push(ri); if (j === 0) o.lead.push(ri); });
@@ -1269,4 +1272,4 @@ function calibration2(W) {
     note = COMPNAME_C(worst) + ' is the scale to recalibrate: you read it ' + dir + ' on ' + (dir === 'low' ? T.lo : T.hi) + ' of ' + T.n + ' wines' + (e ? ', e.g. ' + LV_NAME[worst][e.o.v] + ' for ' + e.who + ' (typically ' + rangeText(worst, e.o.r) + ')' : '') + '. Taste a benchmark side by side and anchor what ' + rangeText(worst, e ? e.o.r : [2, 2]) + ' ' + COMPNAME_C(worst).toLowerCase() + ' feels like.'; }
   return card('db-wide', 'Structure calibration', 'Your structure calls against typical profiles<span class="db-hn">' + n + ' wines</span>', '<p class="db-sub">Each revealed wine’s acidity, tannin, alcohol and body against what its grape usually shows, adjusted for the climate of its appellation.</p>' + bars + coach(note));
 }
-/*build*/(window.__V = window.__V || {})['dash'] = 'v4.21';
+/*build*/(window.__V = window.__V || {})['dash'] = 'v4.22';
