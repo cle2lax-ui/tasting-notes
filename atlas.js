@@ -200,6 +200,7 @@ function atSparkHTML(i) {
   var X = window.D3G && D3G.d4 && D3G.d4[i]; if (!X) return '';
   var prod = X.prod && !(D3G.src && D3G.src[i]) ? '<p class="at-sprod"><b>' + esc(X.pl || 'Sparkling producers') + '</b> ' + esc(X.prod) + '</p>' : '';   // new D4 places carry them as Benchmark producers
   return '<section class="at-sec at-spark"><h3>Sparkling wine <span class="at-src">D4</span></h3><ul class="at-rules">' + X.rules.map(function (r) { var k = r.indexOf(': '); return '<li>' + (k > 0 && k < 28 ? '<b>' + esc(r.slice(0, k)) + '</b> ' + esc(r.slice(k + 2)) : esc(r)) + '</li>'; }).join('') + '</ul>' + prod +
+    (X.lees ? atTimeHTML(X.lt || 'Minimum time on lees', X.lees) : '') +
     (X.tiers ? (atTimeTiers(X.tiers) ? atTimeHTML(X.tt || 'Time on lees', X.tiers) : atLadderHTML(X.tt || 'Quality tiers', X.tiers, 'Higher tiers, stricter rules ↑')) : '') + '</section>';
 }
 /* v4.32 tiers set by time on lees: a time meter (months as bars on a year scale) instead of a thermometer */
@@ -208,13 +209,13 @@ function atTimeHTML(title, T) {
   var mo = T.map(function (x) { var m = String(x[1]).match(/(\d+)\s+months?/); return m ? +m[1] : 0; }), top = Math.max(12, Math.ceil(Math.max.apply(null, mo) / 12) * 12);
   var ticks = []; for (var y = 0; y <= top; y += 12) ticks.push(y);
   var rows = T.map(function (x, i) {
-    var w = (mo[i] / top * 100).toFixed(1), other = String(x[1]).replace(/\s*(with\s+)?(min(imum)?\s+)?\d+\s+months?(\s+on (the )?lees)?/i, '').replace(/^[;,\s]+|[;,\s]+$/g, '').replace(/;\s*;/g, ';').replace(/^(NV|Millesimato)$/, function (m) { return m === 'NV' ? 'Non-vintage' : 'Vintage (Millesimato)'; });; other = other.charAt(0).toUpperCase() + other.slice(1);   // the bar shows the months
+    var w = (mo[i] / top * 100).toFixed(1), other = String(x[1]).replace(/\s*(with\s+)?(min(imum)?\s+)?\d+\s+months?(\s+on (the )?lees)?/i, '').replace(/^[;:,\s]+|[;:,\s]+$/g, '').replace(/;\s*;/g, ';').replace(/^(NV|Millesimato)$/, function (m) { return m === 'NV' ? 'Non-vintage' : 'Vintage (Millesimato)'; });; other = other.charAt(0).toUpperCase() + other.slice(1);   // the bar shows the months
     return '<div class="at-tm-r"><div class="at-tm-n"><b>' + esc(x[0]) + '</b>' + (other ? '<span>' + esc(other) + '</span>' : '') + '</div>' +
       '<div class="at-tm-t"><i style="width:' + w + '%;--tm:' + (0.35 + 0.65 * mo[i] / top).toFixed(2) + '"></i><em style="left:' + w + '%">' + mo[i] + ' mo</em></div></div>';
   }).join('');
   var axis = '<div class="at-tm-ax">' + ticks.map(function (t) { return '<span style="left:' + (t / top * 100).toFixed(1) + '%">' + (t ? t / 12 + (t === 12 ? ' yr' : ' yrs') : '0') + '</span>'; }).join('') + '</div>';
   return '<section class="at-qual at-tm"><h3 class="at-h"><svg class="at-tm-ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 5.5V10l3 2"/></svg>' + esc(title) + '</h3>' +
-    '<p class="at-thcap">Minimum time on the lees</p><div class="at-tm-g" style="--tk:' + ticks.length + '">' + rows + '<div class="at-tm-r at-tm-axr"><div></div>' + axis + '</div></div></section>';
+    (/lees|ageing/i.test(title) ? '' : '<p class="at-thcap">Minimum time on the lees</p>') + '<div class="at-tm-g" style="--tk:' + ticks.length + '">' + rows + '<div class="at-tm-r at-tm-axr"><div></div>' + axis + '</div></div></section>';
 }
 /* v4.30 country-level sparkling notes */
 var AT_SPARKC = {
@@ -226,9 +227,10 @@ var AT_SPARKC = {
   Argentina: ['Mostly tank method; quality sparkling from high Luján de Cuyo and Uco Valley sites; Seco (up to 11 g/L) is the top style; Chandon has been here since 1959'],
   USA: ['Traditional method from fog-cooled Anderson Valley, Russian River Valley, Carneros and Santa Barbara; Champagne and Cava houses founded Chandon, Roederer Estate, Domaine Carneros and Gloria Ferrer; Willamette Valley in Oregon']
 };
+var AT_SPARKT = { 'South Africa': [['Cap Classique Extended Lees Ageing', 'min 36 months on lees'], ['Cap Classique', 'min 12 months on lees']], Germany: [['Winzersekt', 'min 9 months on lees']] };
 function atSparkCountryHTML(c) {
   var L = AT_SPARKC[c]; if (!L) return '';
-  return '<section class="at-qual at-spark"><h3 class="at-h">Sparkling wine <span class="at-src">D4</span></h3><ul class="at-rules">' + L.map(function (r) { var k = r.indexOf(': '); return '<li>' + (k > 0 && k < 32 ? '<b>' + esc(r.slice(0, k)) + '</b> ' + esc(r.slice(k + 2)) : esc(r)) + '</li>'; }).join('') + '</ul></section>';
+  return (AT_SPARKT[c] ? '' : '') + '<section class="at-qual at-spark"><h3 class="at-h">Sparkling wine <span class="at-src">D4</span></h3><ul class="at-rules">' + L.map(function (r) { var k = r.indexOf(': '); return '<li>' + (k > 0 && k < 32 ? '<b>' + esc(r.slice(0, k)) + '</b> ' + esc(r.slice(k + 2)) : esc(r)) + '</li>'; }).join('') + '</ul>' + (AT_SPARKT[c] ? atTimeHTML('Minimum time on lees', AT_SPARKT[c]) : '') + '</section>';
 }
 function atPyramidHTML(c) {
   var nz = AT_NEST[c];
@@ -508,4 +510,4 @@ document.addEventListener('click', function (e) {
   if (window.sheet) sheet('cardSheet', false);
   if (!AT.stack.length) atLoad(); AT.stack = [{ t: 'home' }, p]; atSave(); setView('atlas');
 });
-/*build*/(window.__V = window.__V || {})['atlas'] = 'v4.32';
+/*build*/(window.__V = window.__V || {})['atlas'] = 'v4.33';
