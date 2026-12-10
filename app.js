@@ -1,5 +1,5 @@
 /* Tasting Notes 2 — Taste view, Lexicon sheet, shared helpers. Data layer: logic.js, store.js, google.js. */
-var VERSION_LABEL = 'v4.36';
+var VERSION_LABEL = 'v4.37';
 var S = {}, ALL = [], WINES = [], LISTS = {};
 var rec = {}, orig = null, dirty = false, view = 'taste';
 var DRAFT_KEY = 'btn2-draft', NB_KEY = 'btn2-notebook';
@@ -443,7 +443,7 @@ function startAt(d, ev) {
 window.startAt = startAt;
 /* v3.12: Start a New Tasting = today, a blank event, then the sheet opens so you can name it (or change the date) */
 $('idNewT').onclick = function () {
-  startAt(today(), '').then(function (ok) { if (!ok) return; $('idChange').click(); setTimeout(function () { var e = $('cEvent'); if (e) e.focus(); }, 350); });
+  startAt(today(), '');   // v4.37 straight to the tasting screen; the wine sheet opens only from its own button
 };
 function paintAdd() {
   var q = $('addQ').value.trim().toLowerCase(), groups = {}, keys = [], td = today();
@@ -624,4 +624,4 @@ document.addEventListener('pointerup', function () { setTimeout(function () { PD
   window.addEventListener('pageshow', again); window.addEventListener('focus', again); window.addEventListener('orientationchange', again); window.addEventListener('resize', again);
   if (window.visualViewport) window.visualViewport.addEventListener('resize', again);
 })();
-/*build*/(window.__V = window.__V || {})['app'] = 'v4.36';
+/*build*/(window.__V = window.__V || {})['app'] = 'v4.37';
