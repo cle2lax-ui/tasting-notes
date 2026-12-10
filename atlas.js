@@ -167,6 +167,19 @@ var AT_NEST = {
   Australia: { lv: [['State', 'South Australia'], ['Zone', 'Mount Lofty Ranges Zone'], ['Region', 'Adelaide Hills'], ['Subregion', 'Lenswood']], note: 'Name a GI: 85% of the grapes from it. South Eastern Australia is a zone spanning several states, for blends.' },
   'South Africa': { lv: [['Geographical unit', 'Western Cape'], ['Region', 'Coastal Region'], ['District', 'Stellenbosch'], ['Ward', 'Simonsberg-Stellenbosch']], note: 'Wine of Origin: 100% of the grapes from the unit named.' }
 };
+var AT_PYR2 = { Germany: { t: 'Prädikat levels', note: 'Graded by the grapes’ minimum must weight (°Oechsle) at harvest, not by sweetness: Kabinett, Spätlese and Auslese can be trocken. Exact minimums vary by region and grape.',
+  b: [['Trockenbeerenauslese', 'Shriveled botrytized berries'], ['Beerenauslese · Eiswein', 'Botrytized berries · frozen grapes'], ['Auslese', 'Selected very ripe bunches'], ['Spätlese', 'Late harvest'], ['Kabinett', 'Lightest, fully ripe']] } };
+function atPyr2HTML(c) {                                         // v4.17 a second pyramid: the Prädikat ladder
+  var Q = AT_PYR2[c]; if (!Q) return '';
+  var N = Q.b.length, bh = 38, H = N * bh, W = 118, svg = '<svg class="at-pyr" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" aria-hidden="true">';
+  Q.b.forEach(function (b, i) {
+    var w0 = W * (0.16 + 0.84 * i / N), w1 = W * (0.16 + 0.84 * (i + 1) / N), y0 = i * bh + 1, y1 = (i + 1) * bh - 1;
+    svg += '<path class="pq pk' + i + '" d="M' + ((W - w0) / 2).toFixed(1) + ' ' + y0 + 'H' + ((W + w0) / 2).toFixed(1) + 'L' + ((W + w1) / 2).toFixed(1) + ' ' + y1 + 'H' + ((W - w1) / 2).toFixed(1) + 'Z"/>';
+  });
+  svg += '</svg>';
+  return '<section class="at-qual"><h3 class="at-h">' + esc(Q.t) + '</h3><div class="at-pw">' + svg + '<div class="at-pls" style="--bh:' + bh + 'px">' +
+    Q.b.map(function (b) { return '<div class="at-pl at-pl2"><b>' + esc(b[0]) + '</b><span>' + esc(b[1]) + '</span></div>'; }).join('') + '</div></div><p class="at-qn">' + esc(Q.note) + '</p></section>';
+}
 function atPyramidHTML(c) {
   var nz = AT_NEST[c];
   if (nz) {
@@ -193,7 +206,7 @@ function atCountryHTML(c) {
   var regs = [], n = {}, rows = atRows();
   rows.forEach(function (r) { if (atCountry(r) !== c) return; if (!(r[1] in n)) { n[r[1]] = 0; regs.push(r[1]); } n[r[1]]++; });
   var cov = window.d3Coverage ? d3Coverage(window.ALL || []) : { byR: {} };
-  return atPyramidHTML(c) + '<p class="at-lede">' + regs.length + ' region' + (regs.length === 1 ? '' : 's') + ' in your D3 grids.</p><div class="at-list">' +
+  return atPyramidHTML(c) + atPyr2HTML(c) + '<p class="at-lede">' + regs.length + ' region' + (regs.length === 1 ? '' : 's') + ' in your D3 grids.</p><div class="at-list">' +
     regs.map(function (rg) { var t = cov.byR[c + '|' + rg] || 0; return atRowBtn({ t: 'region', c: c, r: rg }, rg, n[rg] + ' appellation' + (n[rg] === 1 ? '' : 's') + (t ? ' · ' + t + ' tasted' : '')); }).join('') + '</div>';
 }
 /* v4.16 nesting: in the USA, Australia and South Africa each appellation knows the one it sits inside (D3G.nest) */
@@ -259,9 +272,9 @@ function atAppHTML(i) {
   return (path ? '<div class="at-path">' + path + '</div>' : '') +
     '<div class="at-hd">' + (r[6] ? '<span class="at-lv">' + esc(r[6]) + '</span>' : '') + (r[5] && r[5].length ? '<span class="at-alt">Also: ' + esc(r[5].join(', ')) + '</span>' : '') + '</div>' +
     homes.map(function (h) { return '<p class="at-home">Classic home of ' + esc(h) + '</p>'; }).join('') +
-    inside + sec('Climate', r[7]) + sec('Soil and terroir', r[8]) +
+    sec('Climate', r[7]) + sec('Soil and terroir', r[8]) +
     (r[9] ? '<section class="at-sec"><h3>Main grapes</h3><p>' + esc(r[9]) + '</p>' + chips + '</section>' : '') +
-    sec('Wine styles', r[10]) + sec('D3 facts', r[11]) + sec('Benchmark producers', r[12]) +
+    sec('Wine styles', r[10]) + sec('D3 facts', r[11]) + sec('Benchmark producers', r[12]) + inside +   // v4.17 map and facts first, then the areas inside
     '<section class="at-sec at-you"><h3>Your wines from here</h3>' + (mine.length ? '<div class="at-list">' + mine.map(atWineRow).join('') + '</div>' : '<p class="at-mute">None yet.</p>') + '</section>' +
     (neighbors.length ? '<section class="at-sec"><h3>' + (nest ? 'Also inside ' + esc(D3G.rows[par][4]) : 'Nearby in ' + esc(r[2] || r[1])) + '</h3><div class="at-chips">' + neighbors.slice(0, 24).map(function (j) { return atLink({ t: 'app', i: j }, esc(D3G.rows[j][4]), 'at-chip n'); }).join('') + '</div></section>' : '');
 }
@@ -438,4 +451,4 @@ document.addEventListener('click', function (e) {
   if (window.sheet) sheet('cardSheet', false);
   if (!AT.stack.length) atLoad(); AT.stack = [{ t: 'home' }, p]; atSave(); setView('atlas');
 });
-/*build*/(window.__V = window.__V || {})['atlas'] = 'v4.17';
+/*build*/(window.__V = window.__V || {})['atlas'] = 'v4.18';

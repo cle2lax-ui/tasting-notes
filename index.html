@@ -1634,6 +1634,8 @@ body[data-view="atlas"] #atView{display:block}
 .at-nb-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.at-nb-h small{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .at-nb-n{border:0;background:none;padding:0;font:600 15px/1.3 var(--serif);color:var(--sig);cursor:pointer;text-align:left}
 .at-nb3 .at-nb-h small{color:rgba(255,255,255,.75)}.at-nb3 .at-nb-n{color:#fff}
+.at-pl2{flex-direction:column;align-items:flex-start;justify-content:center;gap:0}.at-pl2 b{font-size:14px}.at-pl2 span{font-size:12px;color:var(--muted);line-height:1.2}
+.at-pyr .pk0{fill:#5A1229}.at-pyr .pk1{fill:#7A1F3D}.at-pyr .pk2{fill:#9C4A5C}.at-pyr .pk3{fill:#C08A8E}.at-pyr .pk4{fill:#DDBFB9}
 .mapv{position:fixed;inset:0;z-index:80;background:#140B10;display:flex;flex-direction:column;touch-action:none}
 .mapv-top{display:flex;align-items:center;gap:10px;padding:calc(10px + var(--sat)) 14px 10px;color:#fff}
 .mapv-top b{flex:1;font:600 15px/1.25 var(--sans);min-width:0}
@@ -1838,7 +1840,7 @@ body[data-view="atlas"] #atView{display:block}
     <h3 class="eyebrow">Appearance</h3>
     <div class="thrRow"><span>Light or Dark</span><div class="seg" id="themeSeg"><button type="button" class="opt" data-t="auto">Automatic</button><button type="button" class="opt" data-t="light">Light</button><button type="button" class="opt" data-t="dark">Dark</button></div></div><p class="about" style="margin:8px 2px 0">Automatic follows your iPhone, iPad or computer setting.</p>
   </section>
-  <p class="about" style="margin:18px 4px 0">Tasting Notes v4.17. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
+  <p class="about" style="margin:18px 4px 0">Tasting Notes v4.18. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
 </div></div>
 
 <div class="welcome" id="welcome" role="dialog" aria-labelledby="wTitle"><div class="wc">
@@ -1874,18 +1876,18 @@ body[data-view="atlas"] #atView{display:block}
 <div class="toast" id="toast"></div>
 <datalist id="dl-event"></datalist><datalist id="dl-grape"></datalist><datalist id="dl-country"></datalist><datalist id="dl-region"></datalist>
 
-<script>var BUILD = 'v4.17';</script>
-<script src="logic.js?v=4.17"></script>
-<script src="store.js?v=4.17"></script>
-<script src="google.js?v=4.17"></script>
-<script src="lexicon.js?v=4.17"></script>
-<script src="d3data.js?v=4.17"></script>
-<script src="app.js?v=4.17"></script>
-<script src="app2.js?v=4.17"></script>
-<script src="dash.js?v=4.17"></script>
-<script src="atlasdata.js?v=4.17"></script>
-<script src="atlas.js?v=4.17"></script>
-<script src="geomap.js?v=4.17"></script>
+<script>var BUILD = 'v4.18';</script>
+<script src="logic.js?v=4.18"></script>
+<script src="store.js?v=4.18"></script>
+<script src="google.js?v=4.18"></script>
+<script src="lexicon.js?v=4.18"></script>
+<script src="d3data.js?v=4.18"></script>
+<script src="app.js?v=4.18"></script>
+<script src="app2.js?v=4.18"></script>
+<script src="dash.js?v=4.18"></script>
+<script src="atlasdata.js?v=4.18"></script>
+<script src="atlas.js?v=4.18"></script>
+<script src="geomap.js?v=4.18"></script>
 <script>
 function openSettings(){ Sync.preload(); paintGoogle(); paintThemeSeg(); $('settings').classList.add('show'); }
 document.addEventListener('click', function(e){ if (e.target.closest('.opensettings')) { e.preventDefault(); openSettings(); } });
