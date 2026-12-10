@@ -406,9 +406,10 @@ body[data-view="taste"] #tasteView,body[data-view="notebook"] #nbView{display:bl
 .wopt b{font:600 16px/1.25 var(--sans);color:var(--ink)}
 .wopt .wt>span{font-size:13.5px;line-height:1.4;color:var(--muted)}
 .wopt .chev{flex:none;width:15px;height:15px;color:var(--faint)}
+.wopt .wt>.wtt{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:inherit;color:inherit}
+.wbadge{font:700 10.5px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;font-style:normal;padding:4px 7px;border-radius:6px;background:var(--seg);color:var(--muted)}.wbadge.rec{background:var(--sig);color:var(--on-sig)}
 #wCreate{background:none}
 #wCreate b{color:var(--sig)}
-#wCreate .wt>span:after{content:"Recommended";display:inline-block;margin-left:8px;padding:2px 7px;border-radius:6px;background:var(--sig-tint);color:var(--sig);font:600 10.5px/1.4 var(--sans);letter-spacing:.04em;vertical-align:1px}
 .wok{display:flex;flex-direction:column;gap:4px;padding:15px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line);position:relative;padding-left:46px}
 .wok:before{content:"";position:absolute;left:16px;top:17px;width:18px;height:18px;border-radius:50%;background:var(--ok-ink)}
 .wok:after{content:"";position:absolute;left:21px;top:22px;width:8px;height:4px;border:2px solid var(--card);border-top:0;border-right:0;transform:rotate(-45deg)}
@@ -1863,7 +1864,7 @@ body[data-view="atlas"] #atView{display:block}
     <h3 class="eyebrow">Appearance</h3>
     <div class="thrRow"><span>Light or Dark</span><div class="seg" id="themeSeg"><button type="button" class="opt" data-t="auto">Automatic</button><button type="button" class="opt" data-t="light">Light</button><button type="button" class="opt" data-t="dark">Dark</button></div></div><p class="about" style="margin:8px 2px 0">Automatic follows your iPhone, iPad or computer setting.</p>
   </section>
-  <p class="about" style="margin:18px 4px 0">Tasting Notes v4.25. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
+  <p class="about" style="margin:18px 4px 0">Tasting Notes v4.26. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
 </div></div>
 
 <div class="welcome" id="welcome" role="dialog" aria-labelledby="wTitle"><div class="wc">
@@ -1874,9 +1875,9 @@ body[data-view="atlas"] #atView{display:block}
   <section class="wstep" id="wS1">
     <div class="wsh"><span class="wn">1</span><h3>Set up your Tasting Notes database</h3></div>
     <div class="wopts" id="wOpts">
-      <button class="wopt" type="button" id="wCreate"><span class="wt"><b>Create a new Google Sheet</b><span>Access your notes from any device. The Sheet lives in your own Google Drive.</span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5L10.5 8 6 12.5"/></svg></button>
-      <button class="wopt" type="button" id="wPick"><span class="wt"><b>Connect an existing Google Sheet</b><span>Pick a Tasting Notes Sheet you already have in Google Drive.</span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5L10.5 8 6 12.5"/></svg></button>
-      <button class="wopt" type="button" id="wLocal"><span class="wt"><b>Keep notes on this device only</b><span>No account needed. You can connect a Google Sheet any time in Settings.</span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5L10.5 8 6 12.5"/></svg></button>
+      <button class="wopt" type="button" id="wLocal"><span class="wt"><span class="wtt"><b>Keep tasting notes on this device only</b><em class="wbadge">Default</em></span><span>No account needed. You can connect a Google Sheet any time in Settings.</span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5L10.5 8 6 12.5"/></svg></button>
+      <button class="wopt" type="button" id="wCreate"><span class="wt"><span class="wtt"><b>Create a new Google Sheets database so you can access your tasting notes from any device</b><em class="wbadge rec">Recommended</em></span><span>The Sheet lives in your own Google Drive.</span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5L10.5 8 6 12.5"/></svg></button>
+      <button class="wopt" type="button" id="wPick"><span class="wt"><span class="wtt"><b>Connect an existing Google Sheets tasting database file</b></span><span>Pick a Tasting Notes Sheet you already have in Google Drive.</span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5L10.5 8 6 12.5"/></svg></button>
     </div>
     <div class="wok" id="wS1Done" hidden></div>
     <div class="err" id="wErr"></div>
@@ -1899,18 +1900,18 @@ body[data-view="atlas"] #atView{display:block}
 <div class="toast" id="toast"></div>
 <datalist id="dl-event"></datalist><datalist id="dl-grape"></datalist><datalist id="dl-country"></datalist><datalist id="dl-region"></datalist>
 
-<script>var BUILD = 'v4.25';</script>
-<script src="logic.js?v=4.25"></script>
-<script src="store.js?v=4.25"></script>
-<script src="google.js?v=4.25"></script>
-<script src="lexicon.js?v=4.25"></script>
-<script src="d3data.js?v=4.25"></script>
-<script src="app.js?v=4.25"></script>
-<script src="app2.js?v=4.25"></script>
-<script src="dash.js?v=4.25"></script>
-<script src="atlasdata.js?v=4.25"></script>
-<script src="atlas.js?v=4.25"></script>
-<script src="geomap.js?v=4.25"></script>
+<script>var BUILD = 'v4.26';</script>
+<script src="logic.js?v=4.26"></script>
+<script src="store.js?v=4.26"></script>
+<script src="google.js?v=4.26"></script>
+<script src="lexicon.js?v=4.26"></script>
+<script src="d3data.js?v=4.26"></script>
+<script src="app.js?v=4.26"></script>
+<script src="app2.js?v=4.26"></script>
+<script src="dash.js?v=4.26"></script>
+<script src="atlasdata.js?v=4.26"></script>
+<script src="atlas.js?v=4.26"></script>
+<script src="geomap.js?v=4.26"></script>
 <script>
 function openSettings(){ Sync.preload(); paintGoogle(); paintThemeSeg(); $('settings').classList.add('show'); }
 document.addEventListener('click', function(e){ if (e.target.closest('.opensettings')) { e.preventDefault(); openSettings(); } });
