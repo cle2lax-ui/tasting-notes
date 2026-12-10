@@ -198,7 +198,8 @@ function atPyr2HTML(c) { var Q = AT_PYR2[c]; return Q ? atLadderHTML(Q.t, Q.b, '
 /* v4.30 D4 sparkling panel on an appellation page */
 function atSparkHTML(i) {
   var X = window.D3G && D3G.d4 && D3G.d4[i]; if (!X) return '';
-  return '<section class="at-sec at-spark"><h3>Sparkling wine <span class="at-src">D4</span></h3><ul class="at-rules">' + X.rules.map(function (r) { var k = r.indexOf(': '); return '<li>' + (k > 0 && k < 28 ? '<b>' + esc(r.slice(0, k)) + '</b> ' + esc(r.slice(k + 2)) : esc(r)) + '</li>'; }).join('') + '</ul>' +
+  var prod = X.prod && !(D3G.src && D3G.src[i]) ? '<p class="at-sprod"><b>' + esc(X.pl || 'Sparkling producers') + '</b> ' + esc(X.prod) + '</p>' : '';   // new D4 places carry them as Benchmark producers
+  return '<section class="at-sec at-spark"><h3>Sparkling wine <span class="at-src">D4</span></h3><ul class="at-rules">' + X.rules.map(function (r) { var k = r.indexOf(': '); return '<li>' + (k > 0 && k < 28 ? '<b>' + esc(r.slice(0, k)) + '</b> ' + esc(r.slice(k + 2)) : esc(r)) + '</li>'; }).join('') + '</ul>' + prod +
     (X.tiers ? atLadderHTML(X.tt || 'Quality tiers', X.tiers, 'Higher tiers, stricter rules ↑') : '') + '</section>';
 }
 /* v4.30 country-level sparkling notes */
@@ -493,4 +494,4 @@ document.addEventListener('click', function (e) {
   if (window.sheet) sheet('cardSheet', false);
   if (!AT.stack.length) atLoad(); AT.stack = [{ t: 'home' }, p]; atSave(); setView('atlas');
 });
-/*build*/(window.__V = window.__V || {})['atlas'] = 'v4.30';
+/*build*/(window.__V = window.__V || {})['atlas'] = 'v4.31';
