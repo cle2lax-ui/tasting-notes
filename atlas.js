@@ -206,7 +206,7 @@ function atCountryHTML(c) {
   var regs = [], n = {}, rows = atRows();
   rows.forEach(function (r) { if (atCountry(r) !== c) return; if (!(r[1] in n)) { n[r[1]] = 0; regs.push(r[1]); } n[r[1]]++; });
   var cov = window.d3Coverage ? d3Coverage(window.ALL || []) : { byR: {} };
-  return atPyramidHTML(c) + atPyr2HTML(c) + '<p class="at-lede">' + regs.length + ' region' + (regs.length === 1 ? '' : 's') + ' in your D3 grids.</p><div class="at-list">' +
+  return '<p class="at-lede">' + regs.length + ' region' + (regs.length === 1 ? '' : 's') + ' in your D3 grids.</p><div class="at-list">' +
     regs.map(function (rg) { var t = cov.byR[c + '|' + rg] || 0; return atRowBtn({ t: 'region', c: c, r: rg }, rg, n[rg] + ' appellation' + (n[rg] === 1 ? '' : 's') + (t ? ' · ' + t + ' tasted' : '')); }).join('') + '</div>';
 }
 /* v4.16 nesting: in the USA, Australia and South Africa each appellation knows the one it sits inside (D3G.nest) */
@@ -356,7 +356,7 @@ function atSearchHTML(q) {
 function atBody(p) {
   if (!window.D3G) return '<p class="at-lede">The appellation data is still loading.</p>';
   switch (p.t) {
-    case 'places': return atPlacesHTML(); case 'country': return atMapsHTML(p) + atCountryHTML(p.c); case 'region': return atMapsHTML(p) + atRegionHTML(p.c, p.r); case 'app': return atAppMapsHTML(p);
+    case 'places': return atPlacesHTML(); case 'country': return '<div class="at-top2">' + atMapsHTML(p) + '<div class="at-quals">' + atPyramidHTML(p.c) + atPyr2HTML(p.c) + '</div></div>' + atCountryHTML(p.c); case 'region': return atMapsHTML(p) + atRegionHTML(p.c, p.r); case 'app': return atAppMapsHTML(p);
     case 'grapes': return atGrapesHTML(); case 'grape': return atGrapeHTML(p.k); case 'making': return atMakingHTML(); case 'topic': return atTopicHTML(p.id);
     default: return atHomeHTML();
   }
@@ -430,7 +430,12 @@ document.addEventListener('input', function (e) {
 });
 /* v4.12 maps come only from open boundary data (geomap.js); the v4.10 private D3 maps are cleared from this device */
 function atMapsHTML(p) { return window.geoCardHTML ? geoCardHTML(p) : ''; }
-function atAppMapsHTML(p) { var h = atAppHTML(p.i), mp = atMapsHTML(p); if (!mp) return h; var cut = h.indexOf('<section class="at-sec">'); return cut < 0 ? mp + h : h.slice(0, cut) + mp + h.slice(cut); }   // the map sits just above the climate notes
+function atAppMapsHTML(p) {                                    // v4.19 map beside the facts on a wide screen; the areas inside and your wines below
+  var h = atAppHTML(p.i), mp = atMapsHTML(p); if (!mp) return h;
+  var cut = h.indexOf('<section class="at-sec">'); if (cut < 0) return mp + h;
+  var end = h.search(/<section class="at-sec (at-kids|at-you)">/); if (end < 0) end = h.length;
+  return h.slice(0, cut) + '<div class="at-top2 at-app2">' + mp + '<div class="at-facts">' + h.slice(cut, end) + '</div></div>' + h.slice(end);
+}   // the map sits just above the climate notes
 (function () {
   try { if (localStorage.getItem('btn-maps-ix') === null) return; localStorage.removeItem('btn-maps-ix'); } catch (e) { return; }
   if (window.DB && DB.clear) DB.clear('maps').catch(function () {});
@@ -451,4 +456,4 @@ document.addEventListener('click', function (e) {
   if (window.sheet) sheet('cardSheet', false);
   if (!AT.stack.length) atLoad(); AT.stack = [{ t: 'home' }, p]; atSave(); setView('atlas');
 });
-/*build*/(window.__V = window.__V || {})['atlas'] = 'v4.18';
+/*build*/(window.__V = window.__V || {})['atlas'] = 'v4.19';

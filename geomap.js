@@ -88,7 +88,7 @@ function geoPlan(d, p) {
     if (rb) rb = [Math.max(rb[0], cf[0]), Math.max(rb[1], cf[1]), Math.min(rb[2], cf[2]), Math.min(rb[3], cf[3])];   // islands outside the frame don't pull the view
     if (!rb || rb[0] >= rb[2] || rb[1] >= rb[3]) frame = cf;
     else {
-      var rx = (rb[0] + rb[2]) / 2, ry = (rb[1] + rb[3]) / 2, rw = Math.max((rb[2] - rb[0]) * 0.62, (cf[2] - cf[0]) * 0.27), rh = Math.max((rb[3] - rb[1]) * 0.62, (cf[3] - cf[1]) * 0.27);
+      var rx = (rb[0] + rb[2]) / 2, ry = (rb[1] + rb[3]) / 2, rw = Math.max((rb[2] - rb[0]) * 0.53, (cf[2] - cf[0]) * 0.27), rh = Math.max((rb[3] - rb[1]) * 0.53, (cf[3] - cf[1]) * 0.27);
       rx = Math.max(cf[0] + rw, Math.min(cf[2] - rw, rx)); ry = Math.max(cf[1] + rh, Math.min(cf[3] - rh, ry));   // stay over the country
       frame = [rx - rw, ry - rh, rx + rw, ry + rh];
     }
@@ -348,7 +348,7 @@ function geoFill() {
         n0.textContent = 'No boundary in the open appellation data for ' + row[4] + '; showing ' + row[1] + '.';
       }
       var pl = geoPlan(d, p); if (!pl) { el.remove(); return; }
-      var box = el.querySelector('.gm-box'), W = Math.round(box.clientWidth || 340), H = Math.round(Math.min(W * pl.aspect, W * 0.62, window.innerHeight * 0.34, 340));   // a preview: tap for full screen
+      var box = el.querySelector('.gm-box'), W = Math.round(box.clientWidth || 340), wide = !!el.closest('.at-top2') && window.innerWidth >= 760, H = Math.round(wide ? Math.min(W * pl.aspect, W * 0.85, window.innerHeight * 0.55, 560) : pl.mode === 'country' ? Math.min(W * pl.aspect, W * 0.82, window.innerHeight * 0.45, 420) : Math.min(W * pl.aspect, W * 0.62, window.innerHeight * 0.34, 340));   // beside the quality graphic on a wide screen it can be taller   // a preview: tap for full screen
       box.innerHTML = geoSVG(d, pl, W, H, 1, true); GEO_CARD.p = p; box.setAttribute('data-gp', JSON.stringify(p));
       el.querySelector('.gm-under').innerHTML = geoKeyHTML(pl);
       if (pl.note) { var n = el.querySelector('.gm-note'); n.hidden = false; n.textContent = pl.note; }
@@ -408,4 +408,4 @@ function geoOpen(d, p, title) {
   st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up);
   st.addEventListener('wheel', function (e) { e.preventDefault(); var q = rel(e); zoomAt(S.k * (e.deltaY < 0 ? 1.15 : 1 / 1.15), q.x, q.y); }, { passive: false });
 }
-/*build*/(window.__V = window.__V || {})['geomap'] = 'v4.18';
+/*build*/(window.__V = window.__V || {})['geomap'] = 'v4.19';
