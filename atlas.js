@@ -288,7 +288,7 @@ function atRender(fwd) {
   el.innerHTML = '<div class="at-head' + (home ? ' home' : '') + '"><div class="at-bar">' + (home ? '' : atTrailHTML(p) + '<button type="button" class="at-homeb" id="atHome" aria-label="Search the Wine Guide"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg></button>') + '</div>' +
     '<h2 class="at-title' + (p.t === 'grape' ? ' g-' + ((atGrape(p.k) || {}).c || '') : '') + '">' + esc(atTitle(p)) + '</h2></div>' + sub +
     '<div class="at-page' + (fwd === true ? ' fwd' : fwd === false ? ' bck' : '') + '">' + atBody(p) + '</div><div id="atRes"></div>';
-  window.scrollTo(0, 0); atMastH(); atStuck(); atFillMapThumbs();
+  window.scrollTo(0, 0); atMastH(); atStuck(); atFillMapThumbs(); if (window.geoFill) geoFill();
 }
 /* v4.07 the path and the page's name stay pinned under the top bar while the page scrolls */
 function atMastH() { var m = document.querySelector('.mast'); if (m) document.documentElement.style.setProperty('--masth', m.offsetHeight + 'px'); }
@@ -352,8 +352,9 @@ function atMapsFor(p) {
   return hits.sort(function (a, b) { return b.sc - a.sc || a.m.pg - b.m.pg; }).map(function (h) { return h.m; });
 }
 function atMapsHTML(p) {
-  var list = atMapsFor(p); if (!list.length) return '';
-  return '<section class="at-maps"><div class="at-maps-k"><p class="at-k">' + (list.length === 1 ? 'D3 map' : 'D3 maps') + '</p></div><div class="at-mstrip">' + list.map(function (m) {
+  var gm = window.geoCardHTML ? geoCardHTML(p) : '';
+  var list = atMapsFor(p); if (!list.length) return gm;
+  return gm + '<section class="at-maps"><div class="at-maps-k"><p class="at-k">' + (list.length === 1 ? 'D3 map' : 'D3 maps') + '</p></div><div class="at-mstrip">' + list.map(function (m) {
     return '<button type="button" class="at-map" data-atmap="' + esc(m.id) + '" aria-label="Open the map: ' + esc(m.t) + '"><span class="im" data-mth="' + esc(m.id) + '"></span><b>' + esc(m.t) + '</b><small>D3 p. ' + esc(m.pg) + '</small></button>';
   }).join('') + '</div></section>';
 }
@@ -456,4 +457,4 @@ document.addEventListener('click', function (e) {
   if (window.sheet) sheet('cardSheet', false);
   if (!AT.stack.length) atLoad(); AT.stack = [{ t: 'home' }, p]; atSave(); setView('atlas');
 });
-/*build*/(window.__V = window.__V || {})['atlas'] = 'v4.10';
+/*build*/(window.__V = window.__V || {})['atlas'] = 'v4.11';

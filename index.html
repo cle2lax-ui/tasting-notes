@@ -1615,6 +1615,59 @@ body[data-view="atlas"] #atView{display:block}
 .mapv-st{flex:1;position:relative;overflow:hidden}
 .mapv-st img{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;user-select:none;-webkit-user-drag:none;will-change:transform}
 .mapv-hint{text-align:center;color:rgba(255,255,255,.6);font-size:12px;padding:6px 0 calc(10px + var(--sab))}
+
+/* v4.11 Wine Guide maps from open data (EuroWineMap, Natural Earth) */
+.at-gm{margin:4px 0 18px}
+.gm-box{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card);cursor:zoom-in;line-height:0}
+.gm-box svg{width:100%;height:auto;display:block}
+.gm-wait{line-height:1.4;padding:60px 0;text-align:center;color:var(--muted);font-size:14px}
+.gm-note{font-size:13px;color:var(--muted);margin:8px 2px 0;line-height:1.4}
+.gmap .gm-sea{fill:#DCE7EC}
+.gmap .gm-land{fill:#F1ECE2}
+.gmap .gm-home{fill:#FAF7F1}
+.gmap .gm-home.i{fill:#EDE5D6;stroke:#B9AD98;stroke-width:.8}
+.gmap .gm-border{fill:none;stroke:#B9AD98;stroke-width:1.1;stroke-dasharray:4 3}
+.gmap .gm-riv{fill:none;stroke:#9DBACB;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
+.gmap .gm-app{fill:#E9DCC4;fill-opacity:.85;stroke:#A88E63;stroke-width:.9;stroke-linejoin:round;cursor:pointer}
+.gmap .gm-app.wide{fill:#EFE6D4;fill-opacity:.55;stroke:#C9B48E;stroke-dasharray:3 2}
+.gmap .gm-app.t1,.gmap .gm-reg.t1{fill:#E7C9CF}.gmap .gm-app.t2,.gmap .gm-reg.t2{fill:#D6DDB8}.gmap .gm-app.t3,.gmap .gm-reg.t3{fill:#F0D9A8}
+.gmap .gm-app.t4,.gmap .gm-reg.t4{fill:#C9D9E2}.gmap .gm-app.t5,.gmap .gm-reg.t5{fill:#DCCDE5}.gmap .gm-app.t6,.gmap .gm-reg.t6{fill:#E4D2BF}
+.gmap .gm-app.t7,.gmap .gm-reg.t7{fill:#C8E0D2}.gmap .gm-app.t8,.gmap .gm-reg.t8{fill:#F2C9B4}
+.gmap .gm-reg{stroke:#fff;stroke-width:1.2;fill-opacity:.95;cursor:pointer}
+.gmap .gm-app.umb{fill-opacity:.45;stroke-dasharray:4 2.5}
+.gmap .gm-lu{fill:#7A6A55;font-weight:500;font-style:italic}
+.gmap .gm-app.cur{fill:#7A1F3D;fill-opacity:.92;stroke:#4D0F25;stroke-width:1.3}
+.gmap text{font-family:Archivo,system-ui,sans-serif;text-anchor:middle;paint-order:stroke;stroke:#FAF7F1;stroke-width:3.2px;stroke-linejoin:round;pointer-events:none}
+.gmap .gm-l{fill:#5B4A35;font-weight:600}
+.gmap .gm-lr{fill:#4A3A28;font-weight:700;letter-spacing:.02em}
+.gmap .gm-lc{fill:#5A1229;font-weight:800}
+.gmap .gm-inset{fill:#fff;fill-opacity:.92;stroke:#CDBFA8;stroke-width:1}
+
+.gmap .gm-frame{fill:#7A1F3D;fill-opacity:.25;stroke:#7A1F3D;stroke-width:1.6}
+:root[data-theme="dim"] .gm-box{background:#1E171B}
+:root[data-theme="dim"] .gmap .gm-sea{fill:#1D2A31}:root[data-theme="dim"] .gmap .gm-land{fill:#2A2326}:root[data-theme="dim"] .gmap .gm-home{fill:#332A2E}
+:root[data-theme="dim"] .gmap .gm-app{fill:#4A3D33;stroke:#8E7656}:root[data-theme="dim"] .gmap .gm-app.cur{fill:#C25A7C;stroke:#F0B7C9}
+:root[data-theme="dim"] .gmap text{stroke:#332A2E}:root[data-theme="dim"] .gmap .gm-l,:root[data-theme="dim"] .gmap .gm-lr{fill:#E9DFD2}:root[data-theme="dim"] .gmap .gm-lc{fill:#FFD9E5}
+.gmv .mapv-st{background:#F1ECE2}
+.gmap .gm-gs{fill:#4F7A92;font-style:italic;font-weight:500;letter-spacing:.06em;stroke:#DCE7EC}
+.gmap .gm-gr{fill:#3F7395;font-style:italic;font-weight:600;stroke:#FAF7F1;stroke-width:2.6px}
+.gmap .gm-gm{fill:#8A7356;font-weight:600;letter-spacing:.16em;stroke:#FAF7F1;opacity:.9}
+:root[data-theme="dim"] .gmap .gm-gs{fill:#8FB6CC;stroke:#1D2A31}:root[data-theme="dim"] .gmap .gm-gr{fill:#8FB6CC;stroke:#332A2E}:root[data-theme="dim"] .gmap .gm-gm{fill:#C2AE91;stroke:#332A2E}
+.gmap .gm-iname{fill:#4A3A28;font-weight:700;stroke-width:0;letter-spacing:.02em}
+:root[data-theme="dim"] .gmap .gm-iname{fill:#E9DFD2}
+:root[data-theme="dim"] .gmap .gm-inset{fill:#2A2326;fill-opacity:.95;stroke:#5A4C42}
+:root[data-theme="dim"] .gmap .gm-home.i{fill:#4A3D33;stroke:#7A6A55}
+.gmap .gm-title{text-anchor:start;fill:#2A1A1F;font-weight:700;stroke-width:0}
+.gmap .gm-x{fill:#EAD9A2;stroke:#C2A65A;stroke-dasharray:3 2}
+.gmap .gm-lx{fill:#7A5B12;font-style:italic}
+.gm-key{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 2px 0;font-size:13.5px;color:var(--ink-2)}
+.gm-key span{display:inline-flex;align-items:center;gap:6px}
+.gm-sw{width:14px;height:11px;border-radius:2px;border:1px solid #A88E63;display:inline-block}
+.gm-sw.t1{background:#E7C9CF}.gm-sw.t2{background:#D6DDB8}.gm-sw.t3{background:#F0D9A8}.gm-sw.t4{background:#C9D9E2}.gm-sw.t5{background:#DCCDE5}.gm-sw.t6{background:#E4D2BF}.gm-sw.t7{background:#C8E0D2}.gm-sw.t8{background:#F2C9B4}
+.gmv-key{padding:8px 14px 0;background:#140B10}.gmv-key .gm-key{color:#EEE;margin:0}
+:root[data-theme="dim"] .gmap .gm-title{fill:#F1E8DC}
+.gmv-in{position:absolute;left:0;top:0;transform-origin:0 0}
+.gmv-in svg{width:100%;height:100%}
 </style>
 </head>
 <body data-view="notebook">
@@ -1770,7 +1823,7 @@ body[data-view="atlas"] #atView{display:block}
     <h3 class="eyebrow">Appearance</h3>
     <div class="thrRow"><span>Light or Dark</span><div class="seg" id="themeSeg"><button type="button" class="opt" data-t="auto">Automatic</button><button type="button" class="opt" data-t="light">Light</button><button type="button" class="opt" data-t="dark">Dark</button></div></div><p class="about" style="margin:8px 2px 0">Automatic follows your iPhone, iPad or computer setting.</p>
   </section>
-  <p class="about" style="margin:18px 4px 0">Tasting Notes v4.10. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
+  <p class="about" style="margin:18px 4px 0">Tasting Notes v4.11. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
 </div></div>
 
 <div class="welcome" id="welcome" role="dialog" aria-labelledby="wTitle"><div class="wc">
@@ -1806,17 +1859,18 @@ body[data-view="atlas"] #atView{display:block}
 <div class="toast" id="toast"></div>
 <datalist id="dl-event"></datalist><datalist id="dl-grape"></datalist><datalist id="dl-country"></datalist><datalist id="dl-region"></datalist>
 
-<script>var BUILD = 'v4.10';</script>
-<script src="logic.js?v=4.10"></script>
-<script src="store.js?v=4.10"></script>
-<script src="google.js?v=4.10"></script>
-<script src="lexicon.js?v=4.10"></script>
-<script src="d3data.js?v=4.10"></script>
-<script src="app.js?v=4.10"></script>
-<script src="app2.js?v=4.10"></script>
-<script src="dash.js?v=4.10"></script>
-<script src="atlasdata.js?v=4.10"></script>
-<script src="atlas.js?v=4.10"></script>
+<script>var BUILD = 'v4.11';</script>
+<script src="logic.js?v=4.11"></script>
+<script src="store.js?v=4.11"></script>
+<script src="google.js?v=4.11"></script>
+<script src="lexicon.js?v=4.11"></script>
+<script src="d3data.js?v=4.11"></script>
+<script src="app.js?v=4.11"></script>
+<script src="app2.js?v=4.11"></script>
+<script src="dash.js?v=4.11"></script>
+<script src="atlasdata.js?v=4.11"></script>
+<script src="atlas.js?v=4.11"></script>
+<script src="geomap.js?v=4.11"></script>
 <script>
 function openSettings(){ Sync.preload(); paintGoogle(); paintThemeSeg(); $('settings').classList.add('show'); }
 document.addEventListener('click', function(e){ if (e.target.closest('.opensettings')) { e.preventDefault(); openSettings(); } });
@@ -1884,7 +1938,7 @@ $('gsButtons').onclick = function(e){
 
 /* ---- self-heal: every script carries the build it belongs to. If any came from an old cache, or start-up
    hits a missing function, clear the caches and load fresh (at most once a minute, so it can never loop) */
-var SCRIPTS = ['logic', 'store', 'google', 'lexicon', 'app', 'app2', 'dash', 'atlas'];
+var SCRIPTS = ['logic', 'store', 'google', 'lexicon', 'app', 'app2', 'dash', 'atlas', 'geomap'];
 function staleScripts() { var v = window.__V || {}; return SCRIPTS.filter(function (f) { return v[f] !== BUILD; }); }
 function healOnce() {
   if (!window.caches) return false;
