@@ -1646,6 +1646,16 @@ body[data-view="atlas"] #atView{display:block}
   .at-page .at-list>.at-row:first-child,.at-page .at-list>.at-letter+.at-row{border-top:1px solid var(--line)}
   .at-page .at-list>.at-letter{grid-column:1/-1}
 }
+/* v4.20 home doors: one color each from the palette, text top-aligned across the row */
+.at-door{justify-content:flex-start}
+.at-title{text-wrap:balance}
+@media (max-width:520px){
+  .at-door{display:grid;grid-template-columns:48px minmax(0,1fr);grid-template-rows:auto auto;column-gap:14px;row-gap:2px;align-items:start;padding:16px 18px}
+  .at-door .at-ic{grid-row:1 / 3;align-self:center}.at-door b{min-width:0;font-size:23px}.at-door small{grid-column:2}
+}
+.at-door.at-d-places{background:linear-gradient(150deg,#7A1F3D 0%,#5A1229 100%);box-shadow:0 6px 18px -8px rgba(90,18,41,.55)}
+.at-door.at-d-grapes{background:linear-gradient(150deg,#4E2A52 0%,#341A38 100%);box-shadow:0 6px 18px -8px rgba(52,26,56,.55)}
+.at-door.at-d-making{background:linear-gradient(150deg,#8C6A2E 0%,#674C1C 100%);box-shadow:0 6px 18px -8px rgba(103,76,28,.55)}
 .mapv{position:fixed;inset:0;z-index:80;background:#140B10;display:flex;flex-direction:column;touch-action:none}
 .mapv-top{display:flex;align-items:center;gap:10px;padding:calc(10px + var(--sat)) 14px 10px;color:#fff}
 .mapv-top b{flex:1;font:600 15px/1.25 var(--sans);min-width:0}
@@ -1850,7 +1860,7 @@ body[data-view="atlas"] #atView{display:block}
     <h3 class="eyebrow">Appearance</h3>
     <div class="thrRow"><span>Light or Dark</span><div class="seg" id="themeSeg"><button type="button" class="opt" data-t="auto">Automatic</button><button type="button" class="opt" data-t="light">Light</button><button type="button" class="opt" data-t="dark">Dark</button></div></div><p class="about" style="margin:8px 2px 0">Automatic follows your iPhone, iPad or computer setting.</p>
   </section>
-  <p class="about" style="margin:18px 4px 0">Tasting Notes v4.19. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
+  <p class="about" style="margin:18px 4px 0">Tasting Notes v4.20. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
 </div></div>
 
 <div class="welcome" id="welcome" role="dialog" aria-labelledby="wTitle"><div class="wc">
@@ -1886,18 +1896,18 @@ body[data-view="atlas"] #atView{display:block}
 <div class="toast" id="toast"></div>
 <datalist id="dl-event"></datalist><datalist id="dl-grape"></datalist><datalist id="dl-country"></datalist><datalist id="dl-region"></datalist>
 
-<script>var BUILD = 'v4.19';</script>
-<script src="logic.js?v=4.19"></script>
-<script src="store.js?v=4.19"></script>
-<script src="google.js?v=4.19"></script>
-<script src="lexicon.js?v=4.19"></script>
-<script src="d3data.js?v=4.19"></script>
-<script src="app.js?v=4.19"></script>
-<script src="app2.js?v=4.19"></script>
-<script src="dash.js?v=4.19"></script>
-<script src="atlasdata.js?v=4.19"></script>
-<script src="atlas.js?v=4.19"></script>
-<script src="geomap.js?v=4.19"></script>
+<script>var BUILD = 'v4.20';</script>
+<script src="logic.js?v=4.20"></script>
+<script src="store.js?v=4.20"></script>
+<script src="google.js?v=4.20"></script>
+<script src="lexicon.js?v=4.20"></script>
+<script src="d3data.js?v=4.20"></script>
+<script src="app.js?v=4.20"></script>
+<script src="app2.js?v=4.20"></script>
+<script src="dash.js?v=4.20"></script>
+<script src="atlasdata.js?v=4.20"></script>
+<script src="atlas.js?v=4.20"></script>
+<script src="geomap.js?v=4.20"></script>
 <script>
 function openSettings(){ Sync.preload(); paintGoogle(); paintThemeSeg(); $('settings').classList.add('show'); }
 document.addEventListener('click', function(e){ if (e.target.closest('.opensettings')) { e.preventDefault(); openSettings(); } });

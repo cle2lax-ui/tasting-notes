@@ -92,7 +92,7 @@ function atBack() { if (AT.stack.length > 1) { AT.stack.pop(); atSave(); atRende
 function atSave() { try { localStorage.setItem(AT_KEY, JSON.stringify(AT.stack.slice(-8))); } catch (e) {} }
 function atLoad() { try { var s = JSON.parse(localStorage.getItem(AT_KEY) || 'null'); if (s && s.length) AT.stack = s; } catch (e) {} if (!AT.stack.length) AT.stack = [{ t: 'home' }]; }
 function atTitle(p) {
-  if (p.t === 'home') return 'Wine Grapes and Appellations of the World'; if (p.t === 'places') return 'Places'; if (p.t === 'grapes') return 'Grapes'; if (p.t === 'making') return 'Winemaking';
+  if (p.t === 'home') return 'Wines of the World: The Field Guide'; if (p.t === 'places') return 'Places'; if (p.t === 'grapes') return 'Wine Grapes'; if (p.t === 'making') return 'Winemaking';
   if (p.t === 'country') return p.c; if (p.t === 'region') return p.r; if (p.t === 'app') { var r = D3G.rows[p.i]; return r ? r[4] : ''; }
   if (p.t === 'grape') { var g = atGrape(p.k); return g ? g.n : p.k; } if (p.t === 'topic') { var m = atTopic(p.id); return m ? m.t : ''; }
   if (p.t === 'search') return 'Search'; return '';
@@ -105,12 +105,12 @@ function atRowBtn(p, title, sub, right) { return atLink(p, '<span class="at-rt">
 function atHomeHTML() {
   var last = null; for (var i = AT.stack.length - 1; i >= 0; i--) if (AT.stack[i].t !== 'home') { last = AT.stack[i]; break; }
   var rows = atRows(), d = new Date(), seed = d.getFullYear() * 400 + d.getMonth() * 31 + d.getDate(), ti = rows.length ? (seed * 7919) % rows.length : -1, tr = rows[ti];
-  var door = function (p, t, sub, ic) { return atLink(p, '<span class="at-ic">' + ic + '</span><b>' + t + '</b><small>' + sub + '</small>', 'at-door'); };
+  var door = function (p, t, sub, ic) { return atLink(p, '<span class="at-ic">' + ic + '</span><b>' + t + '</b><small>' + sub + '</small>', 'at-door at-d-' + p.t); };
   var nG = (window.ATLAS_GRAPES || []).length, nM = (window.ATLAS_MAKING || []).length;
   return '<div class="at-search"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><input type="search" id="atQ" placeholder="Appellation, grape, producer or technique" autocomplete="off" autocapitalize="off" spellcheck="false"></div>' +
     '<div class="at-doors">' +
     door({ t: 'places' }, 'Places and Maps', rows.length + ' appellations in ' + D3G.countries.length + ' countries', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-6.2-6.5-11.2a6.5 6.5 0 0113 0C18.5 14.8 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.3"/></svg>') +
-    door({ t: 'grapes' }, 'Grapes', nG + ' grape profiles, red and white', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="10" r="2.4"/><circle cx="14" cy="10" r="2.4"/><circle cx="11.5" cy="14.2" r="2.4"/><circle cx="16.5" cy="14.2" r="2.4"/><circle cx="14" cy="18.4" r="2.4"/><path d="M12 7.6c0-2 1.2-3.6 3.4-4.2"/></svg>') +
+    door({ t: 'grapes' }, 'Wine Grapes', nG + ' grape profiles, red and white', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="10" r="2.4"/><circle cx="14" cy="10" r="2.4"/><circle cx="11.5" cy="14.2" r="2.4"/><circle cx="16.5" cy="14.2" r="2.4"/><circle cx="14" cy="18.4" r="2.4"/><path d="M12 7.6c0-2 1.2-3.6 3.4-4.2"/></svg>') +
     door({ t: 'making' }, 'Winemaking', nM + ' topics, from yeast to closures', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="6.5" ry="2.4"/><path d="M5.5 6v12c0 1.3 2.9 2.4 6.5 2.4s6.5-1.1 6.5-2.4V6"/><path d="M5.6 10.5c1.4 1 3.8 1.6 6.4 1.6s5-.6 6.4-1.6M5.6 15c1.4 1 3.8 1.6 6.4 1.6s5-.6 6.4-1.6"/></svg>') +
     '</div>' +
     (last ? '<p class="at-k">Continue where you left off</p>' + atRowBtn(last, atTitle(last), { places: 'Places', grapes: 'Grapes', making: 'Winemaking', country: 'Country', region: 'Region', app: 'Appellation', grape: 'Grape', topic: 'Winemaking', search: 'Search' }[last.t] || '') : '') +
@@ -456,4 +456,4 @@ document.addEventListener('click', function (e) {
   if (window.sheet) sheet('cardSheet', false);
   if (!AT.stack.length) atLoad(); AT.stack = [{ t: 'home' }, p]; atSave(); setView('atlas');
 });
-/*build*/(window.__V = window.__V || {})['atlas'] = 'v4.19';
+/*build*/(window.__V = window.__V || {})['atlas'] = 'v4.20';
