@@ -178,16 +178,19 @@ var AT_NEST = {
 };
 var AT_PYR2 = { Germany: { t: 'Prädikat levels', note: 'Graded by the grapes’ minimum must weight (°Oechsle) at harvest, not by sweetness: Kabinett, Spätlese and Auslese can be trocken. Exact minimums vary by region and grape.',
   b: [['Trockenbeerenauslese', 'Shriveled botrytized berries'], ['Beerenauslese · Eiswein', 'Botrytized berries · frozen grapes'], ['Auslese', 'Selected very ripe bunches'], ['Spätlese', 'Late harvest'], ['Kabinett', 'Lightest, fully ripe']] } };
-function atPyr2HTML(c) {                                         // v4.17 a second pyramid: the Prädikat ladder
+function atPyr2HTML(c) {                                         // v4.23 the Prädikat ladder as a thermometer: riper grapes higher up
   var Q = AT_PYR2[c]; if (!Q) return '';
-  var N = Q.b.length, bh = 38, H = N * bh, W = 118, svg = '<svg class="at-pyr" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" aria-hidden="true">';
-  Q.b.forEach(function (b, i) {
-    var w0 = W * (0.16 + 0.84 * i / N), w1 = W * (0.16 + 0.84 * (i + 1) / N), y0 = i * bh + 1, y1 = (i + 1) * bh - 1;
-    svg += '<path class="pq pk' + i + '" d="M' + ((W - w0) / 2).toFixed(1) + ' ' + y0 + 'H' + ((W + w0) / 2).toFixed(1) + 'L' + ((W + w1) / 2).toFixed(1) + ' ' + y1 + 'H' + ((W - w1) / 2).toFixed(1) + 'Z"/>';
-  });
+  var N = Q.b.length, bh = 38, H = N * bh, W = 46, cx = 17, tw = 12, bulb = 13, top = bh / 2 - 6, bot = H - bh / 2;
+  var svg = '<svg class="at-pyr at-thermo" viewBox="0 0 ' + W + ' ' + (H + bulb + 6) + '" width="' + W + '" height="' + (H + bulb + 6) + '" aria-hidden="true">' +
+    '<defs><linearGradient id="atTh" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#E7CFC9"/><stop offset=".45" stop-color="#B26A78"/><stop offset="1" stop-color="#5A1229"/></linearGradient></defs>' +
+    '<rect class="th-glass" x="' + (cx - tw / 2 - 2) + '" y="' + (top - 2) + '" width="' + (tw + 4) + '" height="' + (bot - top + 4) + '" rx="' + (tw / 2 + 2) + '"/>' +
+    '<circle class="th-glass" cx="' + cx + '" cy="' + (H + 2) + '" r="' + (bulb + 2) + '"/>' +
+    '<rect x="' + (cx - tw / 2) + '" y="' + top + '" width="' + tw + '" height="' + (H - top) + '" rx="' + tw / 2 + '" fill="url(#atTh)"/>' +
+    '<circle cx="' + cx + '" cy="' + (H + 2) + '" r="' + bulb + '" fill="#E7CFC9"/>';
+  Q.b.forEach(function (x, i) { var y = i * bh + bh / 2; svg += '<line class="th-tick" x1="' + (cx + tw / 2 + 3) + '" x2="' + (W - 2) + '" y1="' + y + '" y2="' + y + '"/>'; });
   svg += '</svg>';
-  return '<section class="at-qual"><h3 class="at-h">' + esc(Q.t) + '</h3><div class="at-pw">' + svg + '<div class="at-pls" style="--bh:' + bh + 'px">' +
-    Q.b.map(function (b) { return '<div class="at-pl at-pl2"><b>' + esc(b[0]) + '</b><span>' + esc(b[1]) + '</span></div>'; }).join('') + '</div></div><p class="at-qn">' + esc(Q.note) + '</p></section>';
+  return '<section class="at-qual"><h3 class="at-h">' + esc(Q.t) + '</h3><p class="at-thcap">Riper grapes, higher must weight ↑</p><div class="at-pw">' + svg + '<div class="at-pls" style="--bh:' + bh + 'px">' +
+    Q.b.map(function (x) { return '<div class="at-pl at-pl2"><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span></div>'; }).join('') + '</div></div><p class="at-qn">' + esc(Q.note) + '</p></section>';
 }
 function atPyramidHTML(c) {
   var nz = AT_NEST[c];
@@ -465,4 +468,4 @@ document.addEventListener('click', function (e) {
   if (window.sheet) sheet('cardSheet', false);
   if (!AT.stack.length) atLoad(); AT.stack = [{ t: 'home' }, p]; atSave(); setView('atlas');
 });
-/*build*/(window.__V = window.__V || {})['atlas'] = 'v4.22';
+/*build*/(window.__V = window.__V || {})['atlas'] = 'v4.23';
