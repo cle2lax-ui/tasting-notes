@@ -201,7 +201,19 @@ function atSparkHTML(i) {
   var prod = X.prod && !(D3G.src && D3G.src[i]) ? '<p class="at-sprod"><b>' + esc(X.pl || 'Sparkling producers') + '</b> ' + esc(X.prod) + '</p>' : '';   // new D4 places carry them as Benchmark producers
   return '<section class="at-sec at-spark"><h3>Sparkling wine <span class="at-src">D4</span></h3><ul class="at-rules">' + X.rules.map(function (r) { var k = r.indexOf(': '); return '<li>' + (k > 0 && k < 28 ? '<b>' + esc(r.slice(0, k)) + '</b> ' + esc(r.slice(k + 2)) : esc(r)) + '</li>'; }).join('') + '</ul>' + prod +
     (X.lees ? atTimeHTML(X.lt || 'Minimum time on lees', X.lees) : '') +
-    (X.tiers ? (atTimeTiers(X.tiers) ? atTimeHTML(X.tt || 'Time on lees', X.tiers) : atLadderHTML(X.tt || 'Quality tiers', X.tiers, 'Higher tiers, stricter rules ↑')) : '') + '</section>';
+    (X.tiers ? (X.shape === 'pyr' ? atTierPyrHTML(X.tt || 'Quality tiers', X.tiers, X.tn) : atTimeTiers(X.tiers) ? atTimeHTML(X.tt || 'Time on lees', X.tiers) : atLadderHTML(X.tt || 'Quality tiers', X.tiers, 'Higher tiers, stricter rules ↑')) : '') + '</section>';
+}
+/* v4.34 tiers that rank places (e.g. Champagne's échelle des crus): a pyramid, top tier first */
+function atTierPyrHTML(title, T, note) {
+  var N = T.length, bh = 46, H = N * bh, W = 118, cl = ['pd', 'pg', 'pn'];
+  var svg = '<svg class="at-pyr" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" aria-hidden="true">';
+  T.forEach(function (t, i) {
+    var w0 = W * (0.16 + 0.84 * i / N), w1 = W * (0.16 + 0.84 * (i + 1) / N), y0 = i * bh + 1, y1 = (i + 1) * bh - 1;
+    svg += '<path class="pq ' + cl[Math.min(i, 2)] + '" d="M' + ((W - w0) / 2).toFixed(1) + ' ' + y0 + 'H' + ((W + w0) / 2).toFixed(1) + 'L' + ((W + w1) / 2).toFixed(1) + ' ' + y1 + 'H' + ((W - w1) / 2).toFixed(1) + 'Z"/>';
+  });
+  svg += '</svg>';
+  var labels = T.map(function (t) { return '<div class="at-pl at-tpl"><b>' + esc(t[0]) + '</b><span>' + esc(t[1]) + '</span></div>'; }).join('');
+  return '<section class="at-qual at-tpyr"><h3 class="at-h">' + esc(title) + '</h3><div class="at-pw">' + svg + '<div class="at-pls" style="--bh:' + bh + 'px">' + labels + '</div></div>' + (note ? '<p class="at-qn">' + esc(note) + '</p>' : '') + '</section>';
 }
 /* v4.32 tiers set by time on lees: a time meter (months as bars on a year scale) instead of a thermometer */
 function atTimeTiers(T) { return T.every(function (x) { return /\b\d+\s+months?\b/.test(x[1]); }); }
@@ -510,4 +522,4 @@ document.addEventListener('click', function (e) {
   if (window.sheet) sheet('cardSheet', false);
   if (!AT.stack.length) atLoad(); AT.stack = [{ t: 'home' }, p]; atSave(); setView('atlas');
 });
-/*build*/(window.__V = window.__V || {})['atlas'] = 'v4.33';
+/*build*/(window.__V = window.__V || {})['atlas'] = 'v4.34';
