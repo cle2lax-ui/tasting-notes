@@ -12,6 +12,9 @@ function setView(v) {
 }
 $('tabs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; var v = b.getAttribute('data-view');
   if (v === 'taste' && view !== 'taste' && !dirty && window.setIdle) setIdle(true);   // v3.59: coming to Tasting from elsewhere, nothing is open until you choose
+  if (v === 'atlas' && window.AT && AT.stack && AT.stack.length) {   // v4.24 the Wine Guide tab always opens its home screen (Continue where you left off is there)
+    var top = AT.stack[AT.stack.length - 1]; if (top && top.t !== 'home') { AT.stack.push({ t: 'home' }); if (window.atSave) atSave(); }
+  }
   setView(v); });
 /* reconnect Google on the taps that matter (Safari only opens Google's window from a tap) */
 document.addEventListener('click', function (e) {
@@ -1655,4 +1658,4 @@ function wineListPdf(list, layout, from) {
     return D.output('blob');
   });
 }
-/*build*/(window.__V = window.__V || {})['app2'] = 'v4.23';
+/*build*/(window.__V = window.__V || {})['app2'] = 'v4.24';
