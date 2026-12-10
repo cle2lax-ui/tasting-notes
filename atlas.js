@@ -273,7 +273,7 @@ function atAppHTML(i) {
     '<div class="at-hd">' + (r[6] ? '<span class="at-lv">' + esc(r[6]) + '</span>' : '') + (r[5] && r[5].length ? '<span class="at-alt">Also: ' + esc(r[5].join(', ')) + '</span>' : '') + '</div>' +
     homes.map(function (h) { return '<p class="at-home">Classic home of ' + esc(h) + '</p>'; }).join('') +
     sec('Climate', r[7]) + sec('Soil and terroir', r[8]) +
-    (r[9] ? '<section class="at-sec"><h3>Main grapes</h3><p>' + esc(r[9]) + '</p>' + chips + '</section>' : '') +
+    (r[9] ? '<section class="at-sec"><h3>Main grapes</h3>' + (chips || '<p>' + esc(r[9]) + '</p>') + '</section>' : '') +   // v4.21 pills only (text when no grape is recognized)
     sec('Wine styles', r[10]) + sec('D3 facts', r[11]) + sec('Benchmark producers', r[12]) + inside +   // v4.17 map and facts first, then the areas inside
     '<section class="at-sec at-you"><h3>Your wines from here</h3>' + (mine.length ? '<div class="at-list">' + mine.map(atWineRow).join('') + '</div>' : '<p class="at-mute">None yet.</p>') + '</section>' +
     (neighbors.length ? '<section class="at-sec"><h3>' + (nest ? 'Also inside ' + esc(D3G.rows[par][4]) : 'Nearby in ' + esc(r[2] || r[1])) + '</h3><div class="at-chips">' + neighbors.slice(0, 24).map(function (j) { return atLink({ t: 'app', i: j }, esc(D3G.rows[j][4]), 'at-chip n'); }).join('') + '</div></section>' : '');
@@ -456,4 +456,4 @@ document.addEventListener('click', function (e) {
   if (window.sheet) sheet('cardSheet', false);
   if (!AT.stack.length) atLoad(); AT.stack = [{ t: 'home' }, p]; atSave(); setView('atlas');
 });
-/*build*/(window.__V = window.__V || {})['atlas'] = 'v4.20';
+/*build*/(window.__V = window.__V || {})['atlas'] = 'v4.21';
