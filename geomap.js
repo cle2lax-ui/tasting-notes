@@ -161,7 +161,7 @@ function geoSVG(d, pl, W, H, zoom, card) {
   s += '<path class="gm-border" d="' + geoLD(geoLines(d.borders), P) + '"/>';
   var dpx = (frame[3] - frame[1]) / H, rMax = dpx > 0.03 ? 5 : dpx > 0.012 ? 6 : dpx > 0.004 ? 8 : 9;
   s += '<path class="gm-riv" stroke-width="' + sw(1.1) + '" d="' + (d.rivers || []).filter(function (rv) { return (rv.r || 0) <= rMax; }).map(function (rv) { return geoLD(geoLines(rv.l), P); }).join('') + '"/>';
-  var dots = [], labels = [], fsA = 12.5, fsC = 15, fsR = 13.5;
+  var fx = card ? 1 : 1.22, dots = [], labels = [], fsA = 12.5 * fx, fsC = 15 * fx, fsR = 13.5 * fx;   // v4.28 full screen: bigger names
   if (mode === 'country') {
     Object.keys(d.regions).forEach(function (n, j) {
       s += '<path class="gm-reg ' + GEO_TONES[j % GEO_TONES.length] + '" data-geor="' + esc(n) + '" d="' + geoD(geoPolys(d.regions[n]), P) + '"/>';
@@ -211,7 +211,7 @@ function geoSVG(d, pl, W, H, zoom, card) {
     var v = P([lon, lat]); if (v[0] < 6 || v[1] < 6 || v[0] > W - 6 || v[1] > H - 6) return;
     var all = placed.concat(tops), clear = function (q) { return !all.some(function (o) { return q[0] < o[0] + o[2] && q[0] + q[2] > o[0] && q[1] < o[1] + o[3] && q[1] + q[3] > o[1]; }); };
     var dr = [v[0] - 4, v[1] - 4, 8, 8]; if (!clear(dr)) return;
-    var f = ct[3] ? 12.5 : 11.5, w = ct[2].length * f * 0.56 + 4, h = f * 1.25, r = null;
+    var f = (ct[3] ? 12.5 : 11.5) * fx, w = ct[2].length * f * 0.56 + 4, h = f * 1.25, r = null;
     [[7, -h / 2], [-w - 7, -h / 2], [-w / 2, -h - 5], [-w / 2, 5]].some(function (o) { var q = [v[0] + o[0], v[1] + o[1], w, h]; if (q[0] >= 2 && q[1] >= 2 && q[0] + w <= W - 2 && q[1] + h <= H - 2 && clear(q)) { r = q; return true; } });
     if (!r) return;
     placed.push(r, dr); nCity++; cityDone[ci] = 1;
@@ -240,7 +240,7 @@ function geoSVG(d, pl, W, H, zoom, card) {
     tops.push([flagAt[0] - 4, flagAt[1] - 4, fw2 + 8, fh2 + 8]);
   }
   placeCities(cityMax);
-  s += geoGeoLabels(d, P, W, H, placed.concat(tops), mode, frame);
+  s += geoGeoLabels(d, P, W, H, placed.concat(tops), mode, frame, fx);
   if (mode === 'country') {                       // the flag and the country's name
     var fl = window.flagSvg ? flagSvg(pl.c, 20) : '';
     s += '<g transform="translate(' + flagAt[0].toFixed(1) + ' ' + flagAt[1].toFixed(1) + ')"><rect class="gm-inset" width="' + (pl.c.length * 9.6 + (fl ? 54 : 24)) + '" height="34" rx="8"/>' + (fl ? '<g transform="translate(10 7)">' + fl + '</g>' : '') +
@@ -256,7 +256,8 @@ function geoSVG(d, pl, W, H, zoom, card) {
 }
 /* rivers, seas, lakes and mountain ranges: named where there's room once the wine places are labeled */
 var GEO_UID = 0;
-function geoGeoLabels(d, P, W, H, placed, mode, frame) {
+function geoGeoLabels(d, P, W, H, placed, mode, frame, fx) {
+  fx = fx || 1;
   var out = '', degPx = (frame[3] - frame[1]) / H, homeP = geoPolys(d.home);           // degrees of latitude per pixel: how zoomed in we are
   var free = function (r) { return r[0] >= 2 && r[1] >= 2 && r[0] + r[2] <= W - 2 && r[1] + r[3] <= H - 2 && !placed.some(function (q) { return r[0] < q[0] + q[2] && r[0] + r[2] > q[0] && r[1] < q[1] + q[3] && r[1] + r[3] > q[1]; }); };
   // an area name (sea, lake, range): try a grid of spots inside the area, nearest its visible middle first
@@ -283,19 +284,19 @@ function geoGeoLabels(d, P, W, H, placed, mode, frame) {
     }
     return false;
   };
-  (d.nb || []).forEach(function (x) { area(x.n.toUpperCase(), geoPolys(x.p), 'gm-gn', 11.5, true, true, true); });   // v4.15 neighboring countries
-  (d.seas || []).filter(function (x) { return x.r <= (degPx > 0.004 ? 3 : 5); }).sort(function (a, b) { return a.r - b.r; }).forEach(function (x) { area(x.n, geoPolys(x.p), 'gm-gs', 13, true, true); });
-  (d.mts || []).filter(function (x) { return x.r <= (degPx > 0.004 ? 5 : 9) && (mode !== 'country' || x.h); }).sort(function (a, b) { return a.r - b.r; }).forEach(function (x) { area(x.n.toUpperCase(), geoPolys(x.p), 'gm-gm', 11.5, true, false); });
-  (d.lakesN || []).forEach(function (x) { area(x.n, geoPolys(x.p), 'gm-gs', 12, false, true); });
+  (d.nb || []).forEach(function (x) { area(x.n.toUpperCase(), geoPolys(x.p), 'gm-gn', 11.5 * fx, true, true, true); });   // v4.15 neighboring countries
+  (d.seas || []).filter(function (x) { return x.r <= (degPx > 0.004 ? 3 : 5); }).sort(function (a, b) { return a.r - b.r; }).forEach(function (x) { area(x.n, geoPolys(x.p), 'gm-gs', 13 * fx, true, true); });
+  (d.mts || []).filter(function (x) { return x.r <= (degPx > 0.004 ? 5 : 9) && (mode !== 'country' || x.h); }).sort(function (a, b) { return a.r - b.r; }).forEach(function (x) { area(x.n.toUpperCase(), geoPolys(x.p), 'gm-gm', 11.5 * fx, true, false); });
+  (d.lakesN || []).forEach(function (x) { area(x.n, geoPolys(x.p), 'gm-gs', 12 * fx, false, true); });
   (d.pts || []).forEach(function (x) {                      // single named points: the Gironde estuary
-    var v = P([x.x, x.y]), f = 12.5, w = x.n.length * f * 0.56 + 6, h = f * 1.3, r = [v[0] - w / 2, v[1] - h / 2, w, h];
+    var v = P([x.x, x.y]), f = 12.5 * fx, w = x.n.length * f * 0.56 + 6, h = f * 1.3, r = [v[0] - w / 2, v[1] - h / 2, w, h];
     if (free(r)) { placed.push(r); out += '<text class="gm-gr" x="' + v[0].toFixed(1) + '" y="' + (v[1] + f * 0.35).toFixed(1) + '" font-size="' + f + '">' + esc(x.n) + '</text>'; }
   });
   // rivers: the name runs along the river's longest stretch on the map
   var maxR = degPx > 0.03 ? 5 : degPx > 0.012 ? 6 : degPx > 0.004 ? 8 : 9, done = {};
   (d.rivers || []).filter(function (x) { return x.n && x.r <= maxR; }).sort(function (a, b) { return a.r - b.r; }).forEach(function (x) {
     if (done[x.n]) return;
-    var f = 12, tw = x.n.length * f * 0.56 + 8, best = null;
+    var f = 12 * fx, tw = x.n.length * f * 0.56 + 8, best = null;
     geoLines(x.l).forEach(function (line) {
       var pts = line.map(P), run = [], runs = [];
       pts.forEach(function (q) { if (q[0] > 4 && q[1] > 4 && q[0] < W - 4 && q[1] < H - 4) run.push(q); else { if (run.length > 1) runs.push(run); run = []; } });
@@ -358,10 +359,30 @@ function geoFill() {
 var geoRT; window.addEventListener('resize', function () { clearTimeout(geoRT); geoRT = setTimeout(function () { if (document.body.getAttribute('data-view') === 'atlas' && !document.querySelector('.gmv')) geoFill(); }, 250); });
 /* tap the card: open it full screen; inside, tap a shape to go to that page */
 document.addEventListener('click', function (e) {
-  var box = e.target.closest('#atlas .gm-box'); if (!box || !box.querySelector('svg')) return;
+  var box = e.target.closest('#atlas .gm-box'); if (!box || !box.querySelector('svg') || document.querySelector('.gmv')) return;
   var p = JSON.parse(box.getAttribute('data-gp') || '{}'), c = p.t === 'app' ? atCountry(D3G.rows[p.i]) : p.c;
   geoLoad(c).then(function (d) { if (d) geoOpen(d, p, p.t === 'app' ? D3G.rows[p.i][4] : p.t === 'region' ? p.r : p.c); });
 });
+var GEO_V = null;
+/* v4.28 pinch the map card on the page: the map opens full screen and the same pinch zooms it */
+(function () {
+  var g = null, dist = function (t) { return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY) || 1; };
+  document.addEventListener('touchstart', function (e) {
+    if (e.touches.length !== 2 || document.querySelector('.gmv')) return; var box = e.target.closest && e.target.closest('#atlas .gm-box'); if (!box || !box.querySelector('svg')) return;
+    e.preventDefault();
+    var p = JSON.parse(box.getAttribute('data-gp') || '{}'), c = p.t === 'app' ? atCountry(D3G.rows[p.i]) : p.c;
+    g = { d0: dist(e.touches), k0: 1, ready: false, mx: (e.touches[0].clientX + e.touches[1].clientX) / 2, my: (e.touches[0].clientY + e.touches[1].clientY) / 2 };
+    geoLoad(c).then(function (d) { if (!d || !g) return; geoOpen(d, p, p.t === 'app' ? D3G.rows[p.i][4] : p.t === 'region' ? p.r : p.c); if (GEO_V) { g.k0 = GEO_V.k(); g.ready = true; } });
+  }, { passive: false, capture: true });
+  document.addEventListener('touchmove', function (e) {
+    if (!g) return; e.preventDefault(); if (!g.ready || e.touches.length < 2 || !GEO_V || !GEO_V.alive()) return;
+    var b = GEO_V.st.getBoundingClientRect(), mx = (e.touches[0].clientX + e.touches[1].clientX) / 2, my = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+    GEO_V.zoomAt(Math.max(1, g.k0 * dist(e.touches) / g.d0), mx - b.left, my - b.top);
+  }, { passive: false, capture: true });
+  var end = function (e) { if (g && (!e.touches || e.touches.length < 2)) g = null; };
+  document.addEventListener('touchend', end, true); document.addEventListener('touchcancel', end, true);
+  document.addEventListener('gesturestart', function (e) { if (e.target.closest && e.target.closest('#atlas .gm-box')) e.preventDefault(); }, { passive: false });
+})();
 function geoOpen(d, p, title) {
   var pl = geoPlan(d, p); if (!pl) return;
   var v = document.createElement('div'); v.className = 'mapv gmv'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-label', title);
@@ -371,13 +392,14 @@ function geoOpen(d, p, title) {
   var draw = function () { inner.innerHTML = geoSVG(d, pl, Math.round(w * R), Math.round(h * R), R); inner.style.width = Math.round(w * R) + 'px'; inner.style.height = Math.round(h * R) + 'px'; };
   var apply = function () { inner.style.transform = 'translate(' + S.x + 'px,' + S.y + 'px) scale(' + (S.k / R) + ')'; };
   var clamp = function () { var W = st.clientWidth, H = st.clientHeight, ww = w * S.k, hh = h * S.k; S.x = ww <= W ? (W - ww) / 2 : Math.min(0, Math.max(W - ww, S.x)); S.y = hh <= H ? (H - hh) / 2 : Math.min(0, Math.max(H - hh, S.y)); };
-  var lastDraw = 0, live = function () { var k = Math.min(6, Math.max(1, S.k)), now = Date.now(); if ((k / R > 1.6 || k / R < 0.65) && now - lastDraw > 160) { lastDraw = now; R = k; draw(); apply(); } };   // v4.15 mid-pinch: names ride with the map; a redraw keeps them readable
+  var lastDraw = 0, live = function () { var k = Math.min(6, Math.max(1, S.k)), now = Date.now(); if ((k / R > 1.3 || k / R < 0.8) && now - lastDraw > 110) { lastDraw = now; R = k; draw(); apply(); } };   // v4.15 mid-pinch: names ride with the map; a redraw keeps them readable
   var settle = function () { live(); clearTimeout(rt); rt = setTimeout(function () { var k = Math.min(6, Math.max(1, S.k)); if (Math.abs(k / R - 1) > 0.06) { R = k; draw(); apply(); } }, 120); };   // redraw sharp, with more names, once a zoom settles
   var fit = function () { var W = st.clientWidth, H = st.clientHeight; w = W; h = Math.round(W * pl.aspect); if (h > H) { h = H; w = Math.round(H / pl.aspect); } S.min = 1; S.k = 1; R = 1; draw(); clamp(); apply(); };
   var zoomAt = function (k, cx, cy) { k = Math.max(S.min, Math.min(8, k)); S.x = cx - (cx - S.x) * k / S.k; S.y = cy - (cy - S.y) * k / S.k; S.k = k; clamp(); apply(); settle(); };
   var key = function (e) { if (e.key === 'Escape') close(); };
   var close = function () { window.removeEventListener('resize', fit); document.removeEventListener('keydown', key); v.remove(); };
   document.addEventListener('keydown', key); window.addEventListener('resize', fit); fit();
+  GEO_V = { zoomAt: function (k, x, y) { zoomAt(k, x, y); }, k: function () { return S.k; }, st: st, alive: function () { return v.isConnected; } };   // v4.28 a pinch that began on the page's map card carries on here
   v.querySelector('[data-mx]').onclick = close;
   var rel = function (e) { var b = st.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top }; };
   st.addEventListener('pointerdown', function (e) {
@@ -408,4 +430,4 @@ function geoOpen(d, p, title) {
   st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up);
   st.addEventListener('wheel', function (e) { e.preventDefault(); var q = rel(e); zoomAt(S.k * (e.deltaY < 0 ? 1.15 : 1 / 1.15), q.x, q.y); }, { passive: false });
 }
-/*build*/(window.__V = window.__V || {})['geomap'] = 'v4.27';
+/*build*/(window.__V = window.__V || {})['geomap'] = 'v4.28';

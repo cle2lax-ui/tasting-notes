@@ -1660,6 +1660,11 @@ body[data-view="atlas"] #atView{display:block}
 .at-door.at-d-making{background:linear-gradient(150deg,#8C6A2E 0%,#674C1C 100%);box-shadow:0 6px 18px -8px rgba(103,76,28,.55)}
 .at-thermo .th-glass{fill:var(--card);stroke:var(--line);stroke-width:1.5}.at-thermo .th-tick{stroke:var(--line);stroke-width:1.5;stroke-dasharray:2 3}
 .at-thcap{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:-4px 0 8px}
+/* v4.28 Back: one step to wherever you came from */
+.at-backb{display:inline-flex;align-items:center;gap:4px;border:0;background:none;padding:8px 2px 0;font:600 15px/1.2 var(--sans);color:var(--sig);cursor:pointer;max-width:100%}
+.at-backb svg{width:15px;height:15px;flex:none}.at-backb span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.at-backb:active{opacity:.6}
+.at-head.stuck .at-backb{padding-top:4px}
 .mapv{position:fixed;inset:0;z-index:80;background:#140B10;display:flex;flex-direction:column;touch-action:none}
 .mapv-top{display:flex;align-items:center;gap:10px;padding:calc(10px + var(--sat)) 14px 10px;color:#fff}
 .mapv-top b{flex:1;font:600 15px/1.25 var(--sans);min-width:0}
@@ -1671,7 +1676,7 @@ body[data-view="atlas"] #atView{display:block}
 
 /* v4.11 Wine Guide maps from open data (EuroWineMap, Natural Earth) */
 .at-gm{margin:4px 0 18px}
-.gm-box{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#FAF7F1;cursor:zoom-in;line-height:0;position:relative}
+.gm-box{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#FAF7F1;cursor:zoom-in;line-height:0;position:relative;touch-action:pan-x pan-y}
 .gm-box::after{content:'Tap to expand';position:absolute;right:8px;bottom:8px;font:600 11.5px/1 var(--sans);color:#5A4C3E;background:rgba(255,255,255,.88);border:1px solid #DDD3C5;border-radius:10px;padding:5px 8px;pointer-events:none}
 .gm-box svg{width:100%;height:auto;display:block}
 .gm-wait{line-height:1.4;padding:60px 0;text-align:center;color:var(--muted);font-size:14px}
@@ -1864,7 +1869,7 @@ body[data-view="atlas"] #atView{display:block}
     <h3 class="eyebrow">Appearance</h3>
     <div class="thrRow"><span>Light or Dark</span><div class="seg" id="themeSeg"><button type="button" class="opt" data-t="auto">Automatic</button><button type="button" class="opt" data-t="light">Light</button><button type="button" class="opt" data-t="dark">Dark</button></div></div><p class="about" style="margin:8px 2px 0">Automatic follows your iPhone, iPad or computer setting.</p>
   </section>
-  <p class="about" style="margin:18px 4px 0">Tasting Notes v4.27. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
+  <p class="about" style="margin:18px 4px 0">Tasting Notes v4.28. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
 </div></div>
 
 <div class="welcome" id="welcome" role="dialog" aria-labelledby="wTitle"><div class="wc">
@@ -1900,18 +1905,18 @@ body[data-view="atlas"] #atView{display:block}
 <div class="toast" id="toast"></div>
 <datalist id="dl-event"></datalist><datalist id="dl-grape"></datalist><datalist id="dl-country"></datalist><datalist id="dl-region"></datalist>
 
-<script>var BUILD = 'v4.27';</script>
-<script src="logic.js?v=4.27"></script>
-<script src="store.js?v=4.27"></script>
-<script src="google.js?v=4.27"></script>
-<script src="lexicon.js?v=4.27"></script>
-<script src="d3data.js?v=4.27"></script>
-<script src="app.js?v=4.27"></script>
-<script src="app2.js?v=4.27"></script>
-<script src="dash.js?v=4.27"></script>
-<script src="atlasdata.js?v=4.27"></script>
-<script src="atlas.js?v=4.27"></script>
-<script src="geomap.js?v=4.27"></script>
+<script>var BUILD = 'v4.28';</script>
+<script src="logic.js?v=4.28"></script>
+<script src="store.js?v=4.28"></script>
+<script src="google.js?v=4.28"></script>
+<script src="lexicon.js?v=4.28"></script>
+<script src="d3data.js?v=4.28"></script>
+<script src="app.js?v=4.28"></script>
+<script src="app2.js?v=4.28"></script>
+<script src="dash.js?v=4.28"></script>
+<script src="atlasdata.js?v=4.28"></script>
+<script src="atlas.js?v=4.28"></script>
+<script src="geomap.js?v=4.28"></script>
 <script>
 function openSettings(){ Sync.preload(); paintGoogle(); paintThemeSeg(); $('settings').classList.add('show'); }
 document.addEventListener('click', function(e){ if (e.target.closest('.opensettings')) { e.preventDefault(); openSettings(); } });
