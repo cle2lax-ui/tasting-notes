@@ -195,6 +195,22 @@ function atLadderHTML(title, items, cap, note) {                   // v4.30 a th
 }
 var AT_LUID = 0;
 function atPyr2HTML(c) { var Q = AT_PYR2[c]; return Q ? atLadderHTML(Q.t, Q.b, 'Riper grapes, higher must weight ↑', Q.note) : ''; }
+/* v4.35 still-wine ageing rules (Reserva, Gran Reserva, Riserva, vin jaune…) as time meters */
+function atAgeHTML(i) {
+  var A = window.D3G && D3G.age && D3G.age[i]; if (!A) return '';
+  return '<section class="at-sec at-age"><h3>Ageing rules <small class="at-agesub">minimum before release</small></h3>' + A.map(function (m) { return atTimeHTML(m.t, m.T); }).join('') + '</section>';
+}
+var AT_AGEC = {
+  Spain: { n: 'National minimums for any DO; Rioja and Ribera del Duero ask for more oak (see their pages).', m: [
+    { t: 'Red', T: [['Gran Reserva', '60 months; at least 18 in oak'], ['Reserva', '36 months; at least 12 in oak'], ['Crianza', '24 months; at least 6 in oak']] },
+    { t: 'White and rosé', T: [['Gran Reserva', '48 months; at least 6 in oak'], ['Reserva', '24 months; at least 6 in oak'], ['Crianza', '18 months; at least 6 in oak']] }] },
+  Portugal: { n: 'Garrafeira is a national term for wines with superior character; Reserva has no set ageing.', m: [
+    { t: 'Garrafeira', T: [['Red', '30 months; at least 12 in bottle'], ['White', '12 months; at least 6 in bottle']] }] }
+};
+function atAgeCountryHTML(c) {
+  var A = AT_AGEC[c]; if (!A) return '';
+  return '<section class="at-qual at-age"><h3 class="at-h">Ageing terms <small class="at-agesub">minimum before release</small></h3>' + A.m.map(function (m) { return atTimeHTML(m.t, m.T); }).join('') + '<p class="at-qn">' + esc(A.n) + '</p></section>';
+}
 /* v4.30 D4 sparkling panel on an appellation page */
 function atSparkHTML(i) {
   var X = window.D3G && D3G.d4 && D3G.d4[i]; if (!X) return '';
@@ -218,16 +234,16 @@ function atTierPyrHTML(title, T, note) {
 /* v4.32 tiers set by time on lees: a time meter (months as bars on a year scale) instead of a thermometer */
 function atTimeTiers(T) { return T.every(function (x) { return /\b\d+\s+months?\b/.test(x[1]); }); }
 function atTimeHTML(title, T) {
-  var mo = T.map(function (x) { var m = String(x[1]).match(/(\d+)\s+months?/); return m ? +m[1] : 0; }), top = Math.max(12, Math.ceil(Math.max.apply(null, mo) / 12) * 12);
+  var mo = T.map(function (x) { var m = String(x[1]).match(/(\d+)\s+months?/); return m ? +m[1] : 0; }), top = Math.max(12, Math.ceil((Math.max.apply(null, mo) + 1) / 12) * 12);
   var ticks = []; for (var y = 0; y <= top; y += 12) ticks.push(y);
   var rows = T.map(function (x, i) {
     var w = (mo[i] / top * 100).toFixed(1), other = String(x[1]).replace(/\s*(with\s+)?(min(imum)?\s+)?\d+\s+months?(\s+on (the )?lees)?/i, '').replace(/^[;:,\s]+|[;:,\s]+$/g, '').replace(/;\s*;/g, ';').replace(/^(NV|Millesimato)$/, function (m) { return m === 'NV' ? 'Non-vintage' : 'Vintage (Millesimato)'; });; other = other.charAt(0).toUpperCase() + other.slice(1);   // the bar shows the months
     return '<div class="at-tm-r"><div class="at-tm-n"><b>' + esc(x[0]) + '</b>' + (other ? '<span>' + esc(other) + '</span>' : '') + '</div>' +
       '<div class="at-tm-t"><i style="width:' + w + '%;--tm:' + (0.35 + 0.65 * mo[i] / top).toFixed(2) + '"></i><em style="left:' + w + '%">' + mo[i] + ' mo</em></div></div>';
   }).join('');
-  var axis = '<div class="at-tm-ax">' + ticks.map(function (t) { return '<span style="left:' + (t / top * 100).toFixed(1) + '%">' + (t ? t / 12 + (t === 12 ? ' yr' : ' yrs') : '0') + '</span>'; }).join('') + '</div>';
-  return '<section class="at-qual at-tm"><h3 class="at-h"><svg class="at-tm-ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 5.5V10l3 2"/></svg>' + esc(title) + '</h3>' +
-    (/lees|ageing/i.test(title) ? '' : '<p class="at-thcap">Minimum time on the lees</p>') + '<div class="at-tm-g" style="--tk:' + ticks.length + '">' + rows + '<div class="at-tm-r at-tm-axr"><div></div>' + axis + '</div></div></section>';
+  var axis = '<div class="at-tm-ax">' + ticks.map(function (t) { return '<span style="left:' + (t / top * 100).toFixed(1) + '%">' + (!t ? '0' : ticks.length > 7 && (t / 12) % 2 && t !== top ? '' : t / 12 + (t === 12 ? ' yr' : ' yrs')) + '</span>'; }).join('') + '</div>';
+  return '<section class="at-qual at-tm">' + (title ? '<h3 class="at-h"><svg class="at-tm-ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 5.5V10l3 2"/></svg>' + esc(title) + '</h3>' : '') +
+    (!title || /lees|ageing|release|^red$|^white|garrafeira/i.test(title) ? '' : '<p class="at-thcap">Minimum time on the lees</p>') + '<div class="at-tm-g" style="--tk:' + ticks.length + '">' + rows + '<div class="at-tm-r at-tm-axr"><div></div>' + axis + '</div></div></section>';
 }
 /* v4.30 country-level sparkling notes */
 var AT_SPARKC = {
@@ -338,7 +354,7 @@ function atAppHTML(i) {
     homes.map(function (h) { return '<p class="at-home">Classic home of ' + esc(h) + '</p>'; }).join('') +
     sec('Climate', r[7]) + sec('Soil and terroir', r[8]) +
     (r[9] ? '<section class="at-sec"><h3>Main grapes</h3>' + (chips || '<p>' + esc(r[9]) + '</p>') + '</section>' : '') +   // v4.21 pills only (text when no grape is recognized)
-    sec('Wine styles', r[10]) + sec('D3 facts', r[11]) + sec('Benchmark producers', r[12]) + atSparkHTML(i) + inside +   // v4.17 map and facts first, then the areas inside
+    sec('Wine styles', r[10]) + sec('D3 facts', r[11]) + sec('Benchmark producers', r[12]) + atAgeHTML(i) + atSparkHTML(i) + inside +   // v4.17 map and facts first, then the areas inside
     '<section class="at-sec at-you"><h3>Your wines from here</h3>' + (mine.length ? '<div class="at-list">' + mine.map(atWineRow).join('') + '</div>' : '<p class="at-mute">None yet.</p>') + '</section>' +
     (neighbors.length ? '<section class="at-sec"><h3>' + (nest ? 'Also inside ' + esc(D3G.rows[par][4]) : 'Nearby in ' + esc(r[2] || r[1])) + '</h3><div class="at-chips">' + neighbors.slice(0, 24).map(function (j) { return atLink({ t: 'app', i: j }, esc(D3G.rows[j][4]), 'at-chip n'); }).join('') + '</div></section>' : '');
 }
@@ -420,7 +436,7 @@ function atSearchHTML(q) {
 function atBody(p) {
   if (!window.D3G) return '<p class="at-lede">The appellation data is still loading.</p>';
   switch (p.t) {
-    case 'places': return atPlacesHTML(); case 'country': return '<div class="at-top2">' + atMapsHTML(p) + '<div class="at-quals">' + atPyramidHTML(p.c) + atPyr2HTML(p.c) + atSparkCountryHTML(p.c) + '</div></div>' + atCountryHTML(p.c); case 'region': return atMapsHTML(p) + atRegionHTML(p.c, p.r); case 'app': return atAppMapsHTML(p);
+    case 'places': return atPlacesHTML(); case 'country': return '<div class="at-top2">' + atMapsHTML(p) + '<div class="at-quals">' + atPyramidHTML(p.c) + atPyr2HTML(p.c) + atSparkCountryHTML(p.c) + atAgeCountryHTML(p.c) + '</div></div>' + atCountryHTML(p.c); case 'region': return atMapsHTML(p) + atRegionHTML(p.c, p.r); case 'app': return atAppMapsHTML(p);
     case 'grapes': return atGrapesHTML(); case 'grape': return atGrapeHTML(p.k); case 'making': return atMakingHTML(); case 'topic': return atTopicHTML(p.id);
     default: return atHomeHTML();
   }
@@ -522,4 +538,4 @@ document.addEventListener('click', function (e) {
   if (window.sheet) sheet('cardSheet', false);
   if (!AT.stack.length) atLoad(); AT.stack = [{ t: 'home' }, p]; atSave(); setView('atlas');
 });
-/*build*/(window.__V = window.__V || {})['atlas'] = 'v4.34';
+/*build*/(window.__V = window.__V || {})['atlas'] = 'v4.35';
