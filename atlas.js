@@ -403,7 +403,7 @@ function atRender(fwd) {
   var el = $('atlas'); if (!el) return; atGrapes();
   var p = AT.stack[AT.stack.length - 1] || { t: 'home' }, home = p.t === 'home', prev = AT.stack.length > 1 ? AT.stack[AT.stack.length - 2] : null;
   var sub = p.t === 'grape' ? '' : p.t === 'app' ? '' : '';
-  var back = !home && prev ? '<button type="button" class="at-backb" id="atBackB" aria-label="Back to ' + esc(atTitle(prev)) + '"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg><span>' + esc(prev.t === 'home' ? 'The Field Guide' : atTitle(prev)) + '</span></button>' : '';   // v4.28 back one step, wherever you came from
+  var back = !home && prev ? '<button type="button" class="at-backb" id="atBackB" aria-label="Back to ' + esc(atTitle(prev)) + '"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg><span>Back to ' + esc(prev.t === 'home' ? 'The Field Guide' : atTitle(prev)) + '</span></button>' : '';   // v4.28 back one step, wherever you came from
   el.innerHTML = '<div class="at-head' + (home ? ' home' : '') + '">' + back + '<div class="at-bar">' + (home ? '' : atTrailHTML(p) + '<button type="button" class="at-homeb" id="atHome" aria-label="Search the Wine Guide"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg></button>') + '</div>' +
     '<h2 class="at-title' + (p.t === 'grape' ? ' g-' + ((atGrape(p.k) || {}).c || '') : '') + '">' + esc(atTitle(p)) + '</h2></div>' + sub +
     '<div class="at-page' + (fwd === true ? ' fwd' : fwd === false ? ' bck' : '') + '">' + atBody(p) + '</div><div id="atRes"></div>';
@@ -470,4 +470,4 @@ document.addEventListener('click', function (e) {
   if (window.sheet) sheet('cardSheet', false);
   if (!AT.stack.length) atLoad(); AT.stack = [{ t: 'home' }, p]; atSave(); setView('atlas');
 });
-/*build*/(window.__V = window.__V || {})['atlas'] = 'v4.28';
+/*build*/(window.__V = window.__V || {})['atlas'] = 'v4.29';
