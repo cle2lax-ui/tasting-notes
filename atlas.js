@@ -113,7 +113,7 @@ function atRowBtn(p, title, sub, right) { return atLink(p, '<span class="at-rt">
 /* ---------------------------------------------------------------- pages */
 function atHomeHTML() {
   var last = null; for (var i = AT.stack.length - 1; i >= 0; i--) if (AT.stack[i].t !== 'home') { last = AT.stack[i]; break; }
-  var rows = atRows(), d = new Date(), seed = d.getFullYear() * 400 + d.getMonth() * 31 + d.getDate(), ti = rows.length ? (seed * 7919) % rows.length : -1, tr = rows[ti];
+  var rows = atRows(), ti = rows.length ? (atDayNo() * 7919 + 101) % rows.length : -1, tr = rows[ti];
   var door = function (p, t, sub, ic) { return atLink(p, '<span class="at-ic">' + ic + '</span><b>' + t + '</b><small>' + sub + '</small>', 'at-door at-d-' + p.t); };
   var nG = (window.ATLAS_GRAPES || []).length, nM = (window.ATLAS_MAKING || []).length;
   return '<div class="at-search"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><input type="search" id="atQ" placeholder="Appellation, grape, producer or technique" autocomplete="off" autocapitalize="off" spellcheck="false"></div>' +
@@ -127,11 +127,17 @@ function atHomeHTML() {
     atWeekHTML() +
     '<p class="at-src">Places from your WSET D3 grids and the D4 sparkling guide. Grape profiles and winemaking notes written for this app and checked against the D1, D3, D4 and D5 study texts.</p>';
 }
+/* v4.39 the guide's day starts at 7 am local time: today's appellation changes every morning at 7, the grape on Monday at 7 */
+function atGuideDay() { var d = new Date(Date.now() - 7 * 36e5); return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12); }   // local noon of the current guide day
+function atDayNo() { var d = atGuideDay(); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); }
+function atWeekNo() { var d = atGuideDay(); return Math.floor((atDayNo() - ((d.getDay() + 6) % 7) + 3) / 7); }   // counts Mondays
+var AT_DAYKEY = null;
+function atDayTick() { var k = atDayNo(); if (AT_DAYKEY !== null && k !== AT_DAYKEY && window.AT && AT.stack.length && AT.stack[AT.stack.length - 1].t === 'home' && !document.hidden && window.atRender) atRender(); AT_DAYKEY = k; }
+setInterval(atDayTick, 60000); document.addEventListener('visibilitychange', atDayTick);
 /* v4.09 grape of the week: a new profile every Monday, the same one all week */
 function atWeekGrape() {
   var G = window.ATLAS_GRAPES || []; if (!G.length) return null;
-  var d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7));   // this week's Monday
-  var wk = Math.floor(d.getTime() / (7 * 864e5));
+  var wk = atWeekNo();
   return G[(wk * 7919 + 13) % G.length];
 }
 function atWeekHTML() {
@@ -583,4 +589,4 @@ document.addEventListener('click', function (e) {
   if (window.sheet) sheet('cardSheet', false);
   if (!AT.stack.length) atLoad(); AT.stack = [{ t: 'home' }, p]; atSave(); setView('atlas');
 });
-/*build*/(window.__V = window.__V || {})['atlas'] = 'v4.38';
+/*build*/(window.__V = window.__V || {})['atlas'] = 'v4.39';
