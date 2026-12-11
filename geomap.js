@@ -374,12 +374,12 @@ var GEO_V = null;
     e.preventDefault();
     var p = JSON.parse(box.getAttribute('data-gp') || '{}'), c = p.t === 'app' ? atCountry(D3G.rows[p.i]) : p.c;
     g = { d0: dist(e.touches), k0: 1, ready: false, mx: (e.touches[0].clientX + e.touches[1].clientX) / 2, my: (e.touches[0].clientY + e.touches[1].clientY) / 2 };
-    geoLoad(c).then(function (d) { if (!d || !g) return; geoOpen(d, p, p.t === 'app' ? D3G.rows[p.i][4] : p.t === 'region' ? p.r : p.c); if (GEO_V) { g.k0 = GEO_V.k(); g.ready = true; } });
+    geoLoad(c).then(function (d) { if (!d || !g) return; geoOpen(d, p, p.t === 'app' ? D3G.rows[p.i][4] : p.t === 'region' ? p.r : p.c); if (GEO_V) { var s0 = GEO_V.s(), b0 = GEO_V.st.getBoundingClientRect(); g.o = { k: s0.k, x: s0.x, y: s0.y, mx: g.mx - b0.left, my: g.my - b0.top }; g.k0 = s0.k; g.ready = true; } });
   }, { passive: false, capture: true });
   document.addEventListener('touchmove', function (e) {
     if (!g) return; e.preventDefault(); if (!g.ready || e.touches.length < 2 || !GEO_V || !GEO_V.alive()) return;
     var b = GEO_V.st.getBoundingClientRect(), mx = (e.touches[0].clientX + e.touches[1].clientX) / 2, my = (e.touches[0].clientY + e.touches[1].clientY) / 2;
-    GEO_V.zoomAt(Math.max(1, g.k0 * dist(e.touches) / g.d0), mx - b.left, my - b.top);
+    GEO_V.pinchTo(g.o, Math.max(1, g.k0 * dist(e.touches) / g.d0), mx - b.left, my - b.top);
   }, { passive: false, capture: true });
   var end = function (e) { if (g && (!e.touches || e.touches.length < 2)) g = null; };
   document.addEventListener('touchend', end, true); document.addEventListener('touchcancel', end, true);
@@ -398,23 +398,25 @@ function geoOpen(d, p, title) {
   var settle = function () { live(); clearTimeout(rt); rt = setTimeout(function () { var k = Math.min(6, Math.max(1, S.k)); if (Math.abs(k / R - 1) > 0.06) { R = k; draw(); apply(); } }, 120); };   // redraw sharp, with more names, once a zoom settles
   var fit = function () { var W = st.clientWidth, H = st.clientHeight; w = W; h = Math.round(W * pl.aspect); if (h > H) { h = H; w = Math.round(H / pl.aspect); } S.min = 1; S.k = 1; R = 1; draw(); clamp(); apply(); };
   var zoomAt = function (k, cx, cy) { k = Math.max(S.min, Math.min(8, k)); S.x = cx - (cx - S.x) * k / S.k; S.y = cy - (cy - S.y) * k / S.k; S.k = k; clamp(); apply(); settle(); };
+  var pinchTo = function (o, k, mx, my) {               // v4.40 Photos-style: the spot under the fingers stays under them, so two fingers zoom and pan together
+    k = Math.max(S.min, Math.min(8, k)); S.x = mx - (o.mx - o.x) / o.k * k; S.y = my - (o.my - o.y) / o.k * k; S.k = k; clamp(); apply(); settle(); };
   var key = function (e) { if (e.key === 'Escape') close(); };
   var close = function () { window.removeEventListener('resize', fit); document.removeEventListener('keydown', key); v.remove(); };
   document.addEventListener('keydown', key); window.addEventListener('resize', fit); fit();
-  GEO_V = { zoomAt: function (k, x, y) { zoomAt(k, x, y); }, k: function () { return S.k; }, st: st, alive: function () { return v.isConnected; } };   // v4.28 a pinch that began on the page's map card carries on here
+  GEO_V = { zoomAt: function (k, x, y) { zoomAt(k, x, y); }, pinchTo: function (o, k, x, y) { pinchTo(o, k, x, y); }, s: function () { return { k: S.k, x: S.x, y: S.y }; }, k: function () { return S.k; }, st: st, alive: function () { return v.isConnected; } };   // v4.28 a pinch that began on the page's map card carries on here
   v.querySelector('[data-mx]').onclick = close;
   var rel = function (e) { var b = st.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top }; };
   st.addEventListener('pointerdown', function (e) {
     try { st.setPointerCapture(e.pointerId); } catch (x) {} P[e.pointerId] = rel(e); moved = 0;
     var ids = Object.keys(P);
-    if (ids.length === 2) { var a = P[ids[0]], b = P[ids[1]]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, k: S.k }; }
+    if (ids.length === 2) { var a = P[ids[0]], b = P[ids[1]]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, k: S.k, x: S.x, y: S.y, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }; }
     else if (ids.length === 1) { var now = Date.now(); if (now - last < 300) { var q = rel(e); zoomAt(S.k > 1.2 ? 1 : 3, q.x, q.y); last = 0; dbl = now; moved = 99; } else last = now; }
   });
   st.addEventListener('pointermove', function (e) {
     if (!P[e.pointerId]) return; var q = rel(e), ids = Object.keys(P);
     if (ids.length === 1) { var dx = q.x - P[e.pointerId].x, dy = q.y - P[e.pointerId].y; moved += Math.abs(dx) + Math.abs(dy); S.x += dx; S.y += dy; P[e.pointerId] = q; clamp(); apply(); return; }
     moved = 99; P[e.pointerId] = q; var a = P[ids[0]], b = P[ids[1]]; if (!pinch) return;
-    zoomAt(pinch.k * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d, (a.x + b.x) / 2, (a.y + b.y) / 2);
+    pinchTo(pinch, pinch.k * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d, (a.x + b.x) / 2, (a.y + b.y) / 2);
   });
   var up = function (e) {
     var single = Object.keys(P).length === 1; delete P[e.pointerId]; if (Object.keys(P).length < 2) pinch = null;
@@ -430,6 +432,15 @@ function geoOpen(d, p, title) {
     }, 300);
   };
   st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up);
-  st.addEventListener('wheel', function (e) { e.preventDefault(); var q = rel(e); zoomAt(S.k * (e.deltaY < 0 ? 1.15 : 1 / 1.15), q.x, q.y); }, { passive: false });
+  st.addEventListener('wheel', function (e) {          // v4.40 trackpad like Photos on a Mac: two-finger swipe pans, pinch (sent as ctrl + wheel) zooms
+    e.preventDefault(); var q = rel(e);
+    if (e.ctrlKey) { zoomAt(S.k * Math.exp(-e.deltaY * 0.01), q.x, q.y); return; }
+    if (S.k <= S.min + 0.01 && !e.deltaX) { zoomAt(S.k * (e.deltaY < 0 ? 1.15 : 1 / 1.15), q.x, q.y); return; }   // a plain mouse wheel on the whole map still zooms
+    S.x -= e.deltaX; S.y -= e.deltaY; clamp(); apply();
+  }, { passive: false });
+  var gk = 0;                                            // Safari on a Mac reports trackpad pinches as gesture events
+  st.addEventListener('gesturestart', function (e) { if (Object.keys(P).length) return; e.preventDefault(); gk = S.k; });
+  st.addEventListener('gesturechange', function (e) { if (Object.keys(P).length || !gk) return; e.preventDefault(); var q = rel(e); zoomAt(gk * e.scale, q.x, q.y); });
+  st.addEventListener('gestureend', function () { gk = 0; });
 }
-/*build*/(window.__V = window.__V || {})['geomap'] = 'v4.39';
+/*build*/(window.__V = window.__V || {})['geomap'] = 'v4.40';
