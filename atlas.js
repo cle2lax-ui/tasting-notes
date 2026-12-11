@@ -47,7 +47,11 @@ function atRowGrapes(ri) {
   (window.ATLAS_GRAPES || []).forEach(function (g) { if (G.by && (G.by[g.dk] || G.by[g.k])) return; var d = atD3(g); if (d && d.any.indexOf(ri) >= 0 && keys.indexOf(g.k) < 0) keys.push(g.k); });
   return keys;
 }
-function atHome(ri) {                                                    // "Classic home of Pinot Noir" for an appellation, from the Wine List's pairings
+function atHome(ri) {                                                    // "Classic home of Pinot Noir" for an appellation, from the Wine List's pairings, then the guide's own profiles (v4.41)
+  var extra = window.guideHomes ? guideHomes(ri) : [], base = atHome0(ri);
+  extra.forEach(function (n) { if (base.indexOf(n) < 0) base.push(n); }); return base;
+}
+function atHome0(ri) {
   if (!window.WL_HOME) return [];
   var r = D3G.rows[ri], here = [r[4], r[1], r[2], r[3]].concat(r[5] || []).map(regionKey).filter(Boolean), out = [];
   atRowGrapes(ri).forEach(function (k) {
@@ -522,7 +526,9 @@ function atRender(fwd) {
   var el = $('atlas'); if (!el) return; atGrapes();
   var p = AT.stack[AT.stack.length - 1] || { t: 'home' }, home = p.t === 'home', prev = AT.stack.length > 1 ? AT.stack[AT.stack.length - 2] : null;
   var sub = p.t === 'grape' ? '' : p.t === 'app' ? '' : '';
-  var back = !home && prev ? '<button type="button" class="at-backb" id="atBackB" aria-label="Back to ' + esc(atTitle(prev)) + '"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg><span>Back to ' + esc(prev.t === 'home' ? 'The Field Guide' : atTitle(prev)) + '</span></button>' : '';   // v4.28 back one step, wherever you came from
+  if (AT.ret && AT.stack.length < AT.ret.depth) AT.ret = null;   // v4.41 left the page you came to: the way back is the guide's own
+  var ret = AT.ret && AT.stack.length === AT.ret.depth ? '<button type="button" class="at-backb" id="atRetB"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg><span>Back to ' + esc(AT.ret.label) + '</span></button>' : '';
+  var back = ret ? ret : !home && prev ? '<button type="button" class="at-backb" id="atBackB" aria-label="Back to ' + esc(atTitle(prev)) + '"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg><span>Back to ' + esc(prev.t === 'home' ? 'The Field Guide' : atTitle(prev)) + '</span></button>' : '';   // v4.28 back one step, wherever you came from
   el.innerHTML = '<div class="at-head' + (home ? ' home' : '') + '">' + back + '<div class="at-bar">' + (home ? '' : atTrailHTML(p) + '<button type="button" class="at-homeb" id="atHome" aria-label="Search the Wine Guide"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg></button>') + '</div>' +
     '<h2 class="at-title' + (p.t === 'grape' ? ' g-' + ((atGrape(p.k) || {}).c || '') : '') + '">' + esc(atTitle(p)) + '</h2></div>' + sub +
     '<div class="at-page' + (fwd === true ? ' fwd' : fwd === false ? ' bck' : '') + '">' + atBody(p) + '</div><div id="atRes"></div>';
@@ -548,6 +554,7 @@ document.addEventListener('click', function (e) {
   var a = e.target.closest('[data-at]'); if (a) { try { atGo(JSON.parse(a.getAttribute('data-at'))); } catch (x) {} return; }
   var j = e.target.closest('[data-atj]'); if (j) { try { atJump(JSON.parse(j.getAttribute('data-atj'))); } catch (x) {} return; }
   if (e.target.closest('#atBack')) { atBack(); return; }
+  if (e.target.closest('#atRetB')) { guideReturn(); return; }
   if (e.target.closest('#atBackB')) { atBack(); return; }
   if (e.target.closest('#atHome')) { AT.stack = [{ t: 'home' }].concat(AT.stack.filter(function (p) { return p.t !== 'home'; }).slice(-1)); AT.stack = [{ t: 'home' }]; atSave(); atRender(false); setTimeout(function () { var q = $('atQ'); if (q) q.focus(); }, 60); return; }
   var g = e.target.closest('[data-atg]'); if (g) { var v = g.getAttribute('data-atg').split(':'); if (v[0] === 'c') AT_GCOL = v[1]; else AT_GSORT = v[1]; atRender(); return; }
@@ -589,4 +596,4 @@ document.addEventListener('click', function (e) {
   if (window.sheet) sheet('cardSheet', false);
   if (!AT.stack.length) atLoad(); AT.stack = [{ t: 'home' }, p]; atSave(); setView('atlas');
 });
-/*build*/(window.__V = window.__V || {})['atlas'] = 'v4.40';
+/*build*/(window.__V = window.__V || {})['atlas'] = 'v4.41';

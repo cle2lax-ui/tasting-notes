@@ -688,7 +688,7 @@ function coverage(W) {
   var mx = Math.max.apply(null, [1].concat(Object.keys(cn).map(function (k) { return cn[k]; }))), got = Object.keys(cn).length;
   var AC = window.d3Coverage ? d3Coverage(W) : { total: 0 };
   var tiles = D3_COUNTRIES.slice().sort(function (a, b) { return (cn[b] || 0) - (cn[a] || 0); }).map(function (c) { var n = cn[c] || 0, lvl = n ? Math.min(4, Math.ceil(n / mx * 4)) : 0;
-    return '<div class="db-ct c' + lvl + '"><span>' + flagSvg(c, 12) + c + '</span><b>' + n + '</b>' + (AC.total ? '<small>' + (AC.byC[c] || 0) + ' of ' + (AC.totC[c] || 0) + '</small>' : '') + '</div>'; }).join('');
+    return '<div class="db-ct c' + lvl + '"><span>' + flagSvg(c, 12) + guideBtn({ t: 'country', c: c }, esc(c)) + '</span><b>' + n + '</b>' + (AC.total ? '<small>' + (AC.byC[c] || 0) + ' of ' + (AC.totC[c] || 0) + '</small>' : '') + '</div>'; }).join('');
   var st = {}; W.forEach(function (w) { var s = wStyle(w); st[s] = (st[s] || 0) + 1; });
   var order = [['Red', 'Still red', 'sr'], ['White', 'Still white', 'sw2'], ['Rosé', 'Rosé', 'sro'], ['Sparkling', 'Sparkling', 'ssp'], ['Fortified', 'Fortified', 'sfo'], ['Sweet', 'Sweet', 'ssw']];
   var seg = '<div class="db-styles">' + order.filter(function (o) { return st[o[0]]; }).map(function (o) { return '<i class="' + o[2] + '" style="flex:' + st[o[0]] + ' 1 0"><span>' + o[1] + ' ' + st[o[0]] + '</span></i>'; }).join('') + '</div>';
@@ -699,7 +699,7 @@ function coverage(W) {
   if (AC.total) {                                              // regions: the appellations you've tasted out of each region's total in the grids
     var rows = Object.keys(AC.byR).sort(function (a, b) { return AC.byR[b] - AC.byR[a] || AC.byR[b] / AC.totR[b] - AC.byR[a] / AC.totR[a] || a.localeCompare(b); });
     var rowH = function (rk) { var p = rk.split('|'), n = AC.byR[rk], t = AC.totR[rk];
-      return '<div class="db-ar"><span>' + flagSvg(p[0], 12) + esc(p[1]) + '<em>' + esc(AC.names[rk].join(', ')) + '</em></span><span class="t"><i style="width:' + (100 * n / t).toFixed(1) + '%"></i></span><b>' + n + ' of ' + t + '</b></div>'; };
+      return '<div class="db-ar"><span>' + flagSvg(p[0], 12) + guideBtn({ t: 'region', c: p[0], r: p[1] }, esc(p[1])) + '<em>' + AC.names[rk].map(function (nm, j) { return AC.idx && AC.idx[rk] ? guideBtn({ t: 'app', i: AC.idx[rk][j] }, esc(nm)) : esc(nm); }).join(', ') + '</em></span><span class="t"><i style="width:' + (100 * n / t).toFixed(1) + '%"></i></span><b>' + n + ' of ' + t + '</b></div>'; };
     apr = '<div class="db-apr"><h5>Appellations by region</h5>' + (rows.length ? rows.slice(0, 6).map(rowH).join('') + (rows.length > 6 ? '<details><summary>Show all ' + rows.length + ' regions</summary><div>' + rows.slice(6).map(rowH).join('') + '</div></details>' : '') :
       '<p class="db-sub">Appellations appear here once a wine’s actual region is filled in.</p>') + '</div>';
   }
@@ -808,14 +808,15 @@ function grapesData(W) {
   });
   return { reds: reds, whites: whites, got: top.filter(function (x) { return x.wines; }).length, total: top.length, homes: homes, next: next };
 }
+function dGrape(n) { var g = window.atGrape && atGrape(n); return g ? guideBtn({ t: 'grape', k: g.k }, esc(n)) : esc(n); }   // v4.41 grape names open their guide profile
 function grapesCard(W) {
   var D = grapesData(W); if (!D) return '';
   var TICK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  var li = function (x) { return '<li class="' + (x.wines ? 'on' : '') + '" title="' + esc(x.name + ': named in ' + x.n + ' D3 appellation' + (x.n === 1 ? '' : 's')) + '"><span class="tk">' + (x.wines ? TICK : '') + '</span><span class="nm">' + esc(x.name) + '</span><b>' + (x.wines ? x.wines + '<i> tasted</i>' : '–') + '</b></li>'; };
+  var li = function (x) { return '<li class="' + (x.wines ? 'on' : '') + '" title="' + esc(x.name + ': named in ' + x.n + ' D3 appellation' + (x.n === 1 ? '' : 's')) + '"><span class="tk">' + (x.wines ? TICK : '') + '</span><span class="nm">' + dGrape(x.name) + '</span><b>' + (x.wines ? x.wines + '<i> tasted</i>' : '–') + '</b></li>'; };
   var col = function (cls, label, list) { return '<div class="db-gcol ' + cls + '"><h5><i></i>' + label + '</h5><ol class="db-gl">' + list.map(li).join('') + '</ol></div>'; };
-  var homes = D.homes.map(function (h) { return '<div class="db-gh ' + (h.red ? 'r' : 'w') + '"><p class="db-ghn"><b>' + esc(h.name) + '</b><span>' + h.wines + ' wine' + (h.wines === 1 ? '' : 's') + '</span></p>' +
+  var homes = D.homes.map(function (h) { return '<div class="db-gh ' + (h.red ? 'r' : 'w') + '"><p class="db-ghn"><b>' + dGrape(h.name) + '</b><span>' + h.wines + ' wine' + (h.wines === 1 ? '' : 's') + '</span></p>' +
     '<p><span class="k">Tasted from</span>' + esc(h.at.join(', ') || '–') + '</p>' + (h.pick.length ? '<p><span class="k">Classic homes to try</span>' + esc(h.pick.join(', ')) + '</p>' : '') + '</div>'; }).join('');
-  var next = D.next.map(function (x) { return '<li class="' + (x.red ? 'r' : 'w') + '"><p><b>' + esc(x.name) + '</b><span>' + 'in ' + x.n + ' D3 appellation' + (x.n === 1 ? '' : 's') + '</span></p><em>Try: ' + esc(x.place) + (x.prod ? ' · ' + esc(x.prod) : '') + '</em></li>'; }).join('');
+  var next = D.next.map(function (x) { return '<li class="' + (x.red ? 'r' : 'w') + '"><p><b>' + dGrape(x.name) + '</b><span>' + 'in ' + x.n + ' D3 appellation' + (x.n === 1 ? '' : 's') + '</span></p><em>Try: ' + esc(x.place) + (x.prod ? ' · ' + esc(x.prod) : '') + '</em></li>'; }).join('');
   var body = '<p class="db-sub">Ranked by D3 importance: how many appellations in your D3 grids name each grape. A tick marks the ones you’ve tasted, with how many of your wines were made from each.</p>' +
     '<div class="db-gcols">' + col('r', 'Red grapes', D.reds) + col('w', 'White grapes', D.whites) + '</div>' +
     (homes ? '<h4 class="db-h4">Where you’ve tasted them</h4><div class="db-ghs">' + homes + '</div>' : '') +
@@ -1152,11 +1153,36 @@ function dedWord(t) {
   var p = t.split(/\s+/), last = p.slice(1).join(' '), end = p[p.length - 1];
   return WORDHOME[last] ? last : DED_ALIAS[last] || (WORDHOME[end] ? end : DED_ALIAS[end] || '');
 }
-function deduce(r) {
+/* v4.41 the Wine Guide's 219 grape profiles fill in every grape the hand-made tables don't cover:
+   structure from the profile's ranges, signature aromas read from its nose notes, classic places from the D3 grids */
+var G_AUG = false;
+function gProFromGuide(g) {
+  var st = g.st || [], P = {}, pr = function (i) { var a = st[i], b = st[i + 1]; return a === null || a === undefined ? null : [a, b === null || b === undefined ? a : b]; };
+  var ac = pr(0), tn = pr(2), bd = pr(4), al = pr(6);
+  if (ac) P.acidity = ac; if (tn && g.c === 'r') P.tannin = tn; if (bd) P.body = bd; if (al) P.alcohol = [alc3(al[0]), alc3(al[1])];
+  return Object.keys(P).length ? P : null;
+}
+function gAugment() {
+  if (G_AUG || !window.ATLAS_GRAPES || !window.atGrapes) return; G_AUG = true; atGrapes();
+  ATLAS_GRAPES.forEach(function (g) {
+    var k = g.dk || gKeyOf(g.n); if (!k) return;
+    if (!G_PRO[k]) { var P = gProFromGuide(g); if (P) G_PRO[k] = P; }
+    if (DED[k] || !G_PRO[k]) return;
+    var words = String([g.nose, g.cool, g.warm].join('; ')).replace(/[()]/g, ',').split(/\s*(?:[,;.:]|\band\b|\bwith\b|\bor\b)\s*/i).map(dedWord).filter(Boolean).filter(function (w, i, A) { return A.indexOf(w) === i; }).slice(0, 8);
+    var kl = words.map(function (w) { return WORDHOME[w] && WORDHOME[w].f === 'fruit' ? WORDHOME[w].c : null; }).filter(function (c, i, A) { return c && c !== 'Fruit character' && A.indexOf(c) === i; });
+    var places = [];
+    try { var G = d3Grapes(), o = G.by[k]; if (o) (o.lead.length ? o.lead : o.any).slice().sort(function (a, b) { return homeScore(b, k) - homeScore(a, k) || a - b; }).forEach(function (ri) { var n = D3G.rows[ri][4]; if (places.length < 3 && places.indexOf(n) < 0) places.push(n); }); } catch (e) {}
+    var nD3 = 0; try { nD3 = (d3Grapes().by[k] || { lead: [] }).lead.length; } catch (e) {}
+    DED[k] = { t: g.c === 'r' ? 'R' : 'W', c: null, a: words, k: kl, r: [places, []], guide: 1, n: nD3 };
+    if (!gIndex().names[k]) gIndex().names[k] = g.n;
+  });
+}
+function deduce(r, also) {   // also: a grape key to rank even if it is a rarity (the revealed grape on the card)
+  gAugment();
   var type = r.type || '', words = String(r.aromas || '').split(/\s*,\s*/).map(dedWord).filter(Boolean).filter(function (w, i, A) { return A.indexOf(w) === i; });
   if (type === 'Fortified') return null;                                        // fortified wines are read by style, not grape
   var spk = type === 'Sparkling', rose = type === 'Rosé', red = type === 'Red';
-  var pool = Object.keys(DED).filter(function (k) { return rose ? DED_ROSE.indexOf(k) >= 0 : spk ? DED_SPK.indexOf(k) >= 0 : red ? DED[k].t === 'R' : type === 'White' ? DED[k].t === 'W' : true; });
+  var pool = Object.keys(DED).filter(function (k) { return !DED[k].guide || DED[k].n >= 3 || k === also; }).filter(function (k) { return rose ? DED_ROSE.indexOf(k) >= 0 : spk ? DED_SPK.indexOf(k) >= 0 : red ? DED[k].t === 'R' : type === 'White' ? DED[k].t === 'W' : true; });
   var ci = { pale: 0, medium: 1, deep: 2 }[low(r.appInt)], sweet = /off-dry|medium/i.test(r.sweetness || '');
   var have = DED_COMP.filter(function (c) { return dedLv(c[0], r[c[0]]) !== null && !(c[0] === 'tannin' && !red); });
   if (have.length < 2 && words.length < 2) return null;                        // not enough in the note yet
@@ -1175,7 +1201,7 @@ function deduce(r) {
     var ni = lvOf(r.noseInt); if (!red && ni !== null && DED_AROM[k]) { poss += 0.8; var ar = DED_AROM[k] === 'A'; if (ar ? ni >= 3 : ni <= 2) { earn += 0.8; fit.push('nose'); } else if (ar ? ni <= 1 : ni >= 4) { earn -= 0.4; miss.push({ c: 'nose', v: ni, rg: ar ? [3, 4] : [0, 2], off: 1 }); } }
     if (sweet && /riesling|chenin|gewurz|muscat|furmint/.test(k)) earn += 0.3;
     miss.sort(function (a, b) { return b.off - a.off; });
-    return { k: k, name: dedName(k), pct: poss ? Math.max(0, Math.min(1, earn / poss)) : 0, fit: fit, miss: miss, hits: hits, regions: D.r };
+    return { k: k, name: dedName(k), pct: (poss ? Math.max(0, Math.min(1, earn / poss)) : 0) * (D.guide ? 0.88 : 1), fit: fit, miss: miss, hits: hits, regions: D.r };
   }).sort(function (a, b) { return b.pct - a.pct; });
   return out;
 }
@@ -1211,8 +1237,8 @@ if (typeof touch === 'function') { var _dedTouch = touch; touch = function (q) {
 /* after the reveal: on the card, where the real grape sat on the list your note made */
 function deduceCardHTML(w) {
   if (w.open || !String(w.aGrape || '').trim()) return '';
-  var list = deduce(w); if (!list) return '';
-  var g = grapeGroup(w.aGrape), key = g && (DED[g.key] ? g.key : DED[g.profile] ? g.profile : null);
+  var g0 = grapeGroup(w.aGrape), list = deduce(w, g0 && g0.key); if (!list) return '';
+  var g = g0, key = g && (DED[g.key] ? g.key : DED[g.profile] ? g.profile : null);
   var idx = key ? list.map(function (d) { return d.k; }).indexOf(key) : -1, top = list[0];
   var line;
   if (idx === 0) line = 'Your note pointed straight to it: ' + esc(top.name) + ' was the best fit for what you described.';
@@ -1222,7 +1248,7 @@ function deduceCardHTML(w) {
       (tie.length ? ' Your ' + andList(tie.map(function (c) { return COMPNAME[c] + ' (' + dedLevel(c, dedVal(c, w)) + ')'; })) + ' fit ' + esc(A.name) + ' and not ' + esc(top.name) + '; that was the tiebreaker.' : '') +
       (!tie.length && lure.length ? ' Your ' + andList(lure.map(function (c) { return COMPNAME[c]; })) + ' read as ' + esc(top.name) + '.' : '') +
       (A.miss.length ? ' For ' + esc(A.name) + ' expect ' + andList(A.miss.slice(0, 2).map(function (m) { return dedRange(m.c, m.rg) + ' ' + COMPNAME[m.c]; })) + '; you noted ' + andList(A.miss.slice(0, 2).map(function (m) { return dedLevel(m.c, m.v); })) + '.' : '') +
-      (A.hits.length ? '' : ' None of your aromas were classic ' + esc(A.name) + ' markers (' + esc(andList(DED[key].a.slice(0, 3))) + ').');
+      (A.hits.length || !DED[key].a.length ? '' : ' None of your aromas were classic ' + esc(A.name) + ' markers (' + esc(andList(DED[key].a.slice(0, 3))) + ').');
   } else line = 'The wine' + (g ? ' (' + esc(g.label) + ')' : '') + ' isn’t among the grapes this trainer knows yet.';
   return '<div class="ded-card"><h6>What your note pointed to</h6>' + dedListHTML(list, w, 3, idx >= 0 && idx < 3 ? key : null) + '<p class="ded-sum">' + line + '</p></div>';
 }
@@ -1231,6 +1257,7 @@ function deduceCardHTML(w) {
    (cool: the higher part of the acidity range and the lower part of alcohol and body; warm: the reverse). */
 var CAL_C = ['acidity', 'tannin', 'alcohol', 'body'];
 function calExpect(w) {
+  gAugment();
   var g = grapeGroup(w.aGrape); if (!g) return null; var key = G_PRO[g.profile] ? g.profile : G_PRO[g.key] ? g.key : null; if (!key) return null;
   var ri = window.D3G ? d3RowOf(w) : -1, cl = ri >= 0 ? climateClass(D3G.rows[ri][7]) : null, P = G_PRO[key], out = {};
   CAL_C.forEach(function (c) { var r = P[c]; if (!r) return; var lo = r[0], hi = r[1], mid = (lo + hi) / 2;
@@ -1272,4 +1299,4 @@ function calibration2(W) {
     note = COMPNAME_C(worst) + ' is the scale to recalibrate: you read it ' + dir + ' on ' + (dir === 'low' ? T.lo : T.hi) + ' of ' + T.n + ' wines' + (e ? ', e.g. ' + LV_NAME[worst][e.o.v] + ' for ' + e.who + ' (typically ' + rangeText(worst, e.o.r) + ')' : '') + '. Taste a benchmark side by side and anchor what ' + rangeText(worst, e ? e.o.r : [2, 2]) + ' ' + COMPNAME_C(worst).toLowerCase() + ' feels like.'; }
   return card('db-wide', 'Structure calibration', 'Your structure calls against typical profiles<span class="db-hn">' + n + ' wines</span>', '<p class="db-sub">Each revealed wine’s acidity, tannin, alcohol and body against what its grape usually shows, adjusted for the climate of its appellation.</p>' + bars + coach(note));
 }
-/*build*/(window.__V = window.__V || {})['dash'] = 'v4.40';
+/*build*/(window.__V = window.__V || {})['dash'] = 'v4.41';

@@ -1,5 +1,5 @@
 /* Tasting Notes 2 — Taste view, Lexicon sheet, shared helpers. Data layer: logic.js, store.js, google.js. */
-var VERSION_LABEL = 'v4.40';
+var VERSION_LABEL = 'v4.41';
 var S = {}, ALL = [], WINES = [], LISTS = {};
 var rec = {}, orig = null, dirty = false, view = 'taste';
 var DRAFT_KEY = 'btn2-draft', NB_KEY = 'btn2-notebook';
@@ -109,7 +109,8 @@ function rowHTML(r) {
   if (kind === 'comment' && k === 'tanNature' && tanFolded()) return '<div id="f-tanNature" style="display:none"></div>';
   if (kind === 'rail') {
     var list = r[3], i = list.indexOf(rec[k]), p = i < 0 ? 0 : i / (list.length - 1);
-    return '<div class="f rw" id="f-' + k + '"><label>' + r[2] + (i >= 0 ? '<small>' + esc(nice(rec[k])) + '</small>' : '') + '</label>' +
+    var fhint = k === 'alcohol' && rec.type === 'Fortified' ? '<p class="fhint">Fortified scale (D5): Low 15–16.4% · Medium 16.5–18.4% · High 18.5% and above</p>' : '';   // v4.41
+    return '<div class="f rw" id="f-' + k + '"><label>' + r[2] + (i >= 0 ? '<small>' + esc(nice(rec[k])) + '</small>' : '') + '</label>' + fhint +
       '<div class="rail' + (i < 0 ? ' unset' : '') + '" data-k="' + k + '" style="--n:' + list.length + ';--p:' + p.toFixed(3) + '">' +
       list.map(function (v, j) { return '<button type="button" style="--j:' + j + '" class="' + (j === i ? 'on' : j < i ? 'f1' : '') + '" data-v="' + esc(v) + '" aria-label="' + esc(nice(v)) + '"><em>' + ((list.length >= 6 && !/\(/.test(SHORTR[v] || v)) || /^Medium (Plus|Minus)$/.test(v) ? esc(SHORTR[v] || v).replace(' ', '<br>') : esc(SHORTR[v] || v)) + '</em></button>'; }).join('') + '</div></div>';
   }
@@ -624,4 +625,4 @@ document.addEventListener('pointerup', function () { setTimeout(function () { PD
   window.addEventListener('pageshow', again); window.addEventListener('focus', again); window.addEventListener('orientationchange', again); window.addEventListener('resize', again);
   if (window.visualViewport) window.visualViewport.addEventListener('resize', again);
 })();
-/*build*/(window.__V = window.__V || {})['app'] = 'v4.40';
+/*build*/(window.__V = window.__V || {})['app'] = 'v4.41';

@@ -108,7 +108,9 @@ function badgesHTML(w) {                                                // your 
 function scoreBand(s) { if (s === '' || s == null) return ''; s = Number(s); return s >= 3 ? 's-hi' : s >= 2 ? 's-mid' : 's-lo'; }   // the same green, gold and pink as the Notebook chips and the Dashboard
 function wineColor(w) { var t = (window.CHIPC && CHIPC[w.type]) || {}, c = t[w.color]; return c ? 'linear-gradient(180deg,' + c[0] + ',' + c[1] + ')' : (SWC[w.color] || ''); }
 function idParts(w) {                                                  // the identity line in whole parts: a line never ends on a dot
-  return [w.aGrape, w.aRegion, w.aCountry, w.aVintage].filter(Boolean).map(function (t, i) { return '<span class="idp">' + esc(t) + '</span>'; }).join('');
+  return [['g', w.aGrape], ['r', w.aRegion], ['c', w.aCountry], ['v', w.aVintage]].filter(function (x) { return x[1]; }).map(function (x) {   // v4.41 grape, place and country open the Wine Guide
+    var h = x[0] === 'g' ? guideGrapes(x[1]) : x[0] === 'r' ? guideApp(w.aRegion, w.aCountry) : x[0] === 'c' && window.D3G && D3G.countries.indexOf(x[1]) >= 0 ? guideBtn({ t: 'country', c: x[1] }, esc(x[1])) : esc(x[1]);
+    return '<span class="idp">' + h + '</span>'; }).join('');
 }
 function idLine(w) { return [w.aGrape, w.aRegion, w.aCountry, w.aVintage].filter(Boolean).join(' · '); }
 function labHTML(w, cls) {
@@ -467,7 +469,7 @@ function cardHTML(w) {
   var rows = [['Grape', 'gGrape', 'aGrape'], ['Country', 'gCountry', 'aCountry'], ['Region', 'gRegion', 'aRegion'], ['Vintage', 'gVintage', 'aVintage']];
   h += '<div><h6>' + (w.open ? 'The wine' : 'Guess and actual') + '</h6><div class="gx' + (w.open ? ' open' : '') + '"><span></span>' + (w.open ? '' : '<span class="h">My guess</span>') + '<span class="h">Actual</span>' +
     rows.map(function (r, i) { var hit = w.hits ? w.hits[i] : null, st = w.open || hit === null || !w[r[1]] ? '' : hit === 0.5 ? ' hf' : hit ? ' y' : ' n';
-      return '<span class="l">' + r[0] + '</span>' + (w.open ? '' : '<span class="g' + st + '">' + esc(w[r[1]] || '–') + '</span>') + '<span class="a">' + esc(w[r[2]] || '–') + '</span>'; }).join('') +
+      return '<span class="l">' + r[0] + '</span>' + (w.open ? '' : '<span class="g' + st + '">' + esc(w[r[1]] || '–') + '</span>') + '<span class="a">' + (!w[r[2]] ? '–' : r[2] === 'aGrape' ? guideGrapes(w[r[2]]) : r[2] === 'aRegion' ? guideApp(w.aRegion, w.aCountry) : esc(w[r[2]])) + '</span>'; }).join('') +
     (String(w.producer || '').trim() ? '<span class="l">Approx. price</span>' + (w.open ? '' : '<span class="g"></span>') + '<span class="a" data-prc="' + esc(w.id) + '">' + priceCell(w) + '</span>' : '') + '</div></div>';
   // the blind-tasting result sits with the answers it comes from; the critics close the page
   h += window.deduceCardHTML ? deduceCardHTML(w) : '';
@@ -800,12 +802,33 @@ function d3Fields(a) {
   if (d3Study()) f = [['Climate', a.climate], ['Soil & terroir', a.soil]].concat(f).concat([['D3 facts to know', a.facts]]);
   return f.filter(function (x) { return x[1]; });
 }
+/* v4.41 "On the label": the place's ageing and style rules from the Wine Guide (Reserva, Riserva, lees time, Colheita, VORS…), with the wine's own term first */
+function labelRules(ri) {
+  var out = [], add = function (title, T) { (T || []).forEach(function (x) { if (/\d+\s+months?/.test(x[1])) out.push({ t: title || '', n: x[0], d: String(x[1]) }); }); };
+  (D3G.age && D3G.age[ri] || []).forEach(function (m) { add(m.t, m.T); });
+  var X = D3G.d4 && D3G.d4[ri]; if (X) { add(X.lt || 'Time on lees', X.lees); if (X.tiers && X.tiers.every(function (x) { return /\d+\s+months?/.test(x[1]); })) add(X.tt, X.tiers); }
+  var Y = D3G.d5 && D3G.d5[ri]; if (Y && Y.b) Y.b.forEach(function (b) { if (b.k === 'time') add(b.t, b.T); });
+  return out;
+}
+function labelRulesHTML(w, ri) {
+  var L = labelRules(ri); if (!L.length) return '';
+  var red = w.type === 'Red', txt = ' ' + [w.producer, w.cuvee, w.label, w.appNotes].join(' ').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '') + ' ';
+  var nk = function (n) { return n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/\s*\/\s*|\s*\(/)[0].trim(); };
+  var fits = L.filter(function (x) { if (/^white/i.test(x.t) && red) return false; if (/^red$/i.test(x.t) && w.type && !red) return false; var k = nk(x.n); return k.length > 2 && new RegExp('(^|[^a-z])' + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^a-z]|$)').test(txt); });
+  fits.sort(function (a, b) { return nk(b.n).length - nk(a.n).length; });
+  var line = function (x) { var m = x.d.match(/^(\d+)\s+months?\s*[;:,]?\s*(.*)$/), mo = m ? +m[1] : 0, rest = m ? m[2] : x.d;
+    return '<li><b>' + esc(x.n) + '</b>' + (x.t && !/^(minimum|average)/i.test(x.t) && !/before/i.test(x.t) ? '<small>' + esc(x.t) + '</small>' : '') + '<span>' + (mo ? (mo >= 60 && mo % 12 === 0 ? mo / 12 + ' years' : mo + ' months') : '') + (rest ? ' · ' + esc(rest) : '') + '</span></li>'; };
+  if (fits.length) return '<div class="lbl"><h6>On the label</h6><ul class="lbl-l lbl-hit">' + line(fits[0]) + '</ul></div>';
+  var same = L.filter(function (x) { return !(/^white/i.test(x.t) && red) && !(/^red$/i.test(x.t) && w.type && !red); });
+  return '<div class="lbl"><h6>Ageing rules here</h6><ul class="lbl-l">' + same.slice(0, 5).map(line).join('') + '</ul></div>';
+}
 function d3CardHTML(w) {
   if (!String(w.aRegion || '').trim()) return '';
   var a = d3Find(w.aRegion, w.aCountry); if (!a) return '';
-  return '<div class="d3g"><h6>Appellation guide</h6><div class="d3h"><b>' + esc(a.name) + '</b>' + (a.level ? '<span class="lv">' + esc(a.level) + '</span>' : '') + '</div>' +
+  var ri = guideRowOf(w.aRegion, w.aCountry), lab = ri >= 0 ? labelRulesHTML(w, ri) : '';
+  return '<div class="d3g"><h6>Appellation guide</h6><div class="d3h"><b>' + esc(a.name) + '</b>' + (a.level ? '<span class="lv">' + esc(a.level) + '</span>' : '') + '</div>' + lab +
     '<div class="d3p">' + d3Path(a).map(esc).join(' <i>›</i> ') + '</div><dl>' + d3Fields(a).map(function (x) { return '<dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join('') + '</dl>' +
-    '</div>';
+    (ri >= 0 ? guideBtn({ t: 'app', i: ri }, 'Open ' + esc(a.name) + ' in the Wine Guide <i aria-hidden="true">›</i>', 'gl-open') : '') + '</div>';
 }
 // every appellation joins the Region suggestions, labeled with where it is
 if (d3On()) {
@@ -814,8 +837,17 @@ if (d3On()) {
   WSET_LISTS.region = (WSET_LISTS.region || []).concat(d3names);
 }
 // picking a region fills in an empty country beside it
+/* v4.41 a fortified wine's family follows from its place (Jerez → Sherry): your guessed region when blind, the actual one when tasted open */
+function fortFamilyOf(region, country) {
+  var ri = guideRowOf(region, country); if (ri < 0) return '';
+  var r = D3G.rows[ri], n = r[4], t = [r[4], r[1], r[2], r[6]].join(' ');
+  if (/Jerez|Manzanilla|Montilla/.test(n)) return 'Sherry'; if (n === 'Porto' || /^Douro|Baixo Corgo|Cima Corgo/.test(n)) return 'Port'; if (n === 'Madeira') return 'Madeira';
+  if (n === 'Rutherglen') return 'Rutherglen Muscat'; if (/VDN/.test(r[6]) || /^(Rasteau|Maury|Banyuls|Rivesaltes)$/.test(n)) return 'Vin Doux Naturel';
+  return D3G.d5 && D3G.d5[ri] ? 'Other' : '';
+}
 document.addEventListener('change', function (e) {
   var k = e.target.getAttribute && e.target.getAttribute('data-k'); if (!k || !/^[ga]Region$/.test(k) || !d3On()) return;
+  if (rec.type === 'Fortified' && !rec.fortFamily && (k === 'gRegion' || rec.open)) { var fam = fortFamilyOf(e.target.value, rec[k.charAt(0) + 'Country']); if (fam) { rec.fortFamily = fam; touch(); if (window.renderTaste) renderTaste(); toast('Fortified family set to ' + fam); } }
   var ck = k.charAt(0) + 'Country'; if (String(rec[ck] || '').trim()) return;
   var c = d3Country(e.target.value); if (!c) return;
   rec[ck] = c; var inp = document.querySelector('input[data-k="' + ck + '"]'); if (inp) inp.value = c;
@@ -824,14 +856,18 @@ document.addEventListener('change', function (e) {
 $('d3Study').checked = d3Study();
 $('d3Study').addEventListener('change', function () { store('btn-d3study', this.checked); toast(this.checked ? 'D3 study notes on' : 'D3 study notes off'); });
 // D3 coverage: the different appellations among these wines, by country and by region, against the grids' totals (v3.18)
+/* v4.41 villages, subregions, Cava zones and counties are parts of an appellation: they roll up to it and don't add to the total */
+var D3_ROLL = { 'Grand cru village': function (r) { return r[1]; }, 'Subregion': function (r) { return r[1]; }, 'Cava zone': function () { return 'Cava'; }, 'County': function () { return 'England'; }, 'Collective brand': function () { return 'Penedès'; }, 'DO category': function () { return 'Penedès'; } };
+function d3Up(ri) { var r = D3G.rows[ri], f = r && D3_ROLL[r[6]]; if (!f) return ri; var n = f(r), j = -1; D3G.rows.forEach(function (x, k) { if (j < 0 && x[0] === r[0] && x[4] === n) j = k; }); return j < 0 ? ri : j; }
 function d3Coverage(W) {
-  var out = { n: 0, total: d3On() ? D3G.rows.length : 0, byC: {}, totC: {}, byR: {}, totR: {}, names: {} }; if (!d3On()) return out;
-  D3G.rows.forEach(function (r) { var c = D3G.countries[r[0]], rk = c + '|' + r[1]; out.totC[c] = (out.totC[c] || 0) + 1; out.totR[rk] = (out.totR[rk] || 0) + 1; });
+  var out = { n: 0, total: 0, byC: {}, totC: {}, byR: {}, totR: {}, names: {}, idx: {} }; if (!d3On()) return out;
+  D3G.rows.forEach(function (r) { if (D3_ROLL[r[6]]) return; var c = D3G.countries[r[0]], rk = c + '|' + r[1]; out.total++; out.totC[c] = (out.totC[c] || 0) + 1; out.totR[rk] = (out.totR[rk] || 0) + 1; });
   var seen = {};
   W.forEach(function (w) {
-    if (!String(w.aRegion || '').trim()) return; var a = d3Find(w.aRegion, w.aCountry); if (!a) return;
-    var key = a.country + '|' + a.name; if (seen[key]) return; seen[key] = 1; out.n++;
-    var rk = a.country + '|' + a.region; out.byC[a.country] = (out.byC[a.country] || 0) + 1; out.byR[rk] = (out.byR[rk] || 0) + 1; (out.names[rk] = out.names[rk] || []).push(a.name);
+    if (!String(w.aRegion || '').trim()) return; var ri = window.d3RowOf ? d3RowOf(w) : -1;
+    if (ri < 0) { var a0 = d3Find(w.aRegion, w.aCountry); if (!a0) return; ri = guideRowOf(w.aRegion, w.aCountry); if (ri < 0) return; }
+    ri = d3Up(ri); var r = D3G.rows[ri], c = D3G.countries[r[0]], key = c + '|' + r[4]; if (seen[key]) return; seen[key] = 1; out.n++;
+    var rk = c + '|' + r[1]; out.byC[c] = (out.byC[c] || 0) + 1; out.byR[rk] = (out.byR[rk] || 0) + 1; (out.names[rk] = out.names[rk] || []).push(r[4]); (out.idx[rk] = out.idx[rk] || []).push(ri);
   });
   return out;
 }
@@ -1535,7 +1571,17 @@ function wlHome(w) {
     if (H[1].some(function (pl) { var k = regionKey(pl); return here.some(function (h) { return h === k || h.indexOf(k + ' ') === 0; }); }))
       return 'Classic home of ' + String(w.aGrape).split(/\s*[,+\/&]\s*|\s+and\s+/)[i].replace(/\s+blend$/i, '').trim();
   }
-  return '';
+  var ri = guideRowOf(w.aRegion, w.aCountry), gh = ri >= 0 ? guideHomes(ri) : [];   // v4.41 then the Wine Guide's own word on where each grape is classic
+  var mine = gh.filter(function (n) { return gk.some(function (k) { var g = window.atGrape && atGrape(k); return g && g.n === n; }); });
+  return mine.length ? 'Classic home of ' + mine[0] : '';
+}
+/* a grape is classic here when it leads this appellation's grapes and its guide profile names this place (or its region) among its homes */
+function guideHomes(ri) {
+  if (!window.d3Grapes || !window.atGrape) return [];
+  var G = d3Grapes(), keys = (G.row[ri] || []).slice(0, 1), r = D3G.rows[ri], nw = /USA|Australia|New Zealand|South Africa|Chile|Argentina|Canada|China/.test(D3G.countries[r[0]]), nk = function (t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); };
+  var here = [r[4], nw ? '' : r[1], r[2], r[3]].concat(r[5] || []).map(nk).filter(function (x) { return x && x.length > 3; }), out = [];
+  keys.forEach(function (k) { var g = atGrape(k); if (!g) return; var t = nk([g.where, g.site, g.origin].join(' ')); if (here.some(function (h) { return t.indexOf(h) >= 0; }) && out.indexOf(g.n) < 0) out.push(g.n); });
+  return out;
 }
 /* v4.06 the only part of the taster's note on the Wine List: the aromas, as the note writes them */
 function wlAromas(w) {
@@ -1659,4 +1705,32 @@ function wineListPdf(list, layout, from) {
     return D.output('blob');
   });
 }
-/*build*/(window.__V = window.__V || {})['app2'] = 'v4.40';
+/*build*/(window.__V = window.__V || {})['app2'] = 'v4.41';
+/* v4.41 Wine Guide links from Tasting, Notebook and Dashboard; the guide's Back button returns to where you came from */
+function guideRowOf(region, country) { if (!window.D3G || !String(region || '').trim() || !window.d3Hits) return -1; var hits = d3Hits(region); if (!hits.length) return -1; var ck = answerKey(country || ''); if (!ck) return hits[0]; var m = hits.filter(function (i) { return answerKey(D3G.countries[D3G.rows[i][0]]) === ck; }); return m.length ? m[0] : hits[0]; }
+function guideBtn(p, html, cls) { return '<button type="button" class="gl' + (cls ? ' ' + cls : '') + '" data-guide=\'' + esc(JSON.stringify(p)) + '\'>' + html + '</button>'; }
+function guideApp(region, country, label) { var ri = guideRowOf(region, country); return ri < 0 ? esc(label || region) : guideBtn({ t: 'app', i: ri }, esc(label || region)); }
+function guideGrapes(raw) {                                            // each grape in an answer, linked when the guide has a profile
+  if (!window.atGrape) return esc(raw);
+  return String(raw || '').split(/(\s*(?:,|\/|&|\+|;|\band\b)\s*)/i).map(function (part, i) {
+    if (i % 2) return esc(part); var g = part.trim() && atGrape(part.trim()); return g ? guideBtn({ t: 'grape', k: g.k }, esc(part)) : esc(part); }).join('');
+}
+function guideOpen(p) {
+  if (!window.AT || !window.atGo) return;
+  var from = window.view || document.body.getAttribute('data-view') || 'notebook';
+  if (window.atLoad && !AT.stack.length) atLoad();
+  var cs = $('cardSheet'), card = null, cy = 0;
+  if (cs && cs.classList.contains('show')) { var cid = cs.querySelector('[data-fav]'); card = cid ? cid.getAttribute('data-fav') : null; cy = cs.querySelector('.panel').scrollTop; sheet('cardSheet', false); }
+  AT.stack.push({ t: 'home' });
+  AT.ret = { view: from, card: card, cy: cy, y: window.scrollY, depth: AT.stack.length + 1, label: { taste: 'Tasting', notebook: 'Notebook', dash: 'Dashboard' }[from] || 'where you were' };
+  AT.stack.push(p); if (window.atSave) atSave();
+  setView('atlas');
+}
+function guideReturn() {
+  var r = AT.ret; AT.ret = null; if (!r) return; AT.stack.pop(); if (window.atSave) atSave();
+  setView(r.view); setTimeout(function () { window.scrollTo(0, r.y || 0); if (r.card) { var w = ALL.filter(function (x) { return x.id === r.card; })[0]; if (w) { openCard(w); setTimeout(function () { $('cardSheet').querySelector('.panel').scrollTop = r.cy || 0; }, 30); } } }, 60);
+}
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('[data-guide]'); if (!b) return; e.preventDefault(); e.stopPropagation();
+  try { guideOpen(JSON.parse(b.getAttribute('data-guide'))); } catch (x) {}
+}, true);
