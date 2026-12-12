@@ -355,7 +355,8 @@ function geoThumbSVG(d, pl, W, H) {
   return s + '</svg>';
 }
 function geoThumbFill() {
-  $$('#atlas [data-gthumb]').forEach(function (el) {
+  $$('[data-gthumb]').forEach(function (el) {
+    if (el.getAttribute('data-gdone')) return; el.setAttribute('data-gdone', '1');
     var p; try { p = JSON.parse(el.getAttribute('data-gthumb')); } catch (e) { return; }
     var row = D3G.rows[p.i]; if (!row) return; var c = atCountry(row);
     geoLoad(c).then(function (d) {
@@ -471,4 +472,4 @@ function geoOpen(d, p, title) {
   st.addEventListener('gesturechange', function (e) { if (Object.keys(P).length || !gk) return; e.preventDefault(); var q = rel(e); zoomAt(gk * e.scale, q.x, q.y); });
   st.addEventListener('gestureend', function () { gk = 0; });
 }
-/*build*/(window.__V = window.__V || {})['geomap'] = 'v4.53';
+/*build*/(window.__V = window.__V || {})['geomap'] = 'v4.54';

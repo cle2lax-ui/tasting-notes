@@ -826,7 +826,12 @@ function d3CardHTML(w) {
   if (!String(w.aRegion || '').trim()) return '';
   var a = d3Find(w.aRegion, w.aCountry); if (!a) return '';
   var ri = guideRowOf(w.aRegion, w.aCountry), lab = ri >= 0 ? labelRulesHTML(w, ri) : '';
-  return '<div class="d3g"><h6>Appellation guide</h6><div class="d3h"><b>' + esc(a.name) + '</b>' + (a.level ? '<span class="lv">' + esc(a.level) + '</span>' : '') + '</div>' + lab +
+  var th = '';                                   // v4.54 the appellation's map, and its photo when it has one
+  if (ri >= 0 && window.atPhotoOf) {
+    var ph = atPhotoOf({ t: 'app', i: ri }), mp = window.GEO_CC && GEO_CC[atCountry(D3G.rows[ri])] ? '<span class="d3t d3m" data-gthumb=\'' + esc(JSON.stringify({ t: 'app', i: ri })) + '\'></span>' : '';
+    if (ph || mp) { th = guideBtn({ t: 'app', i: ri }, mp + (ph ? '<span class="d3t"><img src="photos/' + esc(ph.f) + '" alt="' + esc(ph.loc) + '" loading="lazy" decoding="async"></span>' : ''), 'd3ths'); if (mp && window.geoThumbFill) setTimeout(geoThumbFill, 0); }
+  }
+  return '<div class="d3g"><h6>Appellation guide</h6><div class="d3h"><b>' + esc(a.name) + '</b>' + (a.level ? '<span class="lv">' + esc(a.level) + '</span>' : '') + '</div>' + th + lab +
     '<div class="d3p">' + d3Path(a).map(esc).join(' <i>›</i> ') + '</div><dl>' + d3Fields(a).map(function (x) { return '<dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join('') + '</dl>' +
     (ri >= 0 ? guideBtn({ t: 'app', i: ri }, 'Open ' + esc(a.name) + ' in the Wine Guide <i aria-hidden="true">›</i>', 'gl-open') : '') + '</div>';
 }
@@ -1705,7 +1710,7 @@ function wineListPdf(list, layout, from) {
     return D.output('blob');
   });
 }
-/*build*/(window.__V = window.__V || {})['app2'] = 'v4.53';
+/*build*/(window.__V = window.__V || {})['app2'] = 'v4.54';
 /* v4.41 Wine Guide links from Tasting, Notebook and Dashboard; the guide's Back button returns to where you came from */
 function guideRowOf(region, country) { if (!window.D3G || !String(region || '').trim() || !window.d3Hits) return -1; var hits = d3Hits(region); if (!hits.length) return -1; var ck = answerKey(country || ''); if (!ck) return hits[0]; var m = hits.filter(function (i) { return answerKey(D3G.countries[D3G.rows[i][0]]) === ck; }); return m.length ? m[0] : hits[0]; }
 function guideBtn(p, html, cls) { return '<button type="button" class="gl' + (cls ? ' ' + cls : '') + '" data-guide=\'' + esc(JSON.stringify(p)) + '\'>' + html + '</button>'; }

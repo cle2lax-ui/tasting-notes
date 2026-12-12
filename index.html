@@ -1312,6 +1312,11 @@ html{touch-action:manipulation}
 
 /* v3.17 D3 appellation guide on the wine page */
 .d3g{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+/* v4.54 the appellation card: its map, and its photo when it has one */
+.d3g button.gl.d3ths{display:flex;gap:8px;margin:10px 0 4px;padding:0;border:0;background:none;text-decoration:none;cursor:pointer}
+.d3t{flex:none;width:96px;height:96px;border-radius:10px;overflow:hidden;background:#EEE7DC;display:block;border:1px solid var(--line)}
+.d3t img{width:100%;height:100%;object-fit:cover;display:block}.d3t .gm-th{display:block;width:100%;height:100%}
+.d3t:only-child,.d3ths .d3t.d3m:only-child{width:128px}
 .d3h{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px}
 .d3h b{font:700 19px/1.15 var(--serif)}
 .d3h .lv{font-size:12px;font-weight:700;color:var(--sig);background:var(--sig-tint);border-radius:9px;padding:3px 8px}
@@ -1926,7 +1931,7 @@ button.gl.gl-open i{font-style:normal;font-size:16px}
     <h3 class="eyebrow">Appearance</h3>
     <div class="thrRow"><span>Light or Dark</span><div class="seg" id="themeSeg"><button type="button" class="opt" data-t="auto">Automatic</button><button type="button" class="opt" data-t="light">Light</button><button type="button" class="opt" data-t="dark">Dark</button></div></div><p class="about" style="margin:8px 2px 0">Automatic follows your iPhone, iPad or computer setting.</p>
   </section>
-  <p class="about" style="margin:18px 4px 0">Tasting Notes v4.53. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
+  <p class="about" style="margin:18px 4px 0">Tasting Notes v4.54. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
 </div></div>
 
 <div class="welcome" id="welcome" role="dialog" aria-labelledby="wTitle"><div class="wc">
@@ -1962,18 +1967,18 @@ button.gl.gl-open i{font-style:normal;font-size:16px}
 <div class="toast" id="toast"></div>
 <datalist id="dl-event"></datalist><datalist id="dl-grape"></datalist><datalist id="dl-country"></datalist><datalist id="dl-region"></datalist>
 
-<script>var BUILD = 'v4.53';</script>
-<script src="logic.js?v=4.53"></script>
-<script src="store.js?v=4.53"></script>
-<script src="google.js?v=4.53"></script>
-<script src="lexicon.js?v=4.53"></script>
-<script src="d3data.js?v=4.53"></script>
-<script src="app.js?v=4.53"></script>
-<script src="app2.js?v=4.53"></script>
-<script src="dash.js?v=4.53"></script>
-<script src="atlasdata.js?v=4.53"></script>
-<script src="atlas.js?v=4.53"></script>
-<script src="geomap.js?v=4.53"></script>
+<script>var BUILD = 'v4.54';</script>
+<script src="logic.js?v=4.54"></script>
+<script src="store.js?v=4.54"></script>
+<script src="google.js?v=4.54"></script>
+<script src="lexicon.js?v=4.54"></script>
+<script src="d3data.js?v=4.54"></script>
+<script src="app.js?v=4.54"></script>
+<script src="app2.js?v=4.54"></script>
+<script src="dash.js?v=4.54"></script>
+<script src="atlasdata.js?v=4.54"></script>
+<script src="atlas.js?v=4.54"></script>
+<script src="geomap.js?v=4.54"></script>
 <script>
 function openSettings(){ Sync.preload(); paintGoogle(); paintThemeSeg(); $('settings').classList.add('show'); }
 document.addEventListener('click', function(e){ if (e.target.closest('.opensettings')) { e.preventDefault(); openSettings(); } });
