@@ -129,7 +129,7 @@ function atPhotoOf(p) { var P = atPhotos(); return !p ? null : p.t === 'app' ? P
 function atPhotoHTML(ph) {
   if (!ph) return '';
   var cred = ph.u ? '<a href="' + esc(ph.u) + '" target="_blank" rel="noopener">Photo: ' + esc(ph.by) + (ph.lic ? ', ' : ' on ') + esc(ph.src || 'Unsplash') + '</a>' + (ph.lic ? ' · <a href="' + esc(ph.licu || ph.u) + '" target="_blank" rel="noopener">' + esc(ph.lic) + '</a>' : '')
-    : '<em class="at-pcred">Photo supplied by ' + esc(ph.by) + '</em>';   // v4.46 photos supplied by the user
+    : '<em class="at-pcred">Photo: ' + (ph.by ? esc(ph.by) + ', ' : '') + esc(ph.src || 'Wikimedia Commons') + '</em>';   // v4.47 photos supplied without a link: source only
   return '<figure class="at-photo"><img src="photos/' + esc(ph.f) + '" alt="' + esc(ph.loc) + '" loading="lazy" decoding="async"><figcaption><span>' + esc(ph.loc) + '</span>' + cred + '</figcaption></figure>';
 }
 function atRowBtn(p, title, sub, right) { return atLink(p, '<span class="at-rt"><b>' + esc(title) + (atPhotoOf(p) ? AT_CAM : '') + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>' + (right ? '<em>' + right + '</em>' : '') + '<i aria-hidden="true">›</i>', 'at-row'); }
@@ -659,4 +659,4 @@ document.addEventListener('click', function (e) {
   if (window.sheet) sheet('cardSheet', false);
   if (!AT.stack.length) atLoad(); AT.stack = [{ t: 'home' }, p]; atSave(); setView('atlas');
 });
-/*build*/(window.__V = window.__V || {})['atlas'] = 'v4.46';
+/*build*/(window.__V = window.__V || {})['atlas'] = 'v4.47';
