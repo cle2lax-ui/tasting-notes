@@ -122,6 +122,7 @@ function atPhotos() {
     (ph.regions || []).forEach(function (k) { if (!AT_PH.region[k]) AT_PH.region[k] = ph; });
   });
   D3G.rows.forEach(function (x, i) { var k = D3G.countries[x[0]] + '|' + x[1]; if (!AT_PH.region[k] && AT_PH.app[i]) AT_PH.region[k] = AT_PH.app[i]; });   // v4.44 a region page shows a photo whenever one of its appellations has one
+  D3G.countries.forEach(function (c) { var rs = {}; D3G.rows.forEach(function (x) { if (D3G.countries[x[0]] === c) rs[x[1]] = 1; }); var k = Object.keys(rs); if (k.length === 1 && !AT_PH.region[c + '|' + k[0]] && AT_PH.country[c]) AT_PH.region[c + '|' + k[0]] = AT_PH.country[c]; });   // a one-region country shares its photo
   D3G.countries.forEach(function (c) { if (AT_PH.country[c]) return; for (var k in AT_PH.region) if (k.indexOf(c + '|') === 0) { AT_PH.country[c] = AT_PH.region[k]; break; } });
   return AT_PH;
 }
@@ -659,4 +660,4 @@ document.addEventListener('click', function (e) {
   if (window.sheet) sheet('cardSheet', false);
   if (!AT.stack.length) atLoad(); AT.stack = [{ t: 'home' }, p]; atSave(); setView('atlas');
 });
-/*build*/(window.__V = window.__V || {})['atlas'] = 'v4.47';
+/*build*/(window.__V = window.__V || {})['atlas'] = 'v4.48';
