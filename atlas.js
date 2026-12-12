@@ -116,16 +116,19 @@ function atLink(p, html, cls) { return '<button type="button" class="at-a' + (cl
 var AT_PH = null, AT_CAM = '<svg class="at-cam" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-label="Has a photo" role="img"><path d="M2.5 5.5h2.2l1.2-1.7h4.2l1.2 1.7h2.2v7h-11z"/><circle cx="8" cy="8.9" r="2.3"/></svg>';
 function atPhotos() {
   if (AT_PH) return AT_PH; AT_PH = { app: {}, region: {} }; if (!window.D3G) return AT_PH;
-  (window.ATLAS_PHOTOS || []).forEach(function (ph) {
+  AT_PH.country = {}; Object.keys(window.ATLAS_CPHOTO || {}).forEach(function (c) { var f = ATLAS_CPHOTO[c]; AT_PH.country[c] = (window.ATLAS_PHOTOS || []).concat(window.ATLAS_PHOTOS2 || []).filter(function (x) { return x.f === f; })[0]; });
+  (window.ATLAS_PHOTOS || []).concat(window.ATLAS_PHOTOS2 || []).forEach(function (ph) {
     (ph.rows || []).forEach(function (r) { var q = r.split('|'); D3G.rows.forEach(function (x, i) { if (x[4] === q[0] && D3G.countries[x[0]] === q[1] && !AT_PH.app[i]) AT_PH.app[i] = ph; }); });
     (ph.regions || []).forEach(function (k) { if (!AT_PH.region[k]) AT_PH.region[k] = ph; });
   });
+  D3G.rows.forEach(function (x, i) { var k = D3G.countries[x[0]] + '|' + x[1]; if (!AT_PH.region[k] && AT_PH.app[i]) AT_PH.region[k] = AT_PH.app[i]; });   // v4.44 a region page shows a photo whenever one of its appellations has one
+  D3G.countries.forEach(function (c) { if (AT_PH.country[c]) return; for (var k in AT_PH.region) if (k.indexOf(c + '|') === 0) { AT_PH.country[c] = AT_PH.region[k]; break; } });
   return AT_PH;
 }
-function atPhotoOf(p) { var P = atPhotos(); return !p ? null : p.t === 'app' ? P.app[p.i] || null : p.t === 'region' ? P.region[p.c + '|' + p.r] || null : null; }
+function atPhotoOf(p) { var P = atPhotos(); return !p ? null : p.t === 'app' ? P.app[p.i] || null : p.t === 'region' ? P.region[p.c + '|' + p.r] || null : p.t === 'country' ? P.country[p.c] || null : null; }
 function atPhotoHTML(ph) {
   if (!ph) return '';
-  return '<figure class="at-photo"><img src="photos/' + esc(ph.f) + '" alt="' + esc(ph.loc) + '" loading="lazy" decoding="async"><figcaption><span>' + esc(ph.loc) + '</span><a href="' + esc(ph.u) + '" target="_blank" rel="noopener">Photo: ' + esc(ph.by) + ' on ' + esc(ph.src || 'Unsplash') + '</a></figcaption></figure>';
+  return '<figure class="at-photo"><img src="photos/' + esc(ph.f) + '" alt="' + esc(ph.loc) + '" loading="lazy" decoding="async"><figcaption><span>' + esc(ph.loc) + '</span><a href="' + esc(ph.u) + '" target="_blank" rel="noopener">Photo: ' + esc(ph.by) + (ph.lic ? ', ' : ' on ') + esc(ph.src || 'Unsplash') + '</a>' + (ph.lic ? ' · <a href="' + esc(ph.licu || ph.u) + '" target="_blank" rel="noopener">' + esc(ph.lic) + '</a>' : '') + '</figcaption></figure>';
 }
 function atRowBtn(p, title, sub, right) { return atLink(p, '<span class="at-rt"><b>' + esc(title) + (atPhotoOf(p) ? AT_CAM : '') + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>' + (right ? '<em>' + right + '</em>' : '') + '<i aria-hidden="true">›</i>', 'at-row'); }
 
@@ -539,7 +542,7 @@ function atSearchHTML(q) {
 function atBody(p) {
   if (!window.D3G) return '<p class="at-lede">The appellation data is still loading.</p>';
   switch (p.t) {
-    case 'places': return atPlacesHTML(); case 'country': return '<div class="at-top2">' + atMapsHTML(p) + '<div class="at-quals">' + atFactsHTML(p.c) + atPyramidHTML(p.c) + atPyr2HTML(p.c) + atSparkCountryHTML(p.c) + atAgeCountryHTML(p.c) + atFortCountryHTML(p.c) + '</div></div>' + atCountryHTML(p.c); case 'region': return atPhotoHTML(atPhotoOf(p)) + atMapsHTML(p) + atRegionHTML(p.c, p.r); case 'app': return atAppMapsHTML(p);
+    case 'places': return atPlacesHTML(); case 'country': return atPhotoHTML(atPhotoOf(p)) + '<div class="at-top2">' + atMapsHTML(p) + '<div class="at-quals">' + atFactsHTML(p.c) + atPyramidHTML(p.c) + atPyr2HTML(p.c) + atSparkCountryHTML(p.c) + atAgeCountryHTML(p.c) + atFortCountryHTML(p.c) + '</div></div>' + atCountryHTML(p.c); case 'region': return atPhotoHTML(atPhotoOf(p)) + atMapsHTML(p) + atRegionHTML(p.c, p.r); case 'app': return atAppMapsHTML(p);
     case 'grapes': return atGrapesHTML(); case 'grape': return atGrapeHTML(p.k); case 'making': return atMakingHTML(); case 'topic': return atTopicHTML(p.id);
     default: return atHomeHTML();
   }
@@ -646,4 +649,4 @@ document.addEventListener('click', function (e) {
   if (window.sheet) sheet('cardSheet', false);
   if (!AT.stack.length) atLoad(); AT.stack = [{ t: 'home' }, p]; atSave(); setView('atlas');
 });
-/*build*/(window.__V = window.__V || {})['atlas'] = 'v4.43';
+/*build*/(window.__V = window.__V || {})['atlas'] = 'v4.44';
