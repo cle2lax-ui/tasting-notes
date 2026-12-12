@@ -757,7 +757,8 @@ function dailyCheck(reg) {
   reg.update().catch(function () {});
 }
 (function () { var w = ''; try { w = sessionStorage.getItem('btn-updated') || ''; sessionStorage.removeItem('btn-updated'); } catch (e) {}
-  if (w) setTimeout(function () { toast('Updated to Tasting Notes ' + VERSION_LABEL + (dirty ? '. Your note is right where you left it' : '')); }, 1500); })();
+  window.TN_UPDATED = !!w;   // v5.0 the tour waits for a fresh launch if an update reloads the app over an unsaved note
+  if (w) setTimeout(function () { if (document.querySelector('#tour.show')) return; toast('Updated to Tasting Notes ' + VERSION_LABEL + (dirty ? '. Your note is right where you left it' : '')); }, 1500); })();
 /* ====================================================================== v3.17 D3 appellation guide (Steve's D3 grids: 901 appellations) */
 var D3I = null, D3LBL = {};
 function d3On() { return !!window.D3G; }
@@ -1710,7 +1711,7 @@ function wineListPdf(list, layout, from) {
     return D.output('blob');
   });
 }
-/*build*/(window.__V = window.__V || {})['app2'] = 'v4.61';
+/*build*/(window.__V = window.__V || {})['app2'] = 'v5.0';
 /* v4.41 Wine Guide links from Tasting, Notebook and Dashboard; the guide's Back button returns to where you came from */
 function guideRowOf(region, country) { if (!window.D3G || !String(region || '').trim() || !window.d3Hits) return -1; var hits = d3Hits(region); if (!hits.length) return -1; var ck = answerKey(country || ''); if (!ck) return hits[0]; var m = hits.filter(function (i) { return answerKey(D3G.countries[D3G.rows[i][0]]) === ck; }); return m.length ? m[0] : hits[0]; }
 function guideBtn(p, html, cls) { return '<button type="button" class="gl' + (cls ? ' ' + cls : '') + '" data-guide=\'' + esc(JSON.stringify(p)) + '\'>' + html + '</button>'; }

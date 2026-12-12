@@ -57,11 +57,12 @@ document.addEventListener('keydown', function (e) {
 function tourCheck() {
   var w = document.getElementById('welcome'); if (w && w.classList.contains('show')) return;   // Welcome first; this runs again when it closes
   var cur = tourMajor(), seen = recall('btn-tour'); if (!cur) return;
+  if (window.TN_UPDATED && typeof dirty !== 'undefined' && dirty) return;   // an update reloaded the app mid-note: wait for the next launch
   if (seen === null || seen === undefined) {
-    if (TOUR_NEW || recall('btn-tour-new')) { TOUR_NEW = false; tourOpen(); } else store('btn-tour', cur);   // a brand-new user sees it; someone already using the app waits for the next x.0
+    TOUR_NEW = false; tourOpen();   // a brand-new user, or someone arriving from a version before the tour existed
     return;
   }
   if (cur > +seen) tourOpen();
 }
 window.tourCheck = tourCheck; window.tourOpen = tourOpen;
-/*build*/(window.__V = window.__V || {})['tour'] = 'v4.61';
+/*build*/(window.__V = window.__V || {})['tour'] = 'v5.0';
