@@ -167,13 +167,21 @@ function atWeekHTML() {
   var from = String(g.origin || '').split(/\.\s/)[0].replace(/\.$/, '');
   return '<p class="at-k">This week’s grape</p>' + atLink({ t: 'grape', k: g.k }, '<b><i class="at-wd ' + g.c + '" aria-hidden="true"></i>' + esc(g.n) + '</b><small>' + esc((g.c === 'r' ? 'Red grape' : 'White grape') + (from ? ' · ' + from : '')) + '</small><span class="at-today-f">' + esc(g.nose || g.tip || '') + '</span>', 'at-today at-week');
 }
+var AT_WORLD = [['Old World', ['France', 'Germany', 'Austria', 'Hungary', 'Greece', 'Italy', 'Spain', 'Portugal', 'England and Wales']], ['Americas', ['USA', 'Canada', 'Chile', 'Argentina']], ['Africa', ['South Africa']], ['Oceania', ['Australia', 'New Zealand']], ['Asia', ['China']]];
 function atPlacesHTML() {
   var by = {}; atRows().forEach(function (r) { var c = atCountry(r); by[c] = (by[c] || 0) + 1; });
   var cov = window.d3Coverage ? d3Coverage(window.ALL || []) : { byC: {} };
-  return '<div class="at-list">' + D3G.countries.map(function (c) {
+  var row = function (c) {
     var fl = window.flagSvg ? flagSvg(c, 18) : '';
-    return atLink({ t: 'country', c: c }, '<span class="at-fl">' + fl + '</span><span class="at-rt"><b>' + esc(c) + '</b><small>' + by[c] + ' appellation' + (by[c] === 1 ? '' : 's') + (cov.byC[c] ? ' · ' + cov.byC[c] + ' tasted' : '') + '</small></span><i aria-hidden="true">›</i>', 'at-row');
-  }).join('') + '</div>';
+    return atLink({ t: 'country', c: c }, '<span class="at-fl">' + fl + '</span><span class="at-rt"><b>' + esc(c) + (atPhotoOf({ t: 'country', c: c }) ? AT_CAM : '') + '</b><small>' + by[c] + ' appellation' + (by[c] === 1 ? '' : 's') + (cov.byC[c] ? ' · ' + cov.byC[c] + ' tasted' : '') + '</small></span><i aria-hidden="true">›</i>', 'at-row');
+  };
+  var used = {}, out = AT_WORLD.map(function (g) {                        // v4.45 grouped: Old World, Americas, Africa, Oceania, Asia
+    var cs = g[1].filter(function (c) { return by[c]; }).sort(function (a, b) { return by[b] - by[a] || a.localeCompare(b); });
+    cs.forEach(function (c) { used[c] = 1; });   // most appellations first
+    return cs.length ? '<h3 class="at-k at-wg">' + esc(g[0]) + '</h3><div class="at-list">' + cs.map(row).join('') + '</div>' : '';
+  }).join('');
+  var rest = D3G.countries.filter(function (c) { return !used[c] && by[c]; }).sort(function (a, b) { return by[b] - by[a]; });
+  return out + (rest.length ? '<h3 class="at-k at-wg">Other</h3><div class="at-list">' + rest.map(row).join('') + '</div>' : '');
 }
 /* v4.17 quality levels: a small pyramid for each country (PDO / PGI / no GI in local terms); nesting boxes where GIs sit inside each other */
 var AT_PYR = {
@@ -649,4 +657,4 @@ document.addEventListener('click', function (e) {
   if (window.sheet) sheet('cardSheet', false);
   if (!AT.stack.length) atLoad(); AT.stack = [{ t: 'home' }, p]; atSave(); setView('atlas');
 });
-/*build*/(window.__V = window.__V || {})['atlas'] = 'v4.44';
+/*build*/(window.__V = window.__V || {})['atlas'] = 'v4.45';

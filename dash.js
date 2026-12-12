@@ -236,6 +236,7 @@ var FLAGS = {
   'New Zealand': [['r', 0, 0, 30, 20, '#012169']].concat(ujack(15, 10), [['s', 22.5, 4, 1.6, '#FFFFFF'], ['s', 22.5, 4, 1.05, '#C8102E'], ['s', 19, 9.5, 1.6, '#FFFFFF'], ['s', 19, 9.5, 1.05, '#C8102E'],
     ['s', 25.6, 8.5, 1.4, '#FFFFFF'], ['s', 25.6, 8.5, 0.9, '#C8102E'], ['s', 22.5, 16, 1.8, '#FFFFFF'], ['s', 22.5, 16, 1.2, '#C8102E']]),
   'China': [['r', 0, 0, 30, 20, '#EE1C25'], ['s', 5, 5, 3, '#FFFF00'], ['s', 10, 2, 1, '#FFFF00'], ['s', 12, 4, 1, '#FFFF00'], ['s', 12, 7, 1, '#FFFF00'], ['s', 10, 9, 1, '#FFFF00']],
+  'England and Wales': ujack(30, 20), 'United Kingdom': ujack(30, 20),   // v4.45 the UK flag for England and Wales
   'England': [['r', 0, 0, 30, 20, '#FFFFFF'], ['r', 13, 0, 4, 20, '#CE1124'], ['r', 0, 8, 30, 4, '#CE1124']],
   'Switzerland': [['r', 0, 0, 30, 20, '#DA291C'], ['r', 13, 4, 4, 12, '#FFFFFF'], ['r', 9, 8, 12, 4, '#FFFFFF']],
   'Japan': [['r', 0, 0, 30, 20, '#FFFFFF'], ['c', 15, 10, 6, '#BC002D']],
@@ -1299,4 +1300,4 @@ function calibration2(W) {
     note = COMPNAME_C(worst) + ' is the scale to recalibrate: you read it ' + dir + ' on ' + (dir === 'low' ? T.lo : T.hi) + ' of ' + T.n + ' wines' + (e ? ', e.g. ' + LV_NAME[worst][e.o.v] + ' for ' + e.who + ' (typically ' + rangeText(worst, e.o.r) + ')' : '') + '. Taste a benchmark side by side and anchor what ' + rangeText(worst, e ? e.o.r : [2, 2]) + ' ' + COMPNAME_C(worst).toLowerCase() + ' feels like.'; }
   return card('db-wide', 'Structure calibration', 'Your structure calls against typical profiles<span class="db-hn">' + n + ' wines</span>', '<p class="db-sub">Each revealed wine’s acidity, tannin, alcohol and body against what its grape usually shows, adjusted for the climate of its appellation.</p>' + bars + coach(note));
 }
-/*build*/(window.__V = window.__V || {})['dash'] = 'v4.44';
+/*build*/(window.__V = window.__V || {})['dash'] = 'v4.45';
