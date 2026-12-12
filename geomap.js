@@ -339,6 +339,34 @@ function geoCardHTML(p) {
   var c = p.t === 'app' ? (D3G.rows[p.i] ? atCountry(D3G.rows[p.i]) : '') : p.c; if (!GEO_CC[c]) return '';
   return '<section class="at-gm" data-gmap=\'' + esc(JSON.stringify(p)) + '\'><p class="at-k">Map</p><div class="gm-box"><div class="gm-wait">Drawing the map…</div></div><div class="gm-under"></div><p class="gm-note" hidden></p></section>';
 }
+/* v4.53 a small map for Today's appellation on the home screen, when it has no photo: the area highlighted in its landscape, no labels */
+function geoThumbSVG(d, pl, W, H) {
+  var f = pl.frame.slice(), cx = (f[0] + f[2]) / 2, cy = (f[1] + f[3]) / 2, kx = Math.cos(cy * Math.PI / 180);
+  var hw = (f[2] - f[0]) / 2 * 1.35, hh = (f[3] - f[1]) / 2 * 1.35, want = H / W;   // a little more landscape, then match the box's shape
+  if (hh / (hw * kx) < want) hh = hw * kx * want; else hw = hh / want / kx;
+  var P = geoProj([cx - hw, cy - hh, cx + hw, cy + hh], W, H, 0), cur = pl.cur;
+  var s = '<svg class="gmap gm-th" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" aria-hidden="true">' +
+    '<rect class="gm-sea" width="' + W + '" height="' + H + '"/><path class="gm-land" d="' + geoD(geoPolys(d.land), P) + '"/><path class="gm-home" d="' + geoD(geoPolys(d.home), P) + '"/>' +
+    (d.lakes && d.lakes.length ? '<path class="gm-sea" d="' + geoD(geoPolys(d.lakes), P) + '"/>' : '') + '<path class="gm-border" d="' + geoLD(geoLines(d.borders), P) + '"/>';
+  pl.have.forEach(function (x) { if (String(x.i) !== cur && !pl.wide(x) && !(d.mk && d.mk[x.i])) s += '<path class="gm-app" stroke-width="0.6" d="' + geoD(pl.polysOf[x.i], P) + '"/>'; });
+  var m = d.mk && d.mk[cur];
+  if (m) { var v = P([m[0] / 1e4, m[1] / 1e4]); s += '<circle class="gm-dot cur" cx="' + v[0].toFixed(1) + '" cy="' + v[1].toFixed(1) + '" r="5"/>'; }
+  else if (pl.polysOf[cur]) s += '<path class="gm-app cur" stroke-width="1.1" d="' + geoD(pl.polysOf[cur], P) + '"/>';
+  return s + '</svg>';
+}
+function geoThumbFill() {
+  $$('#atlas [data-gthumb]').forEach(function (el) {
+    var p; try { p = JSON.parse(el.getAttribute('data-gthumb')); } catch (e) { return; }
+    var row = D3G.rows[p.i]; if (!row) return; var c = atCountry(row);
+    geoLoad(c).then(function (d) {
+      if (!el.isConnected) return;
+      var q = d && d.apps[p.i] ? p : { t: 'region', c: c, r: row[1] }, pl = d && geoPlan(d, q);
+      if (!pl || !pl.frame || !pl.frame.length) { el.remove(); return; }
+      if (q.t === 'region') pl.cur = null;
+      el.innerHTML = geoThumbSVG(d, pl, Math.round(el.clientWidth || 84), Math.round(el.clientHeight || 84));
+    });
+  });
+}
 var GEO_CARD = {};
 function geoFill() {
   $$('#atlas [data-gmap]').forEach(function (el) {
@@ -443,4 +471,4 @@ function geoOpen(d, p, title) {
   st.addEventListener('gesturechange', function (e) { if (Object.keys(P).length || !gk) return; e.preventDefault(); var q = rel(e); zoomAt(gk * e.scale, q.x, q.y); });
   st.addEventListener('gestureend', function () { gk = 0; });
 }
-/*build*/(window.__V = window.__V || {})['geomap'] = 'v4.52';
+/*build*/(window.__V = window.__V || {})['geomap'] = 'v4.53';

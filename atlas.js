@@ -135,6 +135,12 @@ function atPhotoHTML(ph) {
 }
 function atRowBtn(p, title, sub, right) { return atLink(p, '<span class="at-rt"><b>' + esc(title) + (atPhotoOf(p) ? AT_CAM : '') + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>' + (right ? '<em>' + right + '</em>' : '') + '<i aria-hidden="true">›</i>', 'at-row'); }
 
+/* v4.53 Today's appellation: its photo as a thumbnail, or a small map when there's no photo */
+function atTodayThumb(i, r) {
+  var ph = atPhotoOf({ t: 'app', i: i });
+  if (ph) return '<span class="at-today-th"><img src="photos/' + esc(ph.f) + '" alt="" loading="lazy" decoding="async"></span>';
+  return window.GEO_CC && GEO_CC[atCountry(r)] ? '<span class="at-today-th at-today-map" data-gthumb=\'' + esc(JSON.stringify({ t: 'app', i: i })) + '\'></span>' : '';
+}
 /* ---------------------------------------------------------------- pages */
 function atHomeHTML() {
   var last = null; for (var i = AT.stack.length - 1; i >= 0; i--) if (AT.stack[i].t !== 'home') { last = AT.stack[i]; break; }
@@ -148,7 +154,7 @@ function atHomeHTML() {
     door({ t: 'making' }, 'Winemaking', nM + ' topics, from yeast to closures', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="6.5" ry="2.4"/><path d="M5.5 6v12c0 1.3 2.9 2.4 6.5 2.4s6.5-1.1 6.5-2.4V6"/><path d="M5.6 10.5c1.4 1 3.8 1.6 6.4 1.6s5-.6 6.4-1.6M5.6 15c1.4 1 3.8 1.6 6.4 1.6s5-.6 6.4-1.6"/></svg>') +
     '</div>' +
     (last ? '<p class="at-k">Continue where you left off</p>' + atRowBtn(last, atTitle(last), { places: 'Places', grapes: 'Grapes', making: 'Winemaking', country: 'Country', region: 'Region', app: 'Appellation', grape: 'Grape', topic: 'Winemaking', search: 'Search' }[last.t] || '') : '') +
-    (tr ? '<p class="at-k">Today’s appellation</p>' + atLink({ t: 'app', i: ti }, '<b>' + esc(tr[4]) + '</b><small>' + esc([tr[2] || tr[1], atCountry(tr)].filter(Boolean).join(' · ')) + '</small><span class="at-today-f">' + esc(String(tr[11] || tr[7] || '').split(/;\s*/)[0]) + '</span>', 'at-today') : '') +
+    (tr ? '<p class="at-k">Today’s appellation</p>' + atLink({ t: 'app', i: ti }, atTodayThumb(ti, tr) + '<span class="at-today-tx"><b>' + esc(tr[4]) + '</b><small>' + esc([tr[2] || tr[1], atCountry(tr)].filter(Boolean).join(' · ')) + '</small><span class="at-today-f">' + esc(String(tr[11] || tr[7] || '').split(/;\s*/)[0]) + '</span></span>', 'at-today') : '') +
     atWeekHTML() +
     '<p class="at-src">Places from your WSET D3 grids and the D4 sparkling guide. Grape profiles and winemaking notes written for this app and checked against the D1, D3, D4 and D5 study texts.</p>';
 }
@@ -594,7 +600,7 @@ function atRender(fwd) {
   el.innerHTML = '<div class="at-head' + (home ? ' home' : '') + '">' + back + '<div class="at-bar">' + (home ? '' : atTrailHTML(p) + '<button type="button" class="at-homeb" id="atHome" aria-label="Search the Wine Guide"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg></button>') + '</div>' +
     '<h2 class="at-title' + (p.t === 'grape' ? ' g-' + ((atGrape(p.k) || {}).c || '') : '') + '">' + esc(atTitle(p)) + '</h2></div>' + sub +
     '<div class="at-page' + (fwd === true ? ' fwd' : fwd === false ? ' bck' : '') + '">' + atBody(p) + '</div><div id="atRes"></div>';
-  window.scrollTo(0, 0); atMastH(); atStuck(); if (window.geoFill) geoFill();
+  window.scrollTo(0, 0); atMastH(); atStuck(); if (window.geoFill) geoFill(); if (window.geoThumbFill) geoThumbFill();
 }
 /* v4.07 the path and the page's name stay pinned under the top bar while the page scrolls */
 function atMastH() { var m = document.querySelector('.mast'); if (m) document.documentElement.style.setProperty('--masth', m.offsetHeight + 'px'); }
@@ -660,4 +666,4 @@ document.addEventListener('click', function (e) {
   if (window.sheet) sheet('cardSheet', false);
   if (!AT.stack.length) atLoad(); AT.stack = [{ t: 'home' }, p]; atSave(); setView('atlas');
 });
-/*build*/(window.__V = window.__V || {})['atlas'] = 'v4.52';
+/*build*/(window.__V = window.__V || {})['atlas'] = 'v4.53';
