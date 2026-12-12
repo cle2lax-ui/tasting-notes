@@ -126,7 +126,8 @@ function atPhotos() {
   D3G.countries.forEach(function (c) { if (AT_PH.country[c]) return; for (var k in AT_PH.region) if (k.indexOf(c + '|') === 0) { AT_PH.country[c] = AT_PH.region[k]; break; } });
   return AT_PH;
 }
-function atPhotoOf(p) { var P = atPhotos(); return !p ? null : p.t === 'app' ? P.app[p.i] || null : p.t === 'region' ? P.region[p.c + '|' + p.r] || null : p.t === 'country' ? P.country[p.c] || null : null; }
+function atPhotoOf(p) { var P = atPhotos(); return !p ? null : p.t === 'app' ? P.app[p.i] || null : p.t === 'region' ? P.region[p.c + '|' + p.r] || null : p.t === 'country' ? P.country[p.c] || null : p.t === 'topic' ? atTopicPhotos(p.id)[0] || null : null; }
+function atTopicPhotos(id) { var M = window.ATLAS_MPHOTO || {}; return M[id] || []; }   // v4.55 winemaking pages: one or more photos each
 function atPhotoHTML(ph) {
   if (!ph) return '';
   var cred = ph.u ? '<a href="' + esc(ph.u) + '" target="_blank" rel="noopener">Photo: ' + esc(ph.by) + (ph.lic ? ', ' : ' on ') + esc(ph.src || 'Unsplash') + '</a>' + (ph.lic ? ' · <a href="' + esc(ph.licu || ph.u) + '" target="_blank" rel="noopener">' + esc(ph.lic) + '</a>' : '')
@@ -541,7 +542,8 @@ function atTopicHTML(id) {
   var m = atTopic(id); if (!m) return '<p class="at-lede">Not found.</p>';
   var sib = (window.ATLAS_MAKING || []).filter(function (x) { return x.g === m.g && x.id !== m.id; });
   var sec = function (t, v) { return v ? '<section class="at-sec"><h3>' + t + '</h3><p>' + esc(v) + '</p></section>' : ''; };
-  return '<p class="at-k">' + esc(m.g) + (m.src ? ' <span class="at-src">' + esc(m.src) + '</span>' : '') + '</p><p class="at-lede">' + esc(m.sum) + '</p>' + sec('How it works', m.how) + sec('Effect on the wine', m.effect) + sec('Where you’ll see it', m.where) +
+  var phs = atTopicPhotos(id), ph = phs.length ? '<div class="at-tphotos' + (phs.length > 1 ? ' n2' : '') + '">' + phs.map(atPhotoHTML).join('') + '</div>' : '';
+  return '<p class="at-k">' + esc(m.g) + (m.src ? ' <span class="at-src">' + esc(m.src) + '</span>' : '') + '</p><p class="at-lede">' + esc(m.sum) + '</p>' + ph + sec('How it works', m.how) + sec('Effect on the wine', m.effect) + sec('Where you’ll see it', m.where) +
     (m.terms ? '<section class="at-sec"><h3>Key terms</h3><div class="at-chips">' + m.terms.replace(/\.$/, '').split(/;\s*/).map(function (t) { return '<span class="at-chip t">' + esc(t) + '</span>'; }).join('') + '</div></section>' : '') +
     (sib.length ? '<section class="at-sec"><h3>More on ' + esc(m.g.toLowerCase()) + '</h3><div class="at-list">' + sib.map(function (x) { return atRowBtn({ t: 'topic', id: x.id }, x.t, ''); }).join('') + '</div></section>' : '');
 }
@@ -666,4 +668,4 @@ document.addEventListener('click', function (e) {
   if (window.sheet) sheet('cardSheet', false);
   if (!AT.stack.length) atLoad(); AT.stack = [{ t: 'home' }, p]; atSave(); setView('atlas');
 });
-/*build*/(window.__V = window.__V || {})['atlas'] = 'v4.54';
+/*build*/(window.__V = window.__V || {})['atlas'] = 'v4.55';
