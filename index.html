@@ -1624,6 +1624,13 @@ body[data-view="atlas"] #atView{display:block}
 .gmap .gm-ct{fill:#3A3530;font-family:var(--sans);font-weight:500;text-anchor:middle;paint-order:stroke;stroke:#FAF7F1;stroke-width:3px;stroke-linejoin:round;pointer-events:none}.gmap .gm-ct.cap{font-weight:700;fill:#1F1B18}
 /* v4.17 quality pyramid and nesting boxes on country pages */
 .at-qual{margin:4px 0 22px}
+/* v4.42 appellation photographs */
+.at-photo{margin:4px 0 18px;border-radius:16px;overflow:hidden;background:var(--seg);box-shadow:0 1px 0 var(--line)}
+.at-photo img{display:block;width:100%;aspect-ratio:3/2;max-height:420px;object-fit:cover}
+.at-photo figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;padding:8px 12px 9px;font-size:12px;line-height:1.3;color:var(--muted);background:var(--card,#fff)}
+.at-photo figcaption span{font-weight:600;color:var(--ink-2,var(--ink))}.at-photo figcaption a{color:var(--muted);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:2px}
+.at-cam{width:15px;height:15px;margin-left:6px;vertical-align:-2px;color:var(--gold-ink);flex:none}
+@media (min-width:1000px){.at-photo img{max-height:460px}}
 /* v4.41 guide links, On the label, fortified alcohol scale */
 button.gl{all:unset;cursor:pointer;color:inherit;text-decoration:underline;text-decoration-style:dotted;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent);text-underline-offset:3px}
 button.gl:hover,button.gl:focus-visible{text-decoration-style:solid;color:var(--sig,#6D1A36)}
@@ -1907,7 +1914,7 @@ button.gl.gl-open i{font-style:normal;font-size:16px}
     <h3 class="eyebrow">Appearance</h3>
     <div class="thrRow"><span>Light or Dark</span><div class="seg" id="themeSeg"><button type="button" class="opt" data-t="auto">Automatic</button><button type="button" class="opt" data-t="light">Light</button><button type="button" class="opt" data-t="dark">Dark</button></div></div><p class="about" style="margin:8px 2px 0">Automatic follows your iPhone, iPad or computer setting.</p>
   </section>
-  <p class="about" style="margin:18px 4px 0">Tasting Notes v4.41. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
+  <p class="about" style="margin:18px 4px 0">Tasting Notes v4.42. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
 </div></div>
 
 <div class="welcome" id="welcome" role="dialog" aria-labelledby="wTitle"><div class="wc">
@@ -1943,18 +1950,18 @@ button.gl.gl-open i{font-style:normal;font-size:16px}
 <div class="toast" id="toast"></div>
 <datalist id="dl-event"></datalist><datalist id="dl-grape"></datalist><datalist id="dl-country"></datalist><datalist id="dl-region"></datalist>
 
-<script>var BUILD = 'v4.41';</script>
-<script src="logic.js?v=4.41"></script>
-<script src="store.js?v=4.41"></script>
-<script src="google.js?v=4.41"></script>
-<script src="lexicon.js?v=4.41"></script>
-<script src="d3data.js?v=4.41"></script>
-<script src="app.js?v=4.41"></script>
-<script src="app2.js?v=4.41"></script>
-<script src="dash.js?v=4.41"></script>
-<script src="atlasdata.js?v=4.41"></script>
-<script src="atlas.js?v=4.41"></script>
-<script src="geomap.js?v=4.41"></script>
+<script>var BUILD = 'v4.42';</script>
+<script src="logic.js?v=4.42"></script>
+<script src="store.js?v=4.42"></script>
+<script src="google.js?v=4.42"></script>
+<script src="lexicon.js?v=4.42"></script>
+<script src="d3data.js?v=4.42"></script>
+<script src="app.js?v=4.42"></script>
+<script src="app2.js?v=4.42"></script>
+<script src="dash.js?v=4.42"></script>
+<script src="atlasdata.js?v=4.42"></script>
+<script src="atlas.js?v=4.42"></script>
+<script src="geomap.js?v=4.42"></script>
 <script>
 function openSettings(){ Sync.preload(); paintGoogle(); paintThemeSeg(); $('settings').classList.add('show'); }
 document.addEventListener('click', function(e){ if (e.target.closest('.opensettings')) { e.preventDefault(); openSettings(); } });
