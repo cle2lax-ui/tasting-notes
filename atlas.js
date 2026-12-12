@@ -145,7 +145,10 @@ function atTodayThumb(i, r) {
 /* ---------------------------------------------------------------- pages */
 function atHomeHTML() {
   var last = null; for (var i = AT.stack.length - 1; i >= 0; i--) if (AT.stack[i].t !== 'home') { last = AT.stack[i]; break; }
-  var rows = atRows(), ti = rows.length ? (atDayNo() * 7919 + 101) % rows.length : -1, tr = rows[ti];
+  var rows = atRows(), ti = rows.length ? (atDayNo() * 7919 + 101) % rows.length : -1;
+  var gd = atGuideDay(), pin = AT_TODAY_PIN[gd.getFullYear() + '-' + ('0' + (gd.getMonth() + 1)).slice(-2) + '-' + ('0' + gd.getDate()).slice(-2)];
+  if (pin) { var pi = rows.findIndex(function (r) { return r[4] === pin; }); if (pi >= 0) ti = pi; }
+  var tr = rows[ti];
   var door = function (p, t, sub, ic) { return atLink(p, '<span class="at-ic">' + ic + '</span><b>' + t + '</b><small>' + sub + '</small>', 'at-door at-d-' + p.t); };
   var nG = (window.ATLAS_GRAPES || []).length, nM = (window.ATLAS_MAKING || []).length;
   return '<div class="at-search"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><input type="search" id="atQ" placeholder="Appellation, grape, producer or technique" autocomplete="off" autocapitalize="off" spellcheck="false"></div>' +
@@ -159,6 +162,8 @@ function atHomeHTML() {
     atWeekHTML() +
     '<p class="at-src">Places from your WSET D3 grids and the D4 sparkling guide. Grape profiles and winemaking notes written for this app and checked against the D1, D3, D4 and D5 study texts.</p>';
 }
+/* Today's appellation picked by hand for a given guide day (YYYY-MM-DD); every other day follows the daily rotation */
+var AT_TODAY_PIN = { '2026-12-12': 'Rías Baixas' };
 /* v4.39 the guide's day starts at 7 am local time: today's appellation changes every morning at 7, the grape on Monday at 7 */
 function atGuideDay() { var d = new Date(Date.now() - 7 * 36e5); return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12); }   // local noon of the current guide day
 function atDayNo() { var d = atGuideDay(); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); }
@@ -668,4 +673,4 @@ document.addEventListener('click', function (e) {
   if (window.sheet) sheet('cardSheet', false);
   if (!AT.stack.length) atLoad(); AT.stack = [{ t: 'home' }, p]; atSave(); setView('atlas');
 });
-/*build*/(window.__V = window.__V || {})['atlas'] = 'v5.0';
+/*build*/(window.__V = window.__V || {})['atlas'] = 'v5.1';
