@@ -1705,7 +1705,7 @@ button.gl.gl-open i{font-style:normal;font-size:16px}
   /* v4.57 the map floats left and the facts wrap around it, then run full width below it (no blank column under a short map) */
   .at-top2,.at-app2{display:flow-root}
   .at-top2>.at-gm{float:left;width:58%;margin:0 24px 16px 0!important}
-  .at-top2.at-ctop{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:24px;align-items:start}.at-ctop>.at-gm{float:none;width:auto;margin:0!important}
+  .at-top2.at-ctop{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:24px;align-items:start}.at-ctop>.at-quals{padding-top:calc(26px + 11.5px * 1.3)}.at-ctop>.at-gm{float:none;width:auto;margin:0!important}
   .at-cfull{margin-top:6px}
   .at-app2>.at-gm{width:54%;position:static}
   .at-top2 .at-pw{overflow:hidden}.at-pw .at-pls{flex:0 1 330px}
@@ -1974,7 +1974,7 @@ button.gl.gl-open i{font-style:normal;font-size:16px}
     <h3 class="eyebrow">Appearance</h3>
     <div class="thrRow"><span>Light or Dark</span><div class="seg" id="themeSeg"><button type="button" class="opt" data-t="auto">Automatic</button><button type="button" class="opt" data-t="light">Light</button><button type="button" class="opt" data-t="dark">Dark</button></div></div><p class="about" style="margin:8px 2px 0">Automatic follows your iPhone, iPad or computer setting.</p>
   </section>
-  <p class="about" style="margin:18px 4px 0">Tasting Notes v4.60. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
+  <p class="about" style="margin:18px 4px 0">Tasting Notes v4.61. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
 </div></div>
 
 <div class="welcome" id="welcome" role="dialog" aria-labelledby="wTitle"><div class="wc">
@@ -2010,19 +2010,19 @@ button.gl.gl-open i{font-style:normal;font-size:16px}
 <div class="toast" id="toast"></div>
 <datalist id="dl-event"></datalist><datalist id="dl-grape"></datalist><datalist id="dl-country"></datalist><datalist id="dl-region"></datalist>
 
-<script>var BUILD = 'v4.60';</script>
-<script src="logic.js?v=4.60"></script>
-<script src="store.js?v=4.60"></script>
-<script src="google.js?v=4.60"></script>
-<script src="lexicon.js?v=4.60"></script>
-<script src="d3data.js?v=4.60"></script>
-<script src="app.js?v=4.60"></script>
-<script src="app2.js?v=4.60"></script>
-<script src="dash.js?v=4.60"></script>
-<script src="atlasdata.js?v=4.60"></script>
-<script src="atlas.js?v=4.60"></script>
-<script src="geomap.js?v=4.60"></script>
-<script src="tour.js?v=4.60"></script>
+<script>var BUILD = 'v4.61';</script>
+<script src="logic.js?v=4.61"></script>
+<script src="store.js?v=4.61"></script>
+<script src="google.js?v=4.61"></script>
+<script src="lexicon.js?v=4.61"></script>
+<script src="d3data.js?v=4.61"></script>
+<script src="app.js?v=4.61"></script>
+<script src="app2.js?v=4.61"></script>
+<script src="dash.js?v=4.61"></script>
+<script src="atlasdata.js?v=4.61"></script>
+<script src="atlas.js?v=4.61"></script>
+<script src="geomap.js?v=4.61"></script>
+<script src="tour.js?v=4.61"></script>
 <script>
 function openSettings(){ Sync.preload(); paintGoogle(); paintThemeSeg(); $('settings').classList.add('show'); }
 document.addEventListener('click', function(e){ if (e.target.closest('.opensettings')) { e.preventDefault(); openSettings(); } });
