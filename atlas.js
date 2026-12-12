@@ -561,7 +561,7 @@ function atSearchHTML(q) {
 function atBody(p) {
   if (!window.D3G) return '<p class="at-lede">The appellation data is still loading.</p>';
   switch (p.t) {
-    case 'places': return atPlacesHTML(); case 'country': return atPhotoHTML(atPhotoOf(p)) + '<div class="at-top2">' + atMapsHTML(p) + '<div class="at-quals">' + atFactsHTML(p.c) + atPyramidHTML(p.c) + atPyr2HTML(p.c) + atSparkCountryHTML(p.c) + atAgeCountryHTML(p.c) + atFortCountryHTML(p.c) + '</div></div>' + atCountryHTML(p.c); case 'region': return atPhotoHTML(atPhotoOf(p)) + atMapsHTML(p) + atRegionHTML(p.c, p.r); case 'app': return atAppMapsHTML(p);
+    case 'places': return atPlacesHTML(); case 'country': return atPhotoHTML(atPhotoOf(p)) + '<div class="at-top2 at-ctop">' + atMapsHTML(p) + '<div class="at-quals">' + atPyramidHTML(p.c) + atPyr2HTML(p.c) + '</div></div>' + '<div class="at-cfull">' + atFactsHTML(p.c) + atSparkCountryHTML(p.c) + atAgeCountryHTML(p.c) + atFortCountryHTML(p.c) + '</div>' + atCountryHTML(p.c);   // v4.60 map and quality levels side by side on a wide screen; the facts run full width below case 'region': return atPhotoHTML(atPhotoOf(p)) + atMapsHTML(p) + atRegionHTML(p.c, p.r); case 'app': return atAppMapsHTML(p);
     case 'grapes': return atGrapesHTML(); case 'grape': return atGrapeHTML(p.k); case 'making': return atMakingHTML(); case 'topic': return atTopicHTML(p.id);
     default: return atHomeHTML();
   }
@@ -668,4 +668,4 @@ document.addEventListener('click', function (e) {
   if (window.sheet) sheet('cardSheet', false);
   if (!AT.stack.length) atLoad(); AT.stack = [{ t: 'home' }, p]; atSave(); setView('atlas');
 });
-/*build*/(window.__V = window.__V || {})['atlas'] = 'v4.59';
+/*build*/(window.__V = window.__V || {})['atlas'] = 'v4.60';

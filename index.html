@@ -1705,6 +1705,8 @@ button.gl.gl-open i{font-style:normal;font-size:16px}
   /* v4.57 the map floats left and the facts wrap around it, then run full width below it (no blank column under a short map) */
   .at-top2,.at-app2{display:flow-root}
   .at-top2>.at-gm{float:left;width:58%;margin:0 24px 16px 0!important}
+  .at-top2.at-ctop{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:24px;align-items:start}.at-ctop>.at-gm{float:none;width:auto;margin:0!important}
+  .at-cfull{margin-top:6px}
   .at-app2>.at-gm{width:54%;position:static}
   .at-top2 .at-pw{overflow:hidden}.at-pw .at-pls{flex:0 1 330px}
   .at-top2 ul,.at-top2 ol{list-style-position:inside;padding-left:0}
@@ -1801,6 +1803,25 @@ button.gl.gl-open i{font-style:normal;font-size:16px}
 .gmv-key{padding:8px 14px 0;background:#140B10}.gmv-key .gm-key{color:#EEE;margin:0}
 .gmv-in{position:absolute;left:0;top:0;transform-origin:0 0}
 .gmv-in svg{width:100%;height:100%}
+
+/* v4.60 What's New tour */
+.tour{position:fixed;inset:0;z-index:300;display:none;align-items:center;justify-content:center;background:rgba(20,6,12,.55);padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
+.tour.show{display:flex}html.tour-on,html.tour-on body{overflow:hidden}
+.tour-card{position:relative;width:100%;max-width:440px;height:100%;max-height:860px;border-radius:30px;background:linear-gradient(170deg,#6D1A36 0%,#4D0F25 100%);color:#FFF8EC;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px -20px rgba(0,0,0,.6)}
+.tour-top{display:flex;justify-content:space-between;align-items:center;padding:22px 24px 0;font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:rgba(255,248,236,.8)}
+.tour-skip{all:unset;cursor:pointer;letter-spacing:0;text-transform:none;font-weight:600;font-size:15px;color:#F3DFA8;padding:6px 2px}
+.tour-shot{flex:1 1 auto;min-height:0;display:flex;justify-content:center;padding:16px 24px 0}
+.tour-shot img{height:100%;max-height:440px;width:auto;max-width:100%;aspect-ratio:464/790;object-fit:cover;object-position:top;border-radius:20px;border:4px solid rgba(255,255,255,.18);box-shadow:0 14px 30px -10px rgba(0,0,0,.6);background:#F8F5EF}
+.tour-tx{padding:18px 28px 0;flex:none}
+.tour-k{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#F3DFA8;font-weight:700}
+.tour-tx h2{font:700 27px/1.12 var(--serif);margin:6px 0 8px;color:#FFF8EC}
+.tour-tx ul{margin:0;padding:0 0 0 18px;font-size:14.5px;line-height:1.4;color:rgba(255,248,236,.92)}.tour-tx li{margin:3px 0}
+.tour-bot{flex:none;display:flex;align-items:center;justify-content:space-between;padding:18px 24px 22px}
+.tour-dots{display:flex;gap:7px}.tour-dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.3)}.tour-dots i.on{background:#F3DFA8;width:22px;border-radius:4px}
+.tour-next{all:unset;cursor:pointer;background:#F3DFA8;color:#4D0F25;font-weight:700;font-size:16px;padding:12px 22px;border-radius:14px}
+.tour-back{all:unset;cursor:pointer;color:rgba(255,248,236,.85);font-weight:600;font-size:15px;margin-right:16px;padding:8px 2px}
+.tour-card:focus{outline:0}.tour-back:focus-visible,.tour-skip:focus-visible{outline:2px solid #F3DFA8;outline-offset:3px}.tour-next:focus-visible{outline:0;box-shadow:0 0 0 3px rgba(255,248,236,.45)}
+@media (max-height:700px){.tour-top{padding-top:16px}.tour-shot{padding-top:10px}.tour-shot img{min-height:200px}.tour-tx{padding-top:12px}.tour-tx h2{font-size:21px;margin:4px 0 6px}.tour-tx ul{font-size:13px;line-height:1.35}.tour-bot{padding:12px 20px 16px}}
 </style>
 </head>
 <body data-view="notebook">
@@ -1945,10 +1966,15 @@ button.gl.gl-open i{font-style:normal;font-size:16px}
     <label class="chk"><input type="checkbox" id="d3Study"> Include D3 study notes on wine pages (climate, soil, D3 facts)</label>
   </section>
   <section>
+    <h3 class="eyebrow">What’s New</h3>
+    <p>A quick tour of the Wine Guide, Tasting, Notebook, Dashboard and Settings.</p>
+    <button type="button" class="btn" id="tourReplay">Show the Tour</button>
+  </section>
+  <section>
     <h3 class="eyebrow">Appearance</h3>
     <div class="thrRow"><span>Light or Dark</span><div class="seg" id="themeSeg"><button type="button" class="opt" data-t="auto">Automatic</button><button type="button" class="opt" data-t="light">Light</button><button type="button" class="opt" data-t="dark">Dark</button></div></div><p class="about" style="margin:8px 2px 0">Automatic follows your iPhone, iPad or computer setting.</p>
   </section>
-  <p class="about" style="margin:18px 4px 0">Tasting Notes v4.59. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
+  <p class="about" style="margin:18px 4px 0">Tasting Notes v4.60. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
 </div></div>
 
 <div class="welcome" id="welcome" role="dialog" aria-labelledby="wTitle"><div class="wc">
@@ -1984,18 +2010,19 @@ button.gl.gl-open i{font-style:normal;font-size:16px}
 <div class="toast" id="toast"></div>
 <datalist id="dl-event"></datalist><datalist id="dl-grape"></datalist><datalist id="dl-country"></datalist><datalist id="dl-region"></datalist>
 
-<script>var BUILD = 'v4.59';</script>
-<script src="logic.js?v=4.59"></script>
-<script src="store.js?v=4.59"></script>
-<script src="google.js?v=4.59"></script>
-<script src="lexicon.js?v=4.59"></script>
-<script src="d3data.js?v=4.59"></script>
-<script src="app.js?v=4.59"></script>
-<script src="app2.js?v=4.59"></script>
-<script src="dash.js?v=4.59"></script>
-<script src="atlasdata.js?v=4.59"></script>
-<script src="atlas.js?v=4.59"></script>
-<script src="geomap.js?v=4.59"></script>
+<script>var BUILD = 'v4.60';</script>
+<script src="logic.js?v=4.60"></script>
+<script src="store.js?v=4.60"></script>
+<script src="google.js?v=4.60"></script>
+<script src="lexicon.js?v=4.60"></script>
+<script src="d3data.js?v=4.60"></script>
+<script src="app.js?v=4.60"></script>
+<script src="app2.js?v=4.60"></script>
+<script src="dash.js?v=4.60"></script>
+<script src="atlasdata.js?v=4.60"></script>
+<script src="atlas.js?v=4.60"></script>
+<script src="geomap.js?v=4.60"></script>
+<script src="tour.js?v=4.60"></script>
 <script>
 function openSettings(){ Sync.preload(); paintGoogle(); paintThemeSeg(); $('settings').classList.add('show'); }
 document.addEventListener('click', function(e){ if (e.target.closest('.opensettings')) { e.preventDefault(); openSettings(); } });
@@ -2063,7 +2090,7 @@ $('gsButtons').onclick = function(e){
 
 /* ---- self-heal: every script carries the build it belongs to. If any came from an old cache, or start-up
    hits a missing function, clear the caches and load fresh (at most once a minute, so it can never loop) */
-var SCRIPTS = ['logic', 'store', 'google', 'lexicon', 'app', 'app2', 'dash', 'atlas', 'geomap'];
+var SCRIPTS = ['logic', 'store', 'google', 'lexicon', 'app', 'app2', 'dash', 'atlas', 'geomap', 'tour'];
 function staleScripts() { var v = window.__V || {}; return SCRIPTS.filter(function (f) { return v[f] !== BUILD; }); }
 function healOnce() {
   if (!window.caches) return false;
@@ -2104,7 +2131,7 @@ var STANDALONE = navigator.standalone === true || (window.matchMedia && matchMed
 var BIP = null, INSTALLED = false, W1 = '';
 window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); BIP = e; paintInstall(); });
 window.addEventListener('appinstalled', function(){ BIP = null; INSTALLED = true; paintInstall(); });
-function welcomeShow(on){ $('welcome').classList.toggle('show', !!on); if (on) { paintS1(); paintInstall(); } }
+function welcomeShow(on){ $('welcome').classList.toggle('show', !!on); if (on) { paintS1(); paintInstall(); } else if (window.tourCheck) setTimeout(tourCheck, 400); }
 function welcomeDone(){ store('btn-welcome', 'done'); welcomeShow(false); }
 function maybeWelcome(){
   var q = new URLSearchParams(location.search);
@@ -2200,6 +2227,7 @@ refreshPhotoIds().then(function(){ return api('appInit'); }).then(function(init)
   start(init);
   if (Sync.connected()) Sync.soon();
   maybeWelcome();
+  if (window.tourCheck) tourCheck();   // v4.60 What's New, after Welcome
 }).catch(function(err){
   var fixing = HEALING || ((err instanceof ReferenceError || staleScripts().length) && healOnce());
   var m = '<div class="loading">' + (fixing ? 'Updating Tasting Notes…' : 'Could not open your tasting notebook. ' + esc(err && err.message || err) + ' Close the app and open it again.') + '</div>';
