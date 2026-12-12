@@ -1694,6 +1694,12 @@ button.gl.gl-open i{font-style:normal;font-size:16px}
 @media (min-width:760px){
   .at-top2{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:22px;align-items:start;margin-bottom:8px}
   .at-top2 .at-gm{margin:0}.at-app2{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}.at-app2 .at-gm{position:sticky;top:calc(var(--masth,64px) + 120px)}.at-facts>.at-sec:first-child{border-top:0;margin-top:0;padding-top:0}.at-quals .at-qual:first-child{margin-top:0}.at-quals .at-qual:first-child .at-h{margin-top:0}
+  /* v4.57 the map floats left and the facts wrap around it, then run full width below it (no blank column under a short map) */
+  .at-top2,.at-app2{display:flow-root}
+  .at-top2>.at-gm{float:left;width:58%;margin:0 24px 16px 0!important}
+  .at-app2>.at-gm{width:54%;position:static}
+  .at-top2 .at-pw{overflow:hidden}
+  .at-top2 ul,.at-top2 ol{list-style-position:inside;padding-left:0}
   .at-page .at-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px;background:none;border:0;border-radius:0;overflow:visible}
   .at-page .at-list>.at-row{border:1px solid var(--line);border-radius:12px;background:var(--card)}
   .at-page .at-list>.at-row:first-child,.at-page .at-list>.at-letter+.at-row{border-top:1px solid var(--line)}
@@ -1934,7 +1940,7 @@ button.gl.gl-open i{font-style:normal;font-size:16px}
     <h3 class="eyebrow">Appearance</h3>
     <div class="thrRow"><span>Light or Dark</span><div class="seg" id="themeSeg"><button type="button" class="opt" data-t="auto">Automatic</button><button type="button" class="opt" data-t="light">Light</button><button type="button" class="opt" data-t="dark">Dark</button></div></div><p class="about" style="margin:8px 2px 0">Automatic follows your iPhone, iPad or computer setting.</p>
   </section>
-  <p class="about" style="margin:18px 4px 0">Tasting Notes v4.56. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
+  <p class="about" style="margin:18px 4px 0">Tasting Notes v4.57. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
 </div></div>
 
 <div class="welcome" id="welcome" role="dialog" aria-labelledby="wTitle"><div class="wc">
@@ -1970,18 +1976,18 @@ button.gl.gl-open i{font-style:normal;font-size:16px}
 <div class="toast" id="toast"></div>
 <datalist id="dl-event"></datalist><datalist id="dl-grape"></datalist><datalist id="dl-country"></datalist><datalist id="dl-region"></datalist>
 
-<script>var BUILD = 'v4.56';</script>
-<script src="logic.js?v=4.56"></script>
-<script src="store.js?v=4.56"></script>
-<script src="google.js?v=4.56"></script>
-<script src="lexicon.js?v=4.56"></script>
-<script src="d3data.js?v=4.56"></script>
-<script src="app.js?v=4.56"></script>
-<script src="app2.js?v=4.56"></script>
-<script src="dash.js?v=4.56"></script>
-<script src="atlasdata.js?v=4.56"></script>
-<script src="atlas.js?v=4.56"></script>
-<script src="geomap.js?v=4.56"></script>
+<script>var BUILD = 'v4.57';</script>
+<script src="logic.js?v=4.57"></script>
+<script src="store.js?v=4.57"></script>
+<script src="google.js?v=4.57"></script>
+<script src="lexicon.js?v=4.57"></script>
+<script src="d3data.js?v=4.57"></script>
+<script src="app.js?v=4.57"></script>
+<script src="app2.js?v=4.57"></script>
+<script src="dash.js?v=4.57"></script>
+<script src="atlasdata.js?v=4.57"></script>
+<script src="atlas.js?v=4.57"></script>
+<script src="geomap.js?v=4.57"></script>
 <script>
 function openSettings(){ Sync.preload(); paintGoogle(); paintThemeSeg(); $('settings').classList.add('show'); }
 document.addEventListener('click', function(e){ if (e.target.closest('.opensettings')) { e.preventDefault(); openSettings(); } });

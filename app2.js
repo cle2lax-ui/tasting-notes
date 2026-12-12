@@ -1710,7 +1710,7 @@ function wineListPdf(list, layout, from) {
     return D.output('blob');
   });
 }
-/*build*/(window.__V = window.__V || {})['app2'] = 'v4.56';
+/*build*/(window.__V = window.__V || {})['app2'] = 'v4.57';
 /* v4.41 Wine Guide links from Tasting, Notebook and Dashboard; the guide's Back button returns to where you came from */
 function guideRowOf(region, country) { if (!window.D3G || !String(region || '').trim() || !window.d3Hits) return -1; var hits = d3Hits(region); if (!hits.length) return -1; var ck = answerKey(country || ''); if (!ck) return hits[0]; var m = hits.filter(function (i) { return answerKey(D3G.countries[D3G.rows[i][0]]) === ck; }); return m.length ? m[0] : hits[0]; }
 function guideBtn(p, html, cls) { return '<button type="button" class="gl' + (cls ? ' ' + cls : '') + '" data-guide=\'' + esc(JSON.stringify(p)) + '\'>' + html + '</button>'; }
