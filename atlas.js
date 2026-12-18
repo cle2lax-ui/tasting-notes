@@ -634,9 +634,9 @@ function atFlowHTML(id) {
   var F = atFlow(id); if (!F) return '<p class="at-lede">Not found.</p>';
   var R = F.routes, nOpt = 0; F.stages.forEach(function (s) { nOpt += s.opts.length; });
   var rb = function (k, on) { return '<span class="fl-rb' + (on ? ' on' : '') + '">' + k + '</span>'; };
-  var trace = '<div class="fl-trace"><span class="fl-tl">Trace a route</span><div class="fl-seg">' +
-    '<button type="button" data-flr="" class="' + (AT_FLR ? '' : 'on') + '">All</button>' + R.map(function (r) { return '<button type="button" data-flr="' + r.k + '" class="' + (AT_FLR === r.k ? 'on' : '') + '" title="' + esc(r.t) + '">' + r.k + '</button>'; }).join('') + '</div>' +
-    '<p class="fl-tn">' + (AT_FLR ? R.filter(function (r) { return r.k === AT_FLR; }).map(function (r) { return '<b>' + esc(r.t) + '</b> · ' + esc(r.ex); })[0] : 'Tap a letter to light up one style’s path. Tap any option for detail.') + '</p></div>';
+  var trace = '<div class="fl-trace"><span class="fl-tl">Trace a style</span><div class="fl-seg">' +
+    '<button type="button" data-flr="" class="' + (AT_FLR ? '' : 'on') + '">All</button>' + R.map(function (r) { return '<button type="button" data-flr="' + r.k + '" class="' + (AT_FLR === r.k ? 'on' : '') + '">' + esc(r.sh || r.t) + '</button>'; }).join('') + '</div>' +
+    '<p class="fl-tn">' + (AT_FLR ? R.filter(function (r) { return r.k === AT_FLR; }).map(function (r) { return '<b>' + esc(r.t) + '</b> · e.g. ' + esc(r.ex); })[0] : 'Pick a style to light up its path through every stage. Tap any option for detail.') + '</p></div>';
   var chev = '<ol class="fl-chev">' + F.phases.map(function (ph) { var n = F.stages.filter(function (s) { return s.p === ph.k; }).length; return '<li><b>' + ph.k + '</b><span>' + esc(ph.s) + '</span><small>' + n + '</small></li>'; }).join('') + '</ol>';
   var no = 0, flow = F.phases.map(function (ph) {
     var st = F.stages.filter(function (s) { return s.p === ph.k; }); if (!st.length) return '';
@@ -645,7 +645,7 @@ function atFlowHTML(id) {
       var n = s.opts.length, cols = n <= 5 ? n : n === 6 ? 3 : 4;
       var opts = s.opts.map(function (o, oi) {
         var on = AT_FLR && o.r.indexOf(AT_FLR) >= 0;
-        return '<button type="button" class="fl-pill' + (o.x ? ' ox' : '') + (on ? ' lit' : '') + (AT_FLR && !on ? ' dim' : '') + '" data-flo="' + si + ':' + oi + '"><b>' + esc(o.o) + (o.x ? ' <i class="fl-arr">↗</i>' : '') + '<small>' + esc(o.u) + '</small></b>' + (o.r ? '<span class="fl-rs">' + o.r.split('').map(function (k) { return rb(k, k === AT_FLR); }).join('') + '</span>' : '') + '</button>';
+        return '<button type="button" class="fl-pill' + (o.x ? ' ox' : '') + (on ? ' lit' : '') + (AT_FLR && !on ? ' dim' : '') + '" data-flo="' + si + ':' + oi + '"><b>' + esc(o.o) + (o.x ? ' <i class="fl-arr">↗</i>' : '') + '<small>' + esc(o.u) + '</small></b></button>';
       }).join('');
       var see = s.tp.map(function (t) { var m = atTopic(t); return m ? atLink({ t: 'topic', id: t }, esc(m.t) + ' ›', 'fl-tl2') : ''; }).join('<i>·</i>');
       return '<section class="fl-st"><div class="fl-node"><span class="fl-icn">' + atFlIcon(s.ic) + '</span><span class="fl-no">' + no + '</span></div><div class="fl-bd">' +
@@ -655,25 +655,23 @@ function atFlowHTML(id) {
         ((see || s.tm.length) ? '<div class="fl-ft">' + (see ? '<p class="fl-see"><span>See</span>' + see + '</p>' : '') + (s.tm.length ? '<div class="fl-kt"><span>Terms</span>' + s.tm.map(atFlTerm).join('') + '</div>' : '') + '</div>' : '') + '</div></section>';
     }).join('') + '</div>';
   }).join('');
-  var legend = '<div class="fl-leg"><span>' + atFlIcon('grapes', 'lg-ic') + 'Stage</span><span><svg class="lg-ic" viewBox="0 0 28 28"><path d="M14 2l12 12-12 12L2 14z" class="lg-d"/></svg>Decision</span><span><i class="lg-pill"></i>Option (tap)</span><span>' + rb('A') + 'Route</span><span><i class="lg-pill ox"></i>Leaves map</span></div>';
+  var legend = '<div class="fl-leg"><span>' + atFlIcon('grapes', 'lg-ic') + 'Stage</span><span><svg class="lg-ic" viewBox="0 0 28 28"><path d="M14 2l12 12-12 12L2 14z" class="lg-d"/></svg>Decision</span><span><i class="lg-pill"></i>Option (tap)</span><span><i class="lg-pill lit"></i>Chosen by the picked style</span><span><i class="lg-pill ox"></i>Leaves map</span></div>';
   var ex1 = '<div class="fl-ex" id="fl-ex1"><p class="fl-exk">Exhibit 1</p><h3 class="fl-ext">' + esc(F.ex1) + '</h3><p class="fl-exs">' + F.stages.length + ' stages · ' + F.stages.length + ' decisions · ' + nOpt + ' options</p>' + chev + trace + legend + '<div class="fl-flow">' + flow + '<div class="fl-endn"><span class="fl-icn">' + atFlIcon('bottle') + '</span><b>Wine for sale</b></div></div></div>';
   // Exhibit 2: route profiles on rail meters
   var prof = '<div class="fl-prof">' + R.map(function (r, i) {
-    return '<div class="fl-pc' + (AT_FLR === r.k ? ' lit' : '') + (AT_FLR && AT_FLR !== r.k ? ' dim' : '') + '"><div class="fl-pch"><span class="fl-rk">' + r.k + '</span><div><b>' + esc(r.t) + '</b><small>' + esc(r.ex) + '</small></div></div>' +
+    return '<div class="fl-pc' + (AT_FLR === r.k ? ' lit' : '') + (AT_FLR && AT_FLR !== r.k ? ' dim' : '') + '"><div class="fl-pch"><div><b>' + esc(r.t) + '</b><small>' + esc(r.ex) + '</small></div></div>' +
       F.levers.map(function (l) { return '<div class="fl-lvr"><span>' + esc(l.s) + '</span>' + atRailM(l.v[i]) + '</div>'; }).join('') + '</div>';
   }).join('') + '</div>';
   var ex2 = '<div class="fl-ex" id="fl-ex2"><p class="fl-exk">Exhibit 2</p><h3 class="fl-ext">What each route puts in the glass</h3><p class="fl-exs">Style profile of the ' + R.length + ' routes, from none to dominant (indicative)</p>' + prof + '</div>';
-  // Exhibit 3: route map, one lane per route through the defining decisions
-  var cols = F.matrix.map(function (m) { return m.s; });
-  var lanes = R.map(function (r, i) {
-    return '<div class="fl-lane' + (AT_FLR === r.k ? ' lit' : '') + (AT_FLR && AT_FLR !== r.k ? ' dim' : '') + '"><div class="fl-lk"><span class="fl-rk">' + r.k + '</span><b>' + esc(r.t) + '</b></div>' + F.matrix.map(function (m) {
-      var v = m.v[i], na = v === '–';
-      return '<div class="fl-stn' + (na ? ' na' : '') + '"><i></i><span>' + (na ? 'Varies' : esc(v)) + '</span></div>';
-    }).join('') + '</div>';
-  }).join('');
-  var ex3 = '<div class="fl-ex" id="fl-ex3"><p class="fl-exk">Exhibit 3</p><h3 class="fl-ext">The route map</h3><p class="fl-exs">Each line is one style; each stop is its choice at a defining decision</p><p class="fl-swipe">Swipe to follow the lines →</p>' +
-    '<div class="fl-mapw"><div class="fl-map" style="--nc:' + cols.length + '"><div class="fl-lane fl-mh"><div class="fl-lk"></div>' + cols.map(function (c) { return '<div class="fl-stn"><b>' + esc(c) + '</b></div>'; }).join('') + '</div>' + lanes + '</div></div>' +
-    '<p class="fl-note"><b>Note:</b> A hollow stop means the route has no single defining choice at that point; producers vary.</p></div>';
+  // Exhibit 3: one flowchart per style, stage by stage (only the picked style when one is chosen)
+  var RR = AT_FLR ? R.filter(function (r) { return r.k === AT_FLR; }) : R, nc = RR.length;
+  var cell = function (h) { return '<div class="fc-c"><i class="fc-ar" aria-hidden="true"></i>' + h + '</div>'; };
+  var grid = RR.map(function (r) { return '<div class="fc-c"><div class="fc-term"><b>' + esc(r.t) + '</b><small>' + esc(r.ex) + '</small></div></div>'; }).join('') +
+    F.matrix.map(function (m) { return RR.map(function (r) { var v = m.v[R.indexOf(r)], na = v === '–'; return cell('<div class="fc-box' + (na ? ' na' : '') + '"><small>' + esc(m.s) + '</small><b>' + (na ? 'Varies by producer' : esc(v)) + '</b></div>'); }).join(''); }).join('') +
+    RR.map(function () { return cell('<div class="fc-term end">' + atFlIcon('bottle', 'fc-ic') + '<b>Finished wine</b></div>'); }).join('');
+  var ex3 = '<div class="fl-ex" id="fl-ex3"><p class="fl-exk">Exhibit 3</p><h3 class="fl-ext">' + (AT_FLR ? 'The ' + esc(RR[0].t.toLowerCase()) + ' style, step by step' : 'Each style, step by step') + '</h3><p class="fl-exs">' + (AT_FLR ? 'Its defining choice at each key decision' : 'The defining choice each style makes at ' + F.matrix.length + ' key decisions. Pick a style above to see one alone.') + '</p>' +
+    (nc > 2 ? '<p class="fl-swipe">Swipe to see every style →</p>' : '') + '<div class="fc-wrap"><div class="fc-grid' + (nc === 1 ? ' one' : '') + '" style="--nc:' + nc + '">' + grid + '</div></div>' +
+    '<p class="fl-note"><b>Note:</b> A dashed box means the style has no single defining choice at that step.</p></div>';
   // Exhibit 4: the sweetness decision tree
   var S = F.sweet, ex4 = S ? '<div class="fl-ex" id="fl-ex4"><p class="fl-exk">Exhibit 4</p><h3 class="fl-ext">Three ways to keep sweetness</h3><p class="fl-exs">Decision tree from stage 10, “Dry or sweet”</p>' +
     '<div class="fl-tree"><div class="fl-root"><svg class="fl-dia" viewBox="0 0 28 28" aria-hidden="true"><path d="M14 2l12 12-12 12L2 14z"/><text x="14" y="18.5" text-anchor="middle">?</text></svg><b>' + esc(S.q) + '</b></div><div class="fl-br">' + S.b.map(function (b, i) {
@@ -690,7 +688,7 @@ document.addEventListener('click', function (e) {
   var o = e.target.closest('[data-flo]');
   if (o) {
     var ix = o.getAttribute('data-flo').split(':'), st = F.stages[+ix[0]], op = st.opts[+ix[1]];
-    var rs = op.r ? '<p class="tm-rs">' + op.r.split('').map(function (k) { var rr = F.routes.filter(function (x) { return x.k === k; })[0]; return '<span class="fl-rb">' + k + '</span>' + esc(rr ? rr.t : ''); }).join('<br>') + '</p>' : '';
+    var rs = op.r ? '<p class="tm-rs"><span class="tm-rsk">Styles that choose it</span>' + op.r.split('').map(function (k) { var rr = F.routes.filter(function (x) { return x.k === k; })[0]; return '<span class="tm-st">' + esc(rr ? rr.t : '') + '</span>'; }).join('') + '</p>' : '';
     var see = op.x ? (op.x.t === 'topic' ? '<button type="button" class="tm-see" data-termgo="' + esc(op.x.id) + '"><span>Leaves this map</span><b>' + esc((atTopic(op.x.id) || {}).t || '') + '</b></button>' : '<button type="button" class="tm-see" data-flx="' + esc(op.x.id) + '"><span>Leaves this map</span><b>Exhibit 4: Three ways to keep sweetness</b></button>') :
       (st.tp[0] && atTopic(st.tp[0]) ? '<button type="button" class="tm-see" data-termgo="' + esc(st.tp[0]) + '"><span>Read more</span><b>' + esc(atTopic(st.tp[0]).t) + '</b></button>' : '');
     atFlSheet('Stage ' + (+ix[0] + 1) + ' · ' + st.t, op.o, '<p class="tm-l"><span>When</span>' + esc(op.u) + '</p><p class="tm-l"><span>Effect</span>' + esc(op.fx) + '</p>' + rs, see); return;
