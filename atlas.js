@@ -541,8 +541,8 @@ function atGrapeHTML(k) {
 }
 function atMakingHTML() {
   var groups = {}, order = []; (window.ATLAS_MAKING || []).forEach(function (m) { if (!groups[m.g]) { groups[m.g] = []; order.push(m.g); } groups[m.g].push(m); });
-  var fl = Object.keys(window.ATLAS_FLOWS || {}).map(function (k) { var F = ATLAS_FLOWS[k]; return atRowBtn({ t: 'flow', id: k }, F.t, F.stages.length + ' stages · decision points · style routes'); }).join('');
-  return (fl ? '<h3 class="at-h">Process maps</h3><div class="at-list">' + fl + '</div>' : '') + order.map(function (g) { return '<h3 class="at-h">' + esc(g) + '</h3><div class="at-list">' + groups[g].map(function (m) { return atRowBtn({ t: 'topic', id: m.id }, m.t, m.sum); }).join('') + '</div>'; }).join('');
+  var fl = Object.keys(window.ATLAS_FLOWS || {}).map(function (k) { var F = ATLAS_FLOWS[k]; return atLink({ t: 'flow', id: k }, atGlass(k) + '<b>' + esc(F.t) + '</b><small>' + F.stages.length + ' stages · ' + F.routes.length + ' styles</small>', 'mk-tile'); }).join('');
+  return (fl ? '<section class="mk-craft"><p class="mk-k">How Wine is Made</p><h3 class="mk-h">The Winemaker’s Craft</h3><p class="mk-l">Interactive process maps: every stage, every decision and the styles each choice creates.</p><div class="mk-tiles">' + fl + '</div></section><h3 class="at-h">Topics</h3>' : '') + order.map(function (g) { return '<h3 class="at-h">' + esc(g) + '</h3><div class="at-list">' + groups[g].map(function (m) { return atRowBtn({ t: 'topic', id: m.id }, m.t, m.sum); }).join('') + '</div>'; }).join('');
 }
 function atTopicHTML(id) {
   var m = atTopic(id); if (!m) return '<p class="at-lede">Not found.</p>';
@@ -596,6 +596,13 @@ function atMBack(p) {                                      // topics that name t
   if (!ids.length) return '';
   return '<section class="at-sec at-mk"><h3>Winemaking</h3><div class="at-chips">' + ids.map(function (id) { var m = atTopic(id); return m ? atLink({ t: 'topic', id: id }, esc(m.t), 'at-chip n mk') : ''; }).join('') + '</div></section>';
 }
+/* v5.5 a wine glass per process map, filled with that wine's color */
+function atGlass(k) {
+  var c = { white: '#E6CF7E', red: '#7A1730', rose: '#EE9EA8', sparkling: '#E9D37A', fortified: '#9A4A1C' }[k] || '#ccc';
+  if (k === 'sparkling') return '<svg class="mk-g" viewBox="0 0 48 64" aria-hidden="true"><path d="M17 4h14l-2 26a5 5 0 0 1-10 0z" class="g-o"/><path d="M17.9 14h12.2l-1.2 15.6a4.9 4.9 0 0 1-9.8 0z" fill="' + c + '"/><circle cx="22" cy="20" r="1.1" class="g-b"/><circle cx="25.5" cy="24" r=".9" class="g-b"/><circle cx="23.5" cy="27" r=".8" class="g-b"/><circle cx="26" cy="17.5" r=".8" class="g-b"/><path d="M24 35v20M16 58h16" class="g-o"/></svg>';
+  if (k === 'fortified') return '<svg class="mk-g" viewBox="0 0 48 64" aria-hidden="true"><path d="M14 14h20c0 9-3 17-10 17s-10-8-10-17z" class="g-o"/><path d="M15 19h18c-.6 6-3.5 10.5-9 10.5S15.6 25 15 19z" fill="' + c + '"/><path d="M24 31v22M16 56h16" class="g-o"/></svg>';
+  return '<svg class="mk-g" viewBox="0 0 48 64" aria-hidden="true"><path d="M12 6h24c1 14-2 26-12 26S11 20 12 6z" class="g-o"/><path d="M12.6 17h22.8c-.4 8-3.8 14-11.4 14s-11-6-11.4-14z" fill="' + c + '"/><path d="M24 32v21M15 56h18" class="g-o"/></svg>';
+}
 /* v5.5 process maps: graphical, consulting-style exhibits per wine type (process flow with decision points, route profiles, route map, decision tree) */
 function atFlow(id) { return (window.ATLAS_FLOWS || {})[id] || null; }
 var AT_FLR = '';                                              // the style route being traced ('' = all)
@@ -616,6 +623,11 @@ var AT_FLIC = {                                               // line icons, 24�
   blend: '<path d="M4 4h5v6.5a2.5 2.5 0 0 1-5 0zM15 4h5v6.5a2.5 2.5 0 0 1-5 0z"/><path d="M6.5 13.5l4 3M17.5 13.5l-4 3"/><path d="M9 16.5h6V20a3 3 0 0 1-6 0z"/>',
   filter: '<path d="M4 4h16l-6 7.5V19l-4 2v-9.5z"/><path d="M19 15.5l1.5 1.5M20.5 15.5L19 17M19.75 14.5v3.5M18 16.25h3.5"/>',
   bottle: '<path d="M10 2.5h4v4.2c0 .8 2.5 2 2.5 4.6V20a1.5 1.5 0 0 1-1.5 1.5H9A1.5 1.5 0 0 1 7.5 20v-8.7c0-2.6 2.5-3.8 2.5-4.6z"/><path d="M7.5 13h9v5h-9z"/>',
+  cap: '<path d="M5 9h14v10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M5 13h14"/><path d="M12 2v9M9.5 9.5L12 12l2.5-2.5"/><circle cx="8.5" cy="11" r=".8"/><circle cx="15.5" cy="11" r=".8"/>',
+  sparkle: '<path d="M8 3h8l-1 8a3 3 0 0 1-6 0z"/><path d="M12 14v6M9 21h6"/><circle cx="11" cy="7.5" r=".9"/><circle cx="13" cy="9.5" r=".7"/><circle cx="18.5" cy="4" r="1"/><circle cx="20" cy="8" r=".8"/><circle cx="18" cy="11" r=".7"/>',
+  riddle: '<path d="M4 20l14-12"/><path d="M14.5 5.5l3-2.6 3.2 3.7-3 2.6M9 15.5l-4 3.5"/><path d="M13 9.5c-1 2-3.5 4.6-6 6"/><path d="M3 21h8"/><circle cx="6.5" cy="17.8" r=".9" class="ic-f"/>',
+  flask: '<path d="M9 3h6M10 3v5l-5 9a2.5 2.5 0 0 0 2.2 3.8h9.6A2.5 2.5 0 0 0 19 17l-5-9V3"/><path d="M7.2 14.5h9.6"/><path d="M12 11.5v.01"/>',
+  flor: '<ellipse cx="12" cy="12" rx="7" ry="8.5"/><path d="M5.3 10h13.4"/><path d="M6.5 8.6c1.5-.8 3-.8 4.5 0s3 .8 4.5 0 2-.6 2.5-.4"/><path d="M8 14h.01M12 16h.01M15.5 13.5h.01"/>',
   raisin: '<path d="M7 8c-2 3-2 8 1 10s8 1 9-3-1-8-4-9-4 0-6 2z"/><path d="M9 11c1 1 2 1 3 0M10 15c1.5.8 3 .5 4-.5M12 4.5c.5-1 1.5-1.5 3-1.5"/>',
   pause: '<circle cx="12" cy="12" r="8.5"/><path d="M10 8.5v7M14 8.5v7"/>',
   spoon: '<ellipse cx="8.5" cy="8" rx="3.5" ry="4.5" transform="rotate(-35 8.5 8)"/><path d="M11 11l8.5 8.5"/><path d="M15 4h4v4h-4z"/>'
@@ -632,6 +644,8 @@ function atFlSheet(k, title, body, see) {                     // the key-term sh
 }
 function atFlowHTML(id) {
   var F = atFlow(id); if (!F) return '<p class="at-lede">Not found.</p>';
+  if (AT_FLR && !F.routes.some(function (r) { return r.k === AT_FLR; })) AT_FLR = '';
+  if (AT.flid !== id) { AT_FLR = ''; AT.flid = id; }
   var R = F.routes, nOpt = 0; F.stages.forEach(function (s) { nOpt += s.opts.length; });
   var rb = function (k, on) { return '<span class="fl-rb' + (on ? ' on' : '') + '">' + k + '</span>'; };
   var trace = '<div class="fl-trace"><span class="fl-tl">Trace a style</span><div class="fl-seg">' +
@@ -673,7 +687,7 @@ function atFlowHTML(id) {
   var ex3 = '<div class="fl-ex" id="fl-ex3"><p class="fl-exk">Exhibit 3</p><h3 class="fl-ext">Each style, step by step</h3><p class="fl-exs">The defining choice a style makes at ' + F.matrix.length + ' key decisions. Pick a style.</p>' +
     pick + '<div class="fc-chart">' + chart + '</div><p class="fl-note"><b>Note:</b> A dashed box means the style has no single defining choice at that step.</p></div>';
   // Exhibit 4: the sweetness decision tree
-  var S = F.sweet, ex4 = S ? '<div class="fl-ex" id="fl-ex4"><p class="fl-exk">Exhibit 4</p><h3 class="fl-ext">Three ways to keep sweetness</h3><p class="fl-exs">Decision tree from stage 10, “Dry or sweet”</p>' +
+  var S = F.tree, ex4 = S ? '<div class="fl-ex" id="fl-ex4"><p class="fl-exk">Exhibit 4</p><h3 class="fl-ext">' + esc(S.t) + '</h3><p class="fl-exs">' + esc(S.sub || '') + '</p>' +
     '<div class="fl-tree"><div class="fl-root"><svg class="fl-dia" viewBox="0 0 28 28" aria-hidden="true"><path d="M14 2l12 12-12 12L2 14z"/><text x="14" y="18.5" text-anchor="middle">?</text></svg><b>' + esc(S.q) + '</b></div><div class="fl-br">' + S.b.map(function (b, i) {
       return '<div class="fl-bc"><div class="fl-bh"><span class="fl-bic">' + atFlIcon(S.ic[i]) + '</span><div><small>Route ' + (i + 1) + '</small><b>' + esc(b.t) + '</b></div></div><p class="fl-bd2">' + esc(b.d) + '</p><div class="fl-lvs">' + b.l.map(function (l, li) {
         return '<button type="button" class="fl-leaf" data-fls="' + i + ':' + li + '"><b>' + esc(l.o) + '</b><small>' + esc(l.ex) + '</small></button>';
@@ -689,17 +703,18 @@ document.addEventListener('click', function (e) {
   if (o) {
     var ix = o.getAttribute('data-flo').split(':'), st = F.stages[+ix[0]], op = st.opts[+ix[1]];
     var rs = op.r ? '<p class="tm-rs"><span class="tm-rsk">Styles that choose it</span>' + op.r.split('').map(function (k) { var rr = F.routes.filter(function (x) { return x.k === k; })[0]; return '<span class="tm-st">' + esc(rr ? rr.t : '') + '</span>'; }).join('') + '</p>' : '';
-    var see = op.x ? (op.x.t === 'topic' ? '<button type="button" class="tm-see" data-termgo="' + esc(op.x.id) + '"><span>Leaves this map</span><b>' + esc((atTopic(op.x.id) || {}).t || '') + '</b></button>' : '<button type="button" class="tm-see" data-flx="' + esc(op.x.id) + '"><span>Leaves this map</span><b>Exhibit 4: Three ways to keep sweetness</b></button>') :
+    var see = op.x ? (op.x.t === 'topic' ? '<button type="button" class="tm-see" data-termgo="' + esc(op.x.id) + '"><span>Leaves this map</span><b>' + esc((atTopic(op.x.id) || {}).t || '') + '</b></button>' : (op.x.t === 'flow' ? '<button type="button" class="tm-see" data-flgo="' + esc(op.x.id) + '"><span>Continues on another map</span><b>' + esc((atFlow(op.x.id) || {}).t || '') + '</b></button>' : '<button type="button" class="tm-see" data-flx="' + esc(op.x.id) + '"><span>Continues below</span><b>Exhibit 4: ' + esc(F.tree ? F.tree.t : '') + '</b></button>')) :
       (st.tp[0] && atTopic(st.tp[0]) ? '<button type="button" class="tm-see" data-termgo="' + esc(st.tp[0]) + '"><span>Read more</span><b>' + esc(atTopic(st.tp[0]).t) + '</b></button>' : '');
     atFlSheet('Stage ' + (+ix[0] + 1) + ' · ' + st.t, op.o, '<p class="tm-l"><span>When</span>' + esc(op.u) + '</p><p class="tm-l"><span>Effect</span>' + esc(op.fx) + '</p>' + rs, see); return;
   }
   var lf = e.target.closest('[data-fls]');
   if (lf) {
-    var jx = lf.getAttribute('data-fls').split(':'), br = F.sweet.b[+jx[0]], l = br.l[+jx[1]];
-    atFlSheet('Sweetness · ' + br.t, l.o, '<p class="tm-l"><span>How</span>' + esc(l.fx) + '</p><p class="tm-l"><span>e.g.</span>' + esc(l.ex) + '</p>', l.tp && atTopic(l.tp) ? '<button type="button" class="tm-see" data-termgo="' + esc(l.tp) + '"><span>Read more</span><b>' + esc(atTopic(l.tp).t) + '</b></button>' : ''); return;
+    var jx = lf.getAttribute('data-fls').split(':'), br = F.tree.b[+jx[0]], l = br.l[+jx[1]];
+    atFlSheet(br.t, l.o, '<p class="tm-l"><span>How</span>' + esc(l.fx) + '</p><p class="tm-l"><span>e.g.</span>' + esc(l.ex) + '</p>', l.tp && atTopic(l.tp) ? '<button type="button" class="tm-see" data-termgo="' + esc(l.tp) + '"><span>Read more</span><b>' + esc(atTopic(l.tp).t) + '</b></button>' : ''); return;
   }
 });
 document.addEventListener('click', function (e) {
+  var gf = e.target.closest('[data-flgo]'); if (gf) { sheet('termSheet', false); AT_FLR = ''; atGo({ t: 'flow', id: gf.getAttribute('data-flgo') }); window.scrollTo(0, 0); return; }
   var x = e.target.closest('[data-flx]'); if (!x) return; if ($('termSheet').classList.contains('show')) sheet('termSheet', false);
   setTimeout(function () { var t = document.getElementById('fl-ex4'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80);
 });
@@ -825,4 +840,4 @@ document.addEventListener('click', function (e) {
   if (window.sheet) sheet('cardSheet', false);
   if (!AT.stack.length) atLoad(); AT.stack = [{ t: 'home' }, p]; atSave(); setView('atlas');
 });
-/*build*/(window.__V = window.__V || {})['atlas'] = 'v5.4';
+/*build*/(window.__V = window.__V || {})['atlas'] = 'v5.5';
