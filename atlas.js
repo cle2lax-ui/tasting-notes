@@ -541,8 +541,8 @@ function atGrapeHTML(k) {
 }
 function atMakingHTML() {
   var groups = {}, order = []; (window.ATLAS_MAKING || []).forEach(function (m) { if (!groups[m.g]) { groups[m.g] = []; order.push(m.g); } groups[m.g].push(m); });
-  var fl = Object.keys(window.ATLAS_FLOWS || {}).map(function (k) { var F = ATLAS_FLOWS[k]; return atLink({ t: 'flow', id: k }, atGlass(k) + '<b>' + esc(F.t) + '</b><small>' + F.stages.length + ' stages · ' + F.routes.length + ' styles</small>', 'mk-tile'); }).join('');
-  return (fl ? '<section class="mk-craft"><p class="mk-k">How Wine is Made</p><h3 class="mk-h">The Winemaker’s Craft</h3><p class="mk-l">Interactive process maps: every stage, every decision and the styles each choice creates.</p><div class="mk-tiles">' + fl + '</div></section><h3 class="at-h">Topics</h3>' : '') + order.map(function (g) { return '<h3 class="at-h">' + esc(g) + '</h3><div class="at-list">' + groups[g].map(function (m) { return atRowBtn({ t: 'topic', id: m.id }, m.t, m.sum); }).join('') + '</div>'; }).join('');
+  var fl = Object.keys(window.ATLAS_FLOWS || {}).map(function (k) { var F = ATLAS_FLOWS[k]; return atLink({ t: 'flow', id: k }, atGlass(k) + '<span><b>' + esc(F.t.replace(/ wines$/, '')) + '</b><small>' + F.stages.length + ' stages</small></span>', 'mk-tile'); }).join('');
+  return (fl ? '<section class="mk-craft"><p class="mk-k">How Wine is Made</p><h3 class="mk-h">The Winemaker’s Craft</h3><p class="mk-l">Process maps of every stage, decision and style.</p><div class="mk-tiles">' + fl + '</div></section><h3 class="at-h">Topics</h3>' : '') + order.map(function (g) { return '<h3 class="at-h">' + esc(g) + '</h3><div class="at-list">' + groups[g].map(function (m) { return atRowBtn({ t: 'topic', id: m.id }, m.t, m.sum); }).join('') + '</div>'; }).join('');
 }
 function atTopicHTML(id) {
   var m = atTopic(id); if (!m) return '<p class="at-lede">Not found.</p>';
@@ -599,9 +599,10 @@ function atMBack(p) {                                      // topics that name t
 /* v5.5 a wine glass per process map, filled with that wine's color */
 function atGlass(k) {
   var c = { white: '#E6CF7E', red: '#7A1730', rose: '#EE9EA8', sparkling: '#E9D37A', fortified: '#9A4A1C' }[k] || '#ccc';
-  if (k === 'sparkling') return '<svg class="mk-g" viewBox="0 0 48 64" aria-hidden="true"><path d="M17 4h14l-2 26a5 5 0 0 1-10 0z" class="g-o"/><path d="M17.9 14h12.2l-1.2 15.6a4.9 4.9 0 0 1-9.8 0z" fill="' + c + '"/><circle cx="22" cy="20" r="1.1" class="g-b"/><circle cx="25.5" cy="24" r=".9" class="g-b"/><circle cx="23.5" cy="27" r=".8" class="g-b"/><circle cx="26" cy="17.5" r=".8" class="g-b"/><path d="M24 35v20M16 58h16" class="g-o"/></svg>';
-  if (k === 'fortified') return '<svg class="mk-g" viewBox="0 0 48 64" aria-hidden="true"><path d="M14 14h20c0 9-3 17-10 17s-10-8-10-17z" class="g-o"/><path d="M15 19h18c-.6 6-3.5 10.5-9 10.5S15.6 25 15 19z" fill="' + c + '"/><path d="M24 31v22M16 56h16" class="g-o"/></svg>';
-  return '<svg class="mk-g" viewBox="0 0 48 64" aria-hidden="true"><path d="M12 6h24c1 14-2 26-12 26S11 20 12 6z" class="g-o"/><path d="M12.6 17h22.8c-.4 8-3.8 14-11.4 14s-11-6-11.4-14z" fill="' + c + '"/><path d="M24 32v21M15 56h18" class="g-o"/></svg>';
+  if (k === 'sparkling') return '<svg class="mk-g sp" viewBox="0 0 48 64" aria-hidden="true"><path d="M17 4h14l-2 26a5 5 0 0 1-10 0z" class="g-o"/><path d="M17.9 14h12.2l-1.2 15.6a4.9 4.9 0 0 1-9.8 0z" fill="' + c + '"/><circle cx="22" cy="20" r="1.1" class="g-b"/><circle cx="25.5" cy="24" r=".9" class="g-b"/><circle cx="23.5" cy="27" r=".8" class="g-b"/><circle cx="26" cy="17.5" r=".8" class="g-b"/><path d="M24 35v20M16 58h16" class="g-o"/></svg>';
+  if (k === 'fortified') return '<svg class="mk-g ft" viewBox="0 0 48 64" aria-hidden="true"><path d="M14 14h20c0 9-3 17-10 17s-10-8-10-17z" class="g-o"/><path d="M15 19h18c-.6 6-3.5 10.5-9 10.5S15.6 25 15 19z" fill="' + c + '"/><path d="M24 31v22M16 56h16" class="g-o"/></svg>';
+  var bowl = 'M200 80 L312 80 C318 106 328 170 326 222 C325 256 304 276 276 282 C266 284 260 287 258 294 L254 294 C252 287 246 284 236 282 C208 276 187 256 186 222 C184 170 194 106 200 80 Z';   // the app icon's glass
+  return '<svg class="mk-g" viewBox="160 70 192 370" aria-hidden="true"><defs><clipPath id="mkc-' + k + '"><path d="' + bowl + '"/></clipPath></defs><rect x="150" y="200" width="212" height="100" fill="' + c + '" clip-path="url(#mkc-' + k + ')"/><path d="' + bowl + '" class="g-o"/><path d="M256 292V418" class="g-o"/><ellipse cx="256" cy="421" rx="60" ry="7" class="g-f"/></svg>';
 }
 /* v5.5 process maps: graphical, consulting-style exhibits per wine type (process flow with decision points, route profiles, route map, decision tree) */
 function atFlow(id) { return (window.ATLAS_FLOWS || {})[id] || null; }
@@ -840,4 +841,4 @@ document.addEventListener('click', function (e) {
   if (window.sheet) sheet('cardSheet', false);
   if (!AT.stack.length) atLoad(); AT.stack = [{ t: 'home' }, p]; atSave(); setView('atlas');
 });
-/*build*/(window.__V = window.__V || {})['atlas'] = 'v5.5';
+/*build*/(window.__V = window.__V || {})['atlas'] = 'v5.6';
