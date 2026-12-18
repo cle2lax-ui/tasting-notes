@@ -567,7 +567,7 @@ function atTermOpen(t, from) {
 }
 document.addEventListener('click', function (e) {
   var c = e.target.closest('[data-term]'); if (c) { atTermOpen(c.getAttribute('data-term'), c.getAttribute('data-tid')); return; }
-  var g = e.target.closest('[data-termgo]'); if (g) { sheet('termSheet', false); atGo({ t: 'topic', id: g.getAttribute('data-termgo') }); return; }
+  var g = e.target.closest('[data-termgo]'); if (g) { sheet('termSheet', false); if ($('stageSheet')) sheet('stageSheet', false); atGo({ t: 'topic', id: g.getAttribute('data-termgo') }); return; }
   if (e.target.closest('#tmClose')) sheet('termSheet', false);
 });
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('termSheet') && $('termSheet').classList.contains('show')) sheet('termSheet', false); });
@@ -643,71 +643,87 @@ function atFlTerm(t) { return atTermDef(t) ? '<button type="button" class="at-ch
 function atFlSheet(k, title, body, see) {                     // the key-term sheet, reused for option details
   $('tmK').textContent = k; $('tmTitle').textContent = title; $('tmD').innerHTML = body; $('tmSee').innerHTML = see || ''; sheet('termSheet');
 }
+function atFlPick(F, s) {                                     // the picked style's choice(s) at a stage
+  if (!AT_FLR) return null;
+  return s.opts.filter(function (o) { return o.r.indexOf(AT_FLR) >= 0; }).map(function (o) { return o.o; });
+}
 function atFlowHTML(id) {
   var F = atFlow(id); if (!F) return '<p class="at-lede">Not found.</p>';
-  if (AT_FLR && !F.routes.some(function (r) { return r.k === AT_FLR; })) AT_FLR = '';
   if (AT.flid !== id) { AT_FLR = ''; AT.flid = id; }
-  var R = F.routes, nOpt = 0; F.stages.forEach(function (s) { nOpt += s.opts.length; });
-  var rb = function (k, on) { return '<span class="fl-rb' + (on ? ' on' : '') + '">' + k + '</span>'; };
-  var trace = '<div class="fl-trace"><span class="fl-tl">Trace a style</span><div class="fl-seg">' +
-    '<button type="button" data-flr="" class="' + (AT_FLR ? '' : 'on') + '">All</button>' + R.map(function (r) { return '<button type="button" data-flr="' + r.k + '" class="' + (AT_FLR === r.k ? 'on' : '') + '">' + esc(r.sh || r.t) + '</button>'; }).join('') + '</div>' +
-    '<p class="fl-tn">' + (AT_FLR ? R.filter(function (r) { return r.k === AT_FLR; }).map(function (r) { return '<b>' + esc(r.t) + '</b> · e.g. ' + esc(r.ex); })[0] : 'Pick a style to light up its path through every stage. Tap any option for detail.') + '</p></div>';
-  var chev = '<ol class="fl-chev">' + F.phases.map(function (ph) { var n = F.stages.filter(function (s) { return s.p === ph.k; }).length; return '<li><b>' + ph.k + '</b><span>' + esc(ph.s) + '</span><small>' + n + '</small></li>'; }).join('') + '</ol>';
-  var no = 0, flow = F.phases.map(function (ph) {
-    var st = F.stages.filter(function (s) { return s.p === ph.k; }); if (!st.length) return '';
-    return '<div class="fl-ph"><div class="fl-phh"><span class="fl-phk">' + ph.k + '</span><h4>' + esc(ph.t) + '</h4></div>' + st.map(function (s) {
-      var si = F.stages.indexOf(s); no++;
-      var n = s.opts.length, cols = n <= 3 ? n : n === 4 ? 2 : 3;
-      var opts = s.opts.map(function (o, oi) {
-        var on = AT_FLR && o.r.indexOf(AT_FLR) >= 0;
-        return '<button type="button" class="fl-pill' + (o.x ? ' ox' : '') + (on ? ' lit' : '') + (AT_FLR && !on ? ' dim' : '') + '" data-flo="' + si + ':' + oi + '"><b>' + esc(o.o) + (o.x ? ' <i class="fl-arr">↗</i>' : '') + '<small>' + esc(o.u) + '</small></b></button>';
+  if (AT_FLR && !F.routes.some(function (r) { return r.k === AT_FLR; })) AT_FLR = '';
+  var R = F.routes, cur = R.filter(function (r) { return r.k === AT_FLR; })[0] || null, nOpt = 0; F.stages.forEach(function (s) { nOpt += s.opts.length; });
+  var pick = '<div class="fl-trace"><span class="fl-tl">Follow a style</span><div class="fl-seg">' +
+    '<button type="button" data-flr="" class="' + (AT_FLR ? '' : 'on') + '">All options</button>' + R.map(function (r) { return '<button type="button" data-flr="' + r.k + '" class="' + (AT_FLR === r.k ? 'on' : '') + '">' + esc(r.sh || r.t) + '</button>'; }).join('') + '</div>' +
+    '<p class="fl-tn">' + (cur ? '<b>' + esc(cur.t) + '</b> · e.g. ' + esc(cur.ex) : 'Tap any step to see its options. Pick a style to see the choice it makes at each step.') + '</p></div>';
+  // Exhibit 1: the process flow, one tappable box per step
+  var n = 0, flow = '<div class="fc-term">' + (cur ? '<b>' + esc(cur.t) + '</b><small>e.g. ' + esc(cur.ex) + '</small>' : '<b>' + esc(F.start || 'Grapes') + '</b>') + '</div>' +
+    F.phases.map(function (ph) {
+      var st = F.stages.filter(function (s) { return s.p === ph.k; }); if (!st.length) return '';
+      return '<div class="fc-ph"><span class="fl-phk">' + ph.k + '</span>' + esc(ph.t) + '</div>' + st.map(function (s) {
+        var si = F.stages.indexOf(s); n++;
+        var ch = atFlPick(F, s), rv = cur && s.rv && s.rv[cur.k], na = ch && !ch.length && !rv;
+        var val = !cur ? '<em>' + esc(s.q) + '</em>' : na ? '<b class="na">Varies by producer</b>' : '<b>' + (ch.length ? ch.map(esc).join('<i class="fc-dot"> · </i>') : esc(rv)) + '</b>';
+        var ex = s.opts.some(function (o) { return o.x; }) ? '<span class="fc-x" title="Leads to another map">↗</span>' : '';
+        return '<i class="fc-ar" aria-hidden="true"></i><button type="button" class="fc-step' + (na ? ' na' : '') + '" data-fls2="' + si + '"><span class="fc-ico">' + atFlIcon(s.ic) + '<span class="fc-n">' + n + '</span></span><span class="fc-tx"><small>' + esc(s.t) + '</small>' + val + '</span><span class="fc-more">' + s.opts.length + ex + '<i>›</i></span></button>';
       }).join('');
-      var see = s.tp.map(function (t) { var m = atTopic(t); return m ? atLink({ t: 'topic', id: t }, esc(m.t) + ' ›', 'fl-tl2') : ''; }).join('<i>·</i>');
-      return '<section class="fl-st"><div class="fl-node"><span class="fl-icn">' + atFlIcon(s.ic) + '</span><span class="fl-no">' + no + '</span></div><div class="fl-bd">' +
-        '<h5>' + esc(s.t) + '</h5><p class="fl-d">' + esc(s.d) + '</p>' +
-        '<div class="fl-dec"><svg class="fl-dia" viewBox="0 0 28 28" aria-hidden="true"><path d="M14 2l12 12-12 12L2 14z"/><text x="14" y="18.5" text-anchor="middle">?</text></svg><b>' + esc(s.q) + '</b></div>' +
-        '<div class="fl-bus c' + cols + '">' + opts + '</div>' +
-        ((see || s.tm.length) ? '<div class="fl-ft">' + (see ? '<p class="fl-see"><span>See</span>' + see + '</p>' : '') + (s.tm.length ? '<div class="fl-kt"><span>Terms</span>' + s.tm.map(atFlTerm).join('') + '</div>' : '') + '</div>' : '') + '</div></section>';
-    }).join('') + '</div>';
-  }).join('');
-  var legend = '<div class="fl-leg"><span>' + atFlIcon('grapes', 'lg-ic') + 'Stage</span><span><svg class="lg-ic" viewBox="0 0 28 28"><path d="M14 2l12 12-12 12L2 14z" class="lg-d"/></svg>Decision</span><span><i class="lg-pill"></i>Option (tap)</span><span><i class="lg-pill lit"></i>Chosen by the picked style</span><span><i class="lg-pill ox"></i>Leaves map</span></div>';
-  var ex1 = '<div class="fl-ex" id="fl-ex1"><p class="fl-exk">Exhibit 1</p><h3 class="fl-ext">' + esc(F.ex1) + '</h3><p class="fl-exs">' + F.stages.length + ' stages · ' + F.stages.length + ' decisions · ' + nOpt + ' options</p>' + chev + trace + legend + '<div class="fl-flow">' + flow + '<div class="fl-endn"><span class="fl-icn">' + atFlIcon('bottle') + '</span><b>Wine for sale</b></div></div></div>';
-  // Exhibit 2: route profiles on rail meters
+    }).join('') + '<i class="fc-ar" aria-hidden="true"></i><div class="fc-term end">' + atFlIcon('bottle', 'fc-ic') + '<b>Finished wine</b></div>';
+  var legend = '<div class="fl-leg"><span><i class="lg-box"></i>Step (tap for options)</span><span class="lg-n">16</span>' + '' + '</div>';
+  var ex1 = '<div class="fl-ex" id="fl-ex1"><p class="fl-exk">Exhibit 1</p><h3 class="fl-ext">' + esc(F.ex1) + '</h3><p class="fl-exs">' + F.stages.length + ' steps · ' + nOpt + ' options. Tap a step for its options, photos and key terms.</p>' + pick +
+    '<div class="fc-chart">' + flow + '</div>' + (cur ? '<p class="fl-note"><b>Note:</b> A dashed box means this style has no single defining choice at that step.</p>' : '') + '</div>';
+  // Exhibit 2: style profiles on rail meters
   var prof = '<div class="fl-prof">' + R.map(function (r, i) {
-    return '<div class="fl-pc' + (AT_FLR === r.k ? ' lit' : '') + (AT_FLR && AT_FLR !== r.k ? ' dim' : '') + '"><div class="fl-pch"><div><b>' + esc(r.t) + '</b><small>' + esc(r.ex) + '</small></div></div>' +
-      F.levers.map(function (l) { return '<div class="fl-lvr"><span>' + esc(l.s) + '</span>' + atRailM(l.v[i]) + '</div>'; }).join('') + '</div>';
+    return '<button type="button" class="fl-pc' + (AT_FLR === r.k ? ' lit' : '') + (AT_FLR && AT_FLR !== r.k ? ' dim' : '') + '" data-flr="' + r.k + '"><div class="fl-pch"><div><b>' + esc(r.t) + '</b><small>' + esc(r.ex) + '</small></div></div>' +
+      F.levers.map(function (l) { return '<div class="fl-lvr"><span>' + esc(l.s) + '</span>' + atRailM(l.v[i]) + '</div>'; }).join('') + '</button>';
   }).join('') + '</div>';
-  var ex2 = '<div class="fl-ex" id="fl-ex2"><p class="fl-exk">Exhibit 2</p><h3 class="fl-ext">What each route puts in the glass</h3><p class="fl-exs">Style profile of the ' + R.length + ' routes, from none to dominant (indicative)</p>' + prof + '</div>';
-  // Exhibit 3: one style at a time as a flowchart, big enough to read on a phone (follows the traced style)
-  var cur = R.filter(function (r) { return r.k === AT_FLR; })[0] || R[0], ci = R.indexOf(cur);
-  var pick = '<div class="fl-seg fc-pick">' + R.map(function (r) { return '<button type="button" data-flr="' + r.k + '" class="' + (r === cur ? 'on' : '') + '">' + esc(r.sh || r.t) + '</button>'; }).join('') + '</div>';
-  var chart = '<div class="fc-term"><b>' + esc(cur.t) + '</b><small>e.g. ' + esc(cur.ex) + '</small></div>' + F.matrix.map(function (m, j) {
-    var v = m.v[ci], na = v === '–';
-    return '<i class="fc-ar" aria-hidden="true"></i><div class="fc-box' + (na ? ' na' : '') + '"><span class="fc-n">' + (j + 1) + '</span><small>' + esc(m.s) + '</small><b>' + (na ? 'Varies by producer' : esc(v)) + '</b></div>';
-  }).join('') + '<i class="fc-ar" aria-hidden="true"></i><div class="fc-term end">' + atFlIcon('bottle', 'fc-ic') + '<b>Finished wine</b></div>';
-  var ex3 = '<div class="fl-ex" id="fl-ex3"><p class="fl-exk">Exhibit 3</p><h3 class="fl-ext">Each style, step by step</h3><p class="fl-exs">The defining choice a style makes at ' + F.matrix.length + ' key decisions. Pick a style.</p>' +
-    pick + '<div class="fc-chart">' + chart + '</div><p class="fl-note"><b>Note:</b> A dashed box means the style has no single defining choice at that step.</p></div>';
-  // Exhibit 4: the sweetness decision tree
-  var S = F.tree, ex4 = S ? '<div class="fl-ex" id="fl-ex4"><p class="fl-exk">Exhibit 4</p><h3 class="fl-ext">' + esc(S.t) + '</h3><p class="fl-exs">' + esc(S.sub || '') + '</p>' +
+  var ex2 = '<div class="fl-ex" id="fl-ex2"><p class="fl-exk">Exhibit 2</p><h3 class="fl-ext">What each style puts in the glass</h3><p class="fl-exs">Style profiles, from none to dominant (indicative). Tap one to follow it through the process.</p>' + prof + '</div>';
+  // Exhibit 3: the decision tree
+  var S = F.tree, ex3 = S ? '<div class="fl-ex" id="fl-ex4"><p class="fl-exk">Exhibit 3</p><h3 class="fl-ext">' + esc(S.t) + '</h3><p class="fl-exs">' + esc(S.sub || '') + '</p>' +
     '<div class="fl-tree"><div class="fl-root"><svg class="fl-dia" viewBox="0 0 28 28" aria-hidden="true"><path d="M14 2l12 12-12 12L2 14z"/><text x="14" y="18.5" text-anchor="middle">?</text></svg><b>' + esc(S.q) + '</b></div><div class="fl-br">' + S.b.map(function (b, i) {
       return '<div class="fl-bc"><div class="fl-bh"><span class="fl-bic">' + atFlIcon(S.ic[i]) + '</span><div><small>Route ' + (i + 1) + '</small><b>' + esc(b.t) + '</b></div></div><p class="fl-bd2">' + esc(b.d) + '</p><div class="fl-lvs">' + b.l.map(function (l, li) {
         return '<button type="button" class="fl-leaf" data-fls="' + i + ':' + li + '"><b>' + esc(l.o) + '</b><small>' + esc(l.ex) + '</small></button>';
       }).join('') + '</div></div>';
     }).join('') + '</div></div></div>' : '';
-  return '<div class="fl" data-flid="' + esc(id) + '"><p class="at-k">' + esc(F.g) + '</p><p class="fl-head">' + esc(F.head) + '</p><p class="at-lede">' + esc(F.lede) + '</p>' + ex1 + ex2 + ex3 + ex4 +
+  return '<div class="fl" data-flid="' + esc(id) + '"><p class="at-k">' + esc(F.g) + '</p><p class="fl-head">' + esc(F.head) + '</p>' + ex1 + ex2 + ex3 +
     '<p class="fl-src"><b>Source:</b> ' + esc(F.src) + '</p></div>';
 }
+/* the step card: everything about one step, in a sheet over the flowchart */
+function atFlStep(F, si) {
+  var s = F.stages[si], ph = F.phases.filter(function (p) { return p.k === s.p; })[0] || {};
+  var photos = []; s.tp.forEach(function (t) { atTopicPhotos(t).forEach(function (p) { if (photos.length < 2 && photos.indexOf(p) < 0) photos.push(p); }); });
+  var opts = s.opts.map(function (o) {
+    var on = AT_FLR && o.r.indexOf(AT_FLR) >= 0;
+    var who = o.r ? '<p class="sc-who">' + o.r.split('').map(function (k) { var rr = F.routes.filter(function (x) { return x.k === k; })[0]; return rr ? '<button type="button" class="tm-st' + (k === AT_FLR ? ' on' : '') + '" data-flr="' + k + '">' + esc(rr.sh || rr.t) + '</button>' : ''; }).join('') + '</p>' : '';
+    var ex = o.x ? (o.x.t === 'topic' ? '<button type="button" class="sc-exit" data-stgo="' + esc(o.x.id) + '">Continues: ' + esc((atTopic(o.x.id) || {}).t || '') + ' ›</button>' :
+      o.x.t === 'flow' ? '<button type="button" class="sc-exit" data-flgo="' + esc(o.x.id) + '">Continues on the ' + esc(((atFlow(o.x.id) || {}).t || '').toLowerCase()) + ' map ›</button>' :
+      '<button type="button" class="sc-exit" data-flx="' + esc(o.x.id) + '">Continues: ' + esc(F.tree ? F.tree.t : '') + ' ›</button>') : '';
+    return '<div class="sc-opt' + (on ? ' lit' : '') + (o.x ? ' ox' : '') + '"><b>' + esc(o.o) + '</b><p><span>When</span>' + esc(o.u) + '</p><p><span>Effect</span>' + esc(o.fx) + '</p>' + who + ex + '</div>';
+  }).join('');
+  var see = s.tp.map(function (t) { var m = atTopic(t); return m ? '<button type="button" class="fl-tl2" data-stgo="' + esc(t) + '">' + esc(m.t) + ' ›</button>' : ''; }).join('<i>·</i>');
+  var terms = s.tm.map(atFlTerm).join('');
+  var nav = '<div class="sc-nav">' + (si > 0 ? '<button type="button" data-fls2="' + (si - 1) + '">‹ ' + esc(F.stages[si - 1].t) + '</button>' : '<span></span>') + (si < F.stages.length - 1 ? '<button type="button" data-fls2="' + (si + 1) + '">' + esc(F.stages[si + 1].t) + ' ›</button>' : '<span></span>') + '</div>';
+  $('scK').textContent = 'Step ' + (si + 1) + ' of ' + F.stages.length + ' · ' + (ph.t || '');
+  $('scTitle').textContent = s.t;
+  $('scBody').innerHTML = '<div class="sc-top">' + '<span class="sc-ic">' + atFlIcon(s.ic) + '</span><p class="sc-d">' + esc(s.d) + '</p></div>' +
+    (photos.length ? '<div class="sc-ph' + (photos.length > 1 ? ' n2' : '') + '">' + photos.map(atPhotoHTML).join('') + '</div>' : '') +
+    '<div class="fl-dec"><svg class="fl-dia" viewBox="0 0 28 28" aria-hidden="true"><path d="M14 2l12 12-12 12L2 14z"/><text x="14" y="18.5" text-anchor="middle">?</text></svg><b>' + esc(s.q) + '</b></div>' +
+    (AT_FLR && s.rv && s.rv[AT_FLR] ? '<p class="sc-this"><span>' + esc((F.routes.filter(function (x) { return x.k === AT_FLR; })[0] || {}).t || '') + '</span>' + esc(s.rv[AT_FLR]) + '</p>' : '') +
+    '<div class="sc-opts">' + opts + '</div>' +
+    ((see || terms) ? '<div class="fl-ft">' + (see ? '<p class="fl-see"><span>See</span>' + see + '</p>' : '') + (terms ? '<div class="fl-kt"><span>Terms</span>' + terms + '</div>' : '') + '</div>' : '') + nav;
+  $('stageSheet').setAttribute('data-flid', F.id); $('stageSheet').setAttribute('data-si', si);
+  if (!$('stageSheet').classList.contains('show')) sheet('stageSheet'); else $('stageSheet').querySelector('.panel').scrollTop = 0;
+}
 document.addEventListener('click', function (e) {
-  var r = e.target.closest('[data-flr]'); if (r) { AT_FLR = r.getAttribute('data-flr'); var y = window.scrollY; atRender(); window.scrollTo(0, y); return; }
-  var fl = e.target.closest('.fl'), F = fl ? atFlow(fl.getAttribute('data-flid')) : null; if (!F) return;
-  var o = e.target.closest('[data-flo]');
-  if (o) {
-    var ix = o.getAttribute('data-flo').split(':'), st = F.stages[+ix[0]], op = st.opts[+ix[1]];
-    var rs = op.r ? '<p class="tm-rs"><span class="tm-rsk">Styles that choose it</span>' + op.r.split('').map(function (k) { var rr = F.routes.filter(function (x) { return x.k === k; })[0]; return '<span class="tm-st">' + esc(rr ? rr.t : '') + '</span>'; }).join('') + '</p>' : '';
-    var see = op.x ? (op.x.t === 'topic' ? '<button type="button" class="tm-see" data-termgo="' + esc(op.x.id) + '"><span>Leaves this map</span><b>' + esc((atTopic(op.x.id) || {}).t || '') + '</b></button>' : (op.x.t === 'flow' ? '<button type="button" class="tm-see" data-flgo="' + esc(op.x.id) + '"><span>Continues on another map</span><b>' + esc((atFlow(op.x.id) || {}).t || '') + '</b></button>' : '<button type="button" class="tm-see" data-flx="' + esc(op.x.id) + '"><span>Continues below</span><b>Exhibit 4: ' + esc(F.tree ? F.tree.t : '') + '</b></button>')) :
-      (st.tp[0] && atTopic(st.tp[0]) ? '<button type="button" class="tm-see" data-termgo="' + esc(st.tp[0]) + '"><span>Read more</span><b>' + esc(atTopic(st.tp[0]).t) + '</b></button>' : '');
-    atFlSheet('Stage ' + (+ix[0] + 1) + ' · ' + st.t, op.o, '<p class="tm-l"><span>When</span>' + esc(op.u) + '</p><p class="tm-l"><span>Effect</span>' + esc(op.fx) + '</p>' + rs, see); return;
+  var r = e.target.closest('[data-flr]');
+  if (r) {
+    AT_FLR = r.getAttribute('data-flr'); var inSheet = !!r.closest('#stageSheet'), y = window.scrollY; atRender(); window.scrollTo(0, y);
+    if (inSheet) { var sh = $('stageSheet'); atFlStep(atFlow(sh.getAttribute('data-flid')), +sh.getAttribute('data-si')); }
+    else if (r.classList.contains('fl-pc')) { var t1 = document.getElementById('fl-ex1'); if (t1) t1.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    return;
   }
+  var st = e.target.closest('[data-fls2]');
+  if (st) { var host = st.closest('.fl') || $('stageSheet'), F2 = atFlow(host.getAttribute('data-flid')); if (F2) atFlStep(F2, +st.getAttribute('data-fls2')); return; }
+  var g = e.target.closest('[data-stgo]'); if (g) { sheet('termSheet', false); sheet('stageSheet', false); atGo({ t: 'topic', id: g.getAttribute('data-stgo') }); return; }
+  var fl = e.target.closest('.fl'), F = fl ? atFlow(fl.getAttribute('data-flid')) : null; if (!F) return;
   var lf = e.target.closest('[data-fls]');
   if (lf) {
     var jx = lf.getAttribute('data-fls').split(':'), br = F.tree.b[+jx[0]], l = br.l[+jx[1]];
@@ -715,10 +731,12 @@ document.addEventListener('click', function (e) {
   }
 });
 document.addEventListener('click', function (e) {
-  var gf = e.target.closest('[data-flgo]'); if (gf) { sheet('termSheet', false); AT_FLR = ''; atGo({ t: 'flow', id: gf.getAttribute('data-flgo') }); window.scrollTo(0, 0); return; }
-  var x = e.target.closest('[data-flx]'); if (!x) return; if ($('termSheet').classList.contains('show')) sheet('termSheet', false);
+  var gf = e.target.closest('[data-flgo]'); if (gf) { sheet('termSheet', false); sheet('stageSheet', false); AT_FLR = ''; atGo({ t: 'flow', id: gf.getAttribute('data-flgo') }); window.scrollTo(0, 0); return; }
+  var x = e.target.closest('[data-flx]'); if (!x) return; sheet('termSheet', false); sheet('stageSheet', false);
   setTimeout(function () { var t = document.getElementById('fl-ex4'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80);
 });
+document.addEventListener('click', function (e) { if (e.target.closest('#scClose')) sheet('stageSheet', false); });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('stageSheet') && $('stageSheet').classList.contains('show') && !$('termSheet').classList.contains('show')) sheet('stageSheet', false); });
 
 function atSearchHTML(q) {
   var res = atSearch(q), lab = { country: 'Country', region: 'Region', app: 'Appellation', grape: 'Grape', topic: 'Winemaking' };
@@ -841,4 +859,4 @@ document.addEventListener('click', function (e) {
   if (window.sheet) sheet('cardSheet', false);
   if (!AT.stack.length) atLoad(); AT.stack = [{ t: 'home' }, p]; atSave(); setView('atlas');
 });
-/*build*/(window.__V = window.__V || {})['atlas'] = 'v5.6';
+/*build*/(window.__V = window.__V || {})['atlas'] = 'v5.7';

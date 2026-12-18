@@ -1697,8 +1697,52 @@ body[data-view="atlas"] #atView{display:block}
 .tm-l{margin:8px 0 0;font-size:15.5px;line-height:1.5;color:var(--ink)}.tm-l span{display:block;font:700 10.5px/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
 .tm-rs{margin:14px 0 0;display:flex;flex-wrap:wrap;gap:6px}.tm-rsk{flex-basis:100%;font:700 10.5px/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}.tm-st{font:600 13px/1 var(--sans);padding:6px 10px;border-radius:14px;background:var(--sig-tint);color:var(--sig)}
 @media (min-width:700px){.fl-ex{padding:24px 26px 26px}.fl-ext{font-size:23px}.fl-head{font-size:26px}.fl-mapw{margin:0 -22px;padding:0 22px 4px}.fl-head{font-size:24px}}
-@media (max-width:600px){.fl-ex{padding:16px 12px 18px;margin:18px -4px}.fl-st{grid-template-columns:40px 1fr;gap:0 10px}.fl-st::before{left:19px}.fl-icn{width:40px;height:40px}.fl-icn .fl-ic{width:22px;height:22px}.fl-no{top:2px;left:-6px}
+@media (max-width:600px){.fl-head{font-size:19px}.fl-ex{padding:16px 12px 18px;margin:18px -4px}.fl-st{grid-template-columns:40px 1fr;gap:0 10px}.fl-st::before{left:19px}.fl-icn{width:40px;height:40px}.fl-icn .fl-ic{width:22px;height:22px}.fl-no{top:2px;left:-6px}
  .fl-bus{margin-left:0;padding-left:14px}.fl-bus>.fl-pill::before{left:-15px;width:13px}.fl-dec{margin-left:-2px}.fl-lvr{grid-template-columns:118px 1fr}}
+/* v5.7 process flow as navigation, and the step card */
+.fc-chart{max-width:640px;margin:0 auto;display:flex;flex-direction:column;align-items:stretch}
+.fc-ph{display:flex;align-items:center;gap:10px;margin:18px 0 0;font:700 12.5px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
+.fc-ph::after{content:"";flex:1;height:1px;background:var(--line-2)}
+.fc-ph+.fc-ar{height:14px}
+.fc-step{display:grid;grid-template-columns:48px 1fr auto;align-items:center;gap:12px;width:100%;text-align:left;border:2px solid var(--ink-2);border-radius:4px;background:var(--card);padding:10px 12px 10px 10px;cursor:pointer;font:inherit;color:var(--ink);transition:background .15s,border-color .15s}
+.fc-step:hover{background:var(--sig-tint);border-color:var(--sig)}
+.fc-step.na{border-style:dashed;border-color:var(--faint)}
+.fc-ico{position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:2px solid var(--fl-ac);color:var(--fl-ac)}
+.fc-ico .fl-ic{width:24px;height:24px}
+.fc-ico .fc-n{position:absolute;top:-6px;left:-6px;min-width:19px;height:19px;border-radius:10px;background:var(--fl-ac);color:var(--on-sig);font:700 10.5px/19px var(--sans);text-align:center;padding:0 3px}
+.fc-tx{min-width:0}
+.fc-tx small{display:block;font:700 12px/1.2 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+.fc-tx b{display:block;font:600 16px/1.35 var(--sans);color:var(--ink)}.fc-tx b.na{font-weight:500;color:var(--muted)}
+.fc-tx em{display:block;font:600 16px/1.35 var(--sans);font-style:normal;color:var(--fl-dec)}
+.fc-dot{font-style:normal;color:var(--faint)}
+.fc-more{display:flex;align-items:center;gap:6px;font:700 12.5px/1 var(--sans);color:var(--muted)}
+.fc-more i{font-style:normal;font-size:22px;color:var(--fl-ac)}.fc-x{color:var(--fl-ac);font-size:14px}
+.fl-pc{display:block;width:100%;text-align:left;background:var(--card);cursor:pointer;font:inherit;color:inherit}
+#stageSheet{--fl-ac:var(--sig);--fl-dec:var(--gold-ink);--fl-g:color-mix(in srgb,var(--ink) 5%,var(--card))}
+.sc-panel{max-width:760px}
+.sc-k{margin:0 0 4px;font:700 12px/1.2 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+#stageSheet .ph{align-items:flex-start}
+.sc-top{display:flex;gap:12px;align-items:flex-start;margin:6px 0 12px}
+.sc-ic{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;border:2px solid var(--sig);color:var(--sig)}.sc-ic .fl-ic{width:26px;height:26px}
+.sc-d{margin:0;font-size:16px;line-height:1.5;color:var(--ink)}
+.sc-ph{display:grid;gap:8px;margin:0 0 14px}.sc-ph.n2{grid-template-columns:1fr 1fr}
+.sc-ph .at-photo{margin:0}.sc-ph .at-photo img{width:100%;height:200px;object-fit:cover;border-radius:8px}
+.sc-ph.n2 .at-photo img{height:150px}
+@media (max-width:520px){.sc-ph.n2{grid-template-columns:1fr}.sc-ph.n2 .at-photo img{height:170px}}
+.sc-this{margin:10px 0 0;padding:10px 12px;border-radius:8px;background:var(--sig-tint);font-size:15px;line-height:1.45;color:var(--ink)}.sc-this span{display:block;font:700 11px/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--sig);margin-bottom:4px}
+.sc-opts{display:grid;gap:10px;margin-top:10px}
+@media (min-width:700px){.sc-opts{grid-template-columns:1fr 1fr}}
+.sc-opt{border:1.5px solid var(--line-2);border-top:4px solid var(--sig);border-radius:8px;padding:11px 13px 12px;background:var(--card)}
+.sc-opt.ox{border-style:dashed;border-top-style:solid}
+.sc-opt.lit{background:var(--sig-tint);border-color:var(--sig)}
+.sc-opt>b{display:block;font:700 16.5px/1.3 var(--sans);color:var(--ink)}
+.sc-opt p{margin:7px 0 0;font-size:15px;line-height:1.45;color:var(--ink-2)}
+.sc-opt p span{display:block;font:700 11px/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+.sc-opt p.sc-who{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.sc-who .tm-st{border:0;cursor:pointer}.sc-who .tm-st.on{background:var(--sig);color:var(--on-sig)}
+.sc-exit{display:block;margin-top:10px;background:none;border:0;padding:0;font:700 14.5px/1.3 var(--sans);color:var(--sig);cursor:pointer;text-align:left}
+.sc-nav{display:flex;justify-content:space-between;gap:10px;margin-top:18px;padding-top:12px;border-top:1px solid var(--line)}
+.sc-nav button{background:none;border:0;padding:6px 0;font:700 14.5px/1.3 var(--sans);color:var(--sig);cursor:pointer;max-width:48%;text-align:left}.sc-nav button:last-child{text-align:right}
 #termSheet{align-items:center;padding:16px max(16px,env(safe-area-inset-left,0px))}#termSheet .tm-panel{max-width:520px;border-radius:22px;padding-top:14px;padding-bottom:24px;max-height:calc(100% - 32px)}#termSheet .grab{display:none}
 .tm-k{margin:6px 0 0;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
 .sheet .tm-d{margin:10px 0 4px;font-size:17px;line-height:1.5;color:var(--ink)}
@@ -2067,6 +2111,10 @@ button.gl.gl-open i{font-style:normal;font-size:16px}
   <div class="row2"><button class="btn" id="fSelect" type="button">Select Wines</button><button class="btn" id="fPdf" type="button">Share PDF of These Wines</button></div>
 </div></div>
 
+<div class="sheet" id="stageSheet" role="dialog" aria-labelledby="scTitle"><div class="panel sc-panel"><div class="grab" aria-hidden="true"></div>
+  <div class="ph"><div><p class="sc-k" id="scK"></p><h2 id="scTitle"></h2></div><button class="x" type="button" id="scClose">Done</button></div>
+  <div id="scBody"></div>
+</div></div>
 <div class="sheet" id="termSheet" role="dialog" aria-labelledby="tmTitle"><div class="panel tm-panel"><div class="grab" aria-hidden="true"></div>
   <div class="ph"><h2 id="tmTitle"></h2><button class="x" type="button" id="tmClose">Done</button></div>
   <p class="tm-k" id="tmK"></p><div class="tm-d" id="tmD"></div><div id="tmSee"></div>
@@ -2129,7 +2177,7 @@ button.gl.gl-open i{font-style:normal;font-size:16px}
     <h3 class="eyebrow">Appearance</h3>
     <div class="thrRow"><span>Light or Dark</span><div class="seg" id="themeSeg"><button type="button" class="opt" data-t="auto">Automatic</button><button type="button" class="opt" data-t="light">Light</button><button type="button" class="opt" data-t="dark">Dark</button></div></div><p class="about" style="margin:8px 2px 0">Automatic follows your iPhone, iPad or computer setting.</p>
   </section>
-  <p class="about" style="margin:18px 4px 0">Tasting Notes v5.6. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
+  <p class="about" style="margin:18px 4px 0">Tasting Notes v5.7. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
 </div></div>
 
 <div class="welcome" id="welcome" role="dialog" aria-labelledby="wTitle"><div class="wc">
@@ -2165,19 +2213,19 @@ button.gl.gl-open i{font-style:normal;font-size:16px}
 <div class="toast" id="toast"></div>
 <datalist id="dl-event"></datalist><datalist id="dl-grape"></datalist><datalist id="dl-country"></datalist><datalist id="dl-region"></datalist>
 
-<script>var BUILD = 'v5.6';</script>
-<script src="logic.js?v=5.6"></script>
-<script src="store.js?v=5.6"></script>
-<script src="google.js?v=5.6"></script>
-<script src="lexicon.js?v=5.6"></script>
-<script src="d3data.js?v=5.6"></script>
-<script src="app.js?v=5.6"></script>
-<script src="app2.js?v=5.6"></script>
-<script src="dash.js?v=5.6"></script>
-<script src="atlasdata.js?v=5.6"></script>
-<script src="atlas.js?v=5.6"></script>
-<script src="geomap.js?v=5.6"></script>
-<script src="tour.js?v=5.6"></script>
+<script>var BUILD = 'v5.7';</script>
+<script src="logic.js?v=5.7"></script>
+<script src="store.js?v=5.7"></script>
+<script src="google.js?v=5.7"></script>
+<script src="lexicon.js?v=5.7"></script>
+<script src="d3data.js?v=5.7"></script>
+<script src="app.js?v=5.7"></script>
+<script src="app2.js?v=5.7"></script>
+<script src="dash.js?v=5.7"></script>
+<script src="atlasdata.js?v=5.7"></script>
+<script src="atlas.js?v=5.7"></script>
+<script src="geomap.js?v=5.7"></script>
+<script src="tour.js?v=5.7"></script>
 <script>
 function openSettings(){ Sync.preload(); paintGoogle(); paintThemeSeg(); $('settings').classList.add('show'); }
 document.addEventListener('click', function(e){ if (e.target.closest('.opensettings')) { e.preventDefault(); openSettings(); } });
