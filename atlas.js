@@ -107,7 +107,7 @@ function atLoad() { try { var s = JSON.parse(localStorage.getItem(AT_KEY) || 'nu
 function atTitle(p) {
   if (p.t === 'home') return 'Wines of the World: The Field Guide'; if (p.t === 'places') return 'Places'; if (p.t === 'grapes') return 'Wine Grapes'; if (p.t === 'making') return 'Winemaking';
   if (p.t === 'country') return p.c; if (p.t === 'region') return p.r; if (p.t === 'app') { var r = D3G.rows[p.i]; return r ? r[4] : ''; }
-  if (p.t === 'grape') { var g = atGrape(p.k); return g ? g.n : p.k; } if (p.t === 'topic') { var m = atTopic(p.id); return m ? m.t : ''; }
+  if (p.t === 'grape') { var g = atGrape(p.k); return g ? g.n : p.k; } if (p.t === 'topic') { var m = atTopic(p.id); return m ? m.t : ''; } if (p.t === 'flow') { var f = atFlow(p.id); return f ? f.t : ''; }
   if (p.t === 'search') return 'Search'; return '';
 }
 function atTopic(id) { return (window.ATLAS_MAKING || []).filter(function (m) { return m.id === id; })[0] || null; }
@@ -541,7 +541,8 @@ function atGrapeHTML(k) {
 }
 function atMakingHTML() {
   var groups = {}, order = []; (window.ATLAS_MAKING || []).forEach(function (m) { if (!groups[m.g]) { groups[m.g] = []; order.push(m.g); } groups[m.g].push(m); });
-  return order.map(function (g) { return '<h3 class="at-h">' + esc(g) + '</h3><div class="at-list">' + groups[g].map(function (m) { return atRowBtn({ t: 'topic', id: m.id }, m.t, m.sum); }).join('') + '</div>'; }).join('');
+  var fl = Object.keys(window.ATLAS_FLOWS || {}).map(function (k) { var F = ATLAS_FLOWS[k]; return atRowBtn({ t: 'flow', id: k }, F.t, F.stages.length + ' stages · decision points · style routes'); }).join('');
+  return (fl ? '<h3 class="at-h">Process maps</h3><div class="at-list">' + fl + '</div>' : '') + order.map(function (g) { return '<h3 class="at-h">' + esc(g) + '</h3><div class="at-list">' + groups[g].map(function (m) { return atRowBtn({ t: 'topic', id: m.id }, m.t, m.sum); }).join('') + '</div>'; }).join('');
 }
 function atTopicHTML(id) {
   var m = atTopic(id); if (!m) return '<p class="at-lede">Not found.</p>';
@@ -595,6 +596,62 @@ function atMBack(p) {                                      // topics that name t
   if (!ids.length) return '';
   return '<section class="at-sec at-mk"><h3>Winemaking</h3><div class="at-chips">' + ids.map(function (id) { var m = atTopic(id); return m ? atLink({ t: 'topic', id: id }, esc(m.t), 'at-chip n mk') : ''; }).join('') + '</div></section>';
 }
+/* v5.5 process maps: a consulting-style exhibit set per wine type (flowchart with decision points, style-route matrix, decision tree) */
+function atFlow(id) { return (window.ATLAS_FLOWS || {})[id] || null; }
+var AT_FLR = '';                                              // the style route being traced ('' = all)
+function atHB(n) {                                            // Harvey ball, 0–4 quarters
+  var a = n / 4 * 2 * Math.PI, x = 8 + 6.5 * Math.sin(a), y = 8 - 6.5 * Math.cos(a), big = n > 2 ? 1 : 0;
+  var fill = n >= 4 ? '<circle cx="8" cy="8" r="6.5" class="hb-f"/>' : n > 0 ? '<path class="hb-f" d="M8 8V1.5A6.5 6.5 0 0 1 ' + x.toFixed(2) + ' ' + y.toFixed(2) + (big ? '' : '') + 'Z"/>' : '';
+  if (n === 3) fill = '<path class="hb-f" d="M8 8V1.5A6.5 6.5 0 1 1 1.5 8Z"/>';
+  return '<svg class="hb" viewBox="0 0 16 16" role="img" aria-label="' + n + ' of 4"><circle cx="8" cy="8" r="6.5" class="hb-o"/>' + fill + '</svg>';
+}
+function atFlTerm(t) { return atTermDef(t) ? '<button type="button" class="at-chip t def" data-term="' + esc(t) + '" data-tid="">' + esc(t) + '</button>' : ''; }
+function atFlowHTML(id) {
+  var F = atFlow(id); if (!F) return '<p class="at-lede">Not found.</p>';
+  var R = F.routes, nDec = F.stages.length, nOpt = 0; F.stages.forEach(function (s) { nOpt += s.opts.length; });
+  var rb = function (k) { return '<span class="fl-rb">' + k + '</span>'; };
+  var trace = '<div class="fl-trace" role="group" aria-label="Trace a style route"><span class="fl-tl">Trace a route</span><div class="fl-seg">' +
+    '<button type="button" data-flr="" class="' + (AT_FLR ? '' : 'on') + '">All</button>' + R.map(function (r) { return '<button type="button" data-flr="' + r.k + '" class="' + (AT_FLR === r.k ? 'on' : '') + '" title="' + esc(r.t) + '">' + r.k + '</button>'; }).join('') + '</div>' +
+    '<p class="fl-tn">' + (AT_FLR ? R.filter(function (r) { return r.k === AT_FLR; }).map(function (r) { return '<b>' + r.k + ' · ' + esc(r.t) + '</b> ' + esc(r.ex); })[0] : 'Every option is shown. Pick a route to see the choices it makes.') + '</p></div>';
+  var chev = '<ol class="fl-chev">' + F.phases.map(function (ph) { var n = F.stages.filter(function (s) { return s.p === ph.k; }).length; return '<li><b>' + ph.k + '</b><span>' + esc(ph.s) + '</span><small>' + n + ' stage' + (n === 1 ? '' : 's') + '</small></li>'; }).join('') + '</ol>';
+  var no = 0, body = F.phases.map(function (ph) {
+    var st = F.stages.filter(function (s) { return s.p === ph.k; }); if (!st.length) return '';
+    return '<div class="fl-ph"><div class="fl-phh"><span class="fl-phk">' + ph.k + '</span><h4>' + esc(ph.t) + '</h4></div>' + st.map(function (s) {
+      no++;
+      var opts = s.opts.map(function (o) {
+        var cls = 'fl-opt' + (o.x ? ' ox' : '') + (o.r ? '' : ' nr') + o.r.split('').map(function (k) { return ' r' + k; }).join('');
+        var ex = o.x ? (o.x.t === 'topic' ? atLink({ t: 'topic', id: o.x.id }, 'Exit: ' + esc((atTopic(o.x.id) || {}).t || '') + ' ›', 'fl-exit') : '<button type="button" class="at-a fl-exit" data-flx="' + esc(o.x.id) + '">Exit: Exhibit 3 ›</button>') : '';
+        return '<div class="' + cls + '"><b>' + esc(o.o) + '</b><p class="fl-u"><span>When</span>' + esc(o.u) + '</p><p class="fl-fx"><span>Effect</span>' + esc(o.fx) + '</p>' + ex + (o.r ? '<div class="fl-rs">' + o.r.split('').map(rb).join('') + '</div>' : '') + '</div>';
+      }).join('');
+      var foot = (s.tp.length || s.tm.length) ? '<div class="fl-ft">' + (s.tp.length ? '<p class="fl-see"><span>See</span>' + s.tp.map(function (t) { var m = atTopic(t); return m ? atLink({ t: 'topic', id: t }, esc(m.t) + ' ›', 'fl-tl2') : ''; }).join('<i>·</i>') + '</p>' : '') + (s.tm.length ? '<div class="fl-kt"><span>Key terms</span>' + s.tm.map(atFlTerm).join('') + '</div>' : '') + '</div>' : '';
+      return '<section class="fl-st"><div class="fl-rail"><span class="fl-no">' + no + '</span></div><div class="fl-bd">' +
+        '<div class="fl-box"><h5>' + esc(s.t) + '</h5><p>' + esc(s.d) + '</p></div>' +
+        '<div class="fl-dec"><span class="fl-dia" aria-hidden="true"></span><b>' + esc(s.q) + '</b></div>' +
+        '<div class="fl-opts n' + Math.min(s.opts.length, 4) + '">' + opts + '</div>' + foot + '</div></section>';
+    }).join('') + '</div>';
+  }).join('');
+  var legend = '<div class="fl-leg"><span><i class="lg-box"></i>Process stage</span><span><i class="lg-dia"></i>Decision</span><span><i class="lg-opt"></i>Option</span><span>' + rb('A') + 'Route that takes it</span><span><i class="lg-x"></i>Leaves this map</span></div>';
+  var ex1 = '<div class="fl-ex" id="fl-ex1"><p class="fl-exk">Exhibit 1</p><h3 class="fl-ext">' + esc(F.ex1 || 'The process') + '</h3><p class="fl-exs">' + nDec + ' stages, ' + nDec + ' decisions, ' + nOpt + ' options</p>' + trace + chev + legend + '<div class="fl-flow' + (AT_FLR ? ' tr t' + AT_FLR : '') + '">' + body + '<div class="fl-end">Wine for sale</div></div></div>';
+  var th = '<tr><th class="fl-c0"></th>' + R.map(function (r) { return '<th class="' + (AT_FLR === r.k ? 'on' : '') + '">' + rb(r.k) + '<b>' + esc(r.t) + '</b><small>' + esc(r.ex) + '</small></th>'; }).join('') + '</tr>';
+  var lv = F.levers.map(function (l) { return '<tr class="fl-lv"><th class="fl-c0">' + esc(l.s) + '</th>' + l.v.map(function (v, i) { return '<td class="' + (AT_FLR === R[i].k ? 'on' : '') + '">' + atHB(v) + '</td>'; }).join('') + '</tr>'; }).join('');
+  var mx = F.matrix.map(function (m) { return '<tr><th class="fl-c0">' + esc(m.s) + '</th>' + m.v.map(function (v, i) { return '<td class="' + (AT_FLR === R[i].k ? 'on' : '') + (v === '–' ? ' na' : '') + '">' + esc(v) + '</td>'; }).join('') + '</tr>'; }).join('');
+  var ex2 = '<div class="fl-ex" id="fl-ex2"><p class="fl-exk">Exhibit 2</p><h3 class="fl-ext">' + R.length + ' style routes through the process</h3><p class="fl-exs">Defining choices for each route, and what they do to the wine</p>' +
+    '<p class="fl-swipe">Swipe the table to see all ' + R.length + ' routes →</p><div class="fl-mxw"><table class="fl-mx"><thead>' + th + '</thead><tbody><tr class="fl-sub"><th class="fl-c0" colspan="' + (R.length + 1) + '">Style outcome (indicative)</th></tr>' + lv + '<tr class="fl-sub"><th class="fl-c0" colspan="' + (R.length + 1) + '">Defining choices</th></tr>' + mx + '</tbody></table></div>' +
+    '<p class="fl-note"><b>Note:</b> Harvey balls show relative weight, from none to dominant. A dash means the route has no single defining choice at that stage. Producers vary.</p></div>';
+  var S = F.sweet, ex3 = S ? '<div class="fl-ex" id="fl-ex3"><p class="fl-exk">Exhibit 3</p><h3 class="fl-ext">Three ways to keep sweetness</h3><p class="fl-exs">Decision tree from stage “Dry or sweet”</p>' +
+    '<div class="fl-tree"><div class="fl-root"><span class="fl-dia" aria-hidden="true"></span><b>' + esc(S.q) + '</b></div><div class="fl-br">' + S.b.map(function (b, i) {
+      return '<div class="fl-bc"><div class="fl-bh"><span class="fl-no">' + (i + 1) + '</span><b>' + esc(b.t) + '</b></div><p class="fl-bd2">' + esc(b.d) + '</p><ul>' + b.l.map(function (l) {
+        return '<li><b>' + esc(l.o) + '</b><p>' + esc(l.fx) + '</p><p class="fl-eg"><span>e.g.</span>' + esc(l.ex) + '</p>' + (l.tp && atTopic(l.tp) ? atLink({ t: 'topic', id: l.tp }, esc(atTopic(l.tp).t) + ' ›', 'fl-tl2') : '') + '</li>';
+      }).join('') + '</ul></div>';
+    }).join('') + '</div></div></div>' : '';
+  return '<div class="fl"><p class="at-k">' + esc(F.g) + '</p><p class="fl-head">' + esc(F.head) + '</p><p class="at-lede">' + esc(F.lede) + '</p>' + ex1 + ex2 + ex3 +
+    '<p class="fl-src"><b>Source:</b> ' + esc(F.src) + '</p></div>';
+}
+document.addEventListener('click', function (e) {
+  var r = e.target.closest('[data-flr]'); if (r) { AT_FLR = r.getAttribute('data-flr'); var y = window.scrollY; atRender(); window.scrollTo(0, y); return; }
+  var x = e.target.closest('[data-flx]'); if (x) { var t = document.getElementById('fl-ex3'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+});
+
 function atSearchHTML(q) {
   var res = atSearch(q), lab = { country: 'Country', region: 'Region', app: 'Appellation', grape: 'Grape', topic: 'Winemaking' };
   if (!q.trim()) return '';
@@ -610,7 +667,7 @@ function atBody(p) {
   if (!window.D3G) return '<p class="at-lede">The appellation data is still loading.</p>';
   switch (p.t) {
     case 'places': return atPlacesHTML(); case 'country': return atPhotoHTML(atPhotoOf(p)) + '<div class="at-top2 at-ctop">' + atMapsHTML(p) + '<div class="at-quals">' + atPyramidHTML(p.c) + atPyr2HTML(p.c) + '</div></div>' + '<div class="at-cfull">' + atFactsHTML(p.c) + atSparkCountryHTML(p.c) + atAgeCountryHTML(p.c) + atFortCountryHTML(p.c) + '</div>' + atCountryHTML(p.c) + atMBack(p); case 'region': return atPhotoHTML(atPhotoOf(p)) + atMapsHTML(p) + atRegionHTML(p.c, p.r) + atMBack(p); case 'app': return atAppMapsHTML(p);   // v4.60 country: map and quality levels side by side on a wide screen; the facts run full width below
-    case 'grapes': return atGrapesHTML(); case 'grape': return atGrapeHTML(p.k); case 'making': return atMakingHTML(); case 'topic': return atTopicHTML(p.id);
+    case 'grapes': return atGrapesHTML(); case 'grape': return atGrapeHTML(p.k); case 'making': return atMakingHTML(); case 'topic': return atTopicHTML(p.id); case 'flow': return atFlowHTML(p.id);
     default: return atHomeHTML();
   }
 }
@@ -622,8 +679,8 @@ function atTrail(p) {
   if (p.t === 'region') t.push({ t: 'region', c: p.c, r: p.r });
   if (p.t === 'app') { var r = D3G.rows[p.i]; if (r) { var c = atCountry(r); t.push({ t: 'country', c: c }); t.push({ t: 'region', c: c, r: r[1] }); if (atNested(c)) atAncestors(p.i).forEach(function (j) { t.push({ t: 'app', i: j }); }); } }
   if (p.t === 'grapes' || p.t === 'grape') t.push({ t: 'grapes' });
-  if (p.t === 'making' || p.t === 'topic') t.push({ t: 'making' });
-  if (p.t === 'app' || p.t === 'grape' || p.t === 'topic' || p.t === 'search') t.push(p);
+  if (p.t === 'making' || p.t === 'topic' || p.t === 'flow') t.push({ t: 'making' });
+  if (p.t === 'app' || p.t === 'grape' || p.t === 'topic' || p.t === 'flow' || p.t === 'search') t.push(p);
   return t;
 }
 function atTrailHTML(p) {
