@@ -659,17 +659,17 @@ function atFlowHTML(id) {
   var n = 0, flow = '<div class="fc-term">' + (cur ? '<b>' + esc(cur.t) + '</b><small>e.g. ' + esc(cur.ex) + '</small>' : '<b>' + esc(F.start || 'Grapes') + '</b>') + '</div>' +
     F.phases.map(function (ph) {
       var st = F.stages.filter(function (s) { return s.p === ph.k; }); if (!st.length) return '';
-      return '<div class="fc-ph"><span class="fl-phk">' + ph.k + '</span>' + esc(ph.t) + '</div>' + st.map(function (s) {
+      return '<div class="fc-col"><div class="fc-ph"><span class="fl-phk">' + ph.k + '</span>' + esc(ph.t) + '</div>' + st.map(function (s) {
         var si = F.stages.indexOf(s); n++;
         var ch = atFlPick(F, s), rv = cur && s.rv && s.rv[cur.k], na = ch && !ch.length && !rv;
         var val = !cur ? '<em>' + esc(s.q) + '</em>' : na ? '<b class="na">Varies by producer</b>' : '<b>' + (ch.length ? ch.map(esc).join('<i class="fc-dot"> · </i>') : esc(rv)) + '</b>';
         var ex = s.opts.some(function (o) { return o.x; }) ? '<span class="fc-x" title="Leads to another map">↗</span>' : '';
         return '<i class="fc-ar" aria-hidden="true"></i><button type="button" class="fc-step' + (na ? ' na' : '') + '" data-fls2="' + si + '"><span class="fc-ico">' + atFlIcon(s.ic) + '<span class="fc-n">' + n + '</span></span><span class="fc-tx"><small>' + esc(s.t) + '</small>' + val + '</span><span class="fc-more">' + s.opts.length + ex + '<i>›</i></span></button>';
-      }).join('');
+      }).join('') + '</div>';
     }).join('') + '<i class="fc-ar" aria-hidden="true"></i><div class="fc-term end">' + atFlIcon('bottle', 'fc-ic') + '<b>Finished wine</b></div>';
   var legend = '<div class="fl-leg"><span><i class="lg-box"></i>Step (tap for options)</span><span class="lg-n">16</span>' + '' + '</div>';
   var ex1 = '<div class="fl-ex" id="fl-ex1"><p class="fl-exk">Exhibit 1</p><h3 class="fl-ext">' + esc(F.ex1) + '</h3><p class="fl-exs">' + F.stages.length + ' steps · ' + nOpt + ' options. Tap a step for its options, photos and key terms.</p>' + pick +
-    '<div class="fc-chart">' + flow + '</div>' + (cur ? '<p class="fl-note"><b>Note:</b> A dashed box means this style has no single defining choice at that step.</p>' : '') + '</div>';
+    '<div class="fc-chart" style="--fc-n:' + F.phases.filter(function (ph) { return F.stages.some(function (s) { return s.p === ph.k; }); }).length + '">' + flow + '</div>' + (cur ? '<p class="fl-note"><b>Note:</b> A dashed box means this style has no single defining choice at that step.</p>' : '') + '</div>';
   // Exhibit 2: style profiles on rail meters
   var prof = '<div class="fl-prof">' + R.map(function (r, i) {
     return '<button type="button" class="fl-pc' + (AT_FLR === r.k ? ' lit' : '') + (AT_FLR && AT_FLR !== r.k ? ' dim' : '') + '" data-flr="' + r.k + '"><div class="fl-pch"><div><b>' + esc(r.t) + '</b><small>' + esc(r.ex) + '</small></div></div>' +
@@ -860,4 +860,4 @@ document.addEventListener('click', function (e) {
   if (window.sheet) sheet('cardSheet', false);
   if (!AT.stack.length) atLoad(); AT.stack = [{ t: 'home' }, p]; atSave(); setView('atlas');
 });
-/*build*/(window.__V = window.__V || {})['atlas'] = 'v5.12';
+/*build*/(window.__V = window.__V || {})['atlas'] = 'v5.13';

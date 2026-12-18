@@ -1534,7 +1534,7 @@ body[data-view="atlas"] #atView{display:block}
 .at-h{font:700 17px/1.2 var(--serif);margin:20px 2px 8px;color:var(--ink)}
 .at-lede{font-size:16px;line-height:1.5;color:var(--ink-2);margin:0 0 14px}
 .at-tools{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.at-tools .seg{flex:1 1 260px}
-.at-path{font-size:13.5px;color:var(--muted);margin:-6px 0 10px;display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.at-path{font-size:13.5px;color:var(--muted);margin:0 0 10px;display:flex;flex-wrap:wrap;align-items:center;gap:4px}
 .at-path i{font-style:normal;color:var(--faint)}.at-h .at-hl{border:0;background:none;padding:0;font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer}.at-path .at-in{border:0;background:none;padding:0;color:var(--sig);font-weight:600;font-size:inherit;text-decoration:underline;text-underline-offset:2px}.at-crumb{color:var(--sig);font-weight:600}
 .at-hd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
 .at-lv,.at-col{font-size:12px;font-weight:700;letter-spacing:.04em;padding:3px 10px;border-radius:10px;background:var(--sig-tint);color:var(--sig)}
@@ -1705,6 +1705,28 @@ body[data-view="atlas"] #atView{display:block}
 .fc-ph{display:flex;align-items:center;gap:10px;margin:18px 0 0;font:700 12.5px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
 .fc-ph::after{content:"";flex:1;height:1px;background:var(--line-2)}
 .fc-ph+.fc-ar{height:14px}
+.fc-col{display:flex;flex-direction:column}
+/* v5.13 iPad landscape and wider: phases become side-by-side columns, so the whole process fits on one screen */
+@media (min-width:1000px){
+.fc-chart{max-width:none;display:grid;grid-template-columns:repeat(var(--fc-n,5),minmax(0,1fr));column-gap:12px;align-items:start}
+.fc-chart>.fc-term,.fc-chart>.fc-ar{grid-column:1/-1}
+.fc-chart>.fc-term:first-child{margin-bottom:14px}
+.fc-chart>.fc-ar{height:22px;margin-top:6px}
+.fc-col{min-width:0}
+.fc-col .fc-ph{position:relative;margin:0;height:46px;padding:0 10px 0 20px;background:var(--fl-ac);color:var(--on-sig);letter-spacing:.06em;font-size:12.5px;line-height:1.2;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,0 100%,14px 50%)}
+.fc-col:first-child .fc-ph{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,0 100%);padding-left:10px}
+.fc-col .fc-ph::after{display:none}
+.fc-col .fc-ph .fl-phk{background:var(--on-sig);color:var(--fl-ac);flex:none}
+.fc-col .fc-ph+.fc-ar{height:16px}
+.fc-col .fc-ar{height:18px}
+.fc-col .fc-step{position:relative;grid-template-columns:38px minmax(0,1fr);align-items:start;gap:9px;padding:12px 10px 10px 9px;min-height:96px}
+.fc-col .fc-ico{width:38px;height:38px}.fc-col .fc-ico .fl-ic{width:21px;height:21px}
+.fc-col .fc-tx small{padding-right:30px}
+.fc-col .fc-tx small{font-size:11.5px;letter-spacing:.06em}
+.fc-col .fc-tx b,.fc-col .fc-tx em{font-size:15px;line-height:1.3}
+.fc-col .fc-more{position:absolute;top:8px;right:8px;gap:3px}
+.fc-col .fc-more i{font-size:19px}
+}
 .fc-step{display:grid;grid-template-columns:48px 1fr auto;align-items:center;gap:12px;width:100%;text-align:left;border:2px solid var(--ink-2);border-radius:4px;background:var(--card);padding:10px 12px 10px 10px;cursor:pointer;font:inherit;color:var(--ink);transition:background .15s,border-color .15s}
 .fc-step:hover{background:var(--sig-tint);border-color:var(--sig)}
 .fc-step.na{border-style:dashed;border-color:var(--faint)}
@@ -2178,7 +2200,7 @@ button.gl.gl-open i{font-style:normal;font-size:16px}
     <h3 class="eyebrow">Appearance</h3>
     <div class="thrRow"><span>Light or Dark</span><div class="seg" id="themeSeg"><button type="button" class="opt" data-t="auto">Automatic</button><button type="button" class="opt" data-t="light">Light</button><button type="button" class="opt" data-t="dark">Dark</button></div></div><p class="about" style="margin:8px 2px 0">Automatic follows your iPhone, iPad or computer setting.</p>
   </section>
-  <p class="about" style="margin:18px 4px 0">Tasting Notes v5.12. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
+  <p class="about" style="margin:18px 4px 0">Tasting Notes v5.13. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
 </div></div>
 
 <div class="welcome" id="welcome" role="dialog" aria-labelledby="wTitle"><div class="wc">
@@ -2214,19 +2236,19 @@ button.gl.gl-open i{font-style:normal;font-size:16px}
 <div class="toast" id="toast"></div>
 <datalist id="dl-event"></datalist><datalist id="dl-grape"></datalist><datalist id="dl-country"></datalist><datalist id="dl-region"></datalist>
 
-<script>var BUILD = 'v5.12';</script>
-<script src="logic.js?v=5.12"></script>
-<script src="store.js?v=5.12"></script>
-<script src="google.js?v=5.12"></script>
-<script src="lexicon.js?v=5.12"></script>
-<script src="d3data.js?v=5.12"></script>
-<script src="app.js?v=5.12"></script>
-<script src="app2.js?v=5.12"></script>
-<script src="dash.js?v=5.12"></script>
-<script src="atlasdata.js?v=5.12"></script>
-<script src="atlas.js?v=5.12"></script>
-<script src="geomap.js?v=5.12"></script>
-<script src="tour.js?v=5.12"></script>
+<script>var BUILD = 'v5.13';</script>
+<script src="logic.js?v=5.13"></script>
+<script src="store.js?v=5.13"></script>
+<script src="google.js?v=5.13"></script>
+<script src="lexicon.js?v=5.13"></script>
+<script src="d3data.js?v=5.13"></script>
+<script src="app.js?v=5.13"></script>
+<script src="app2.js?v=5.13"></script>
+<script src="dash.js?v=5.13"></script>
+<script src="atlasdata.js?v=5.13"></script>
+<script src="atlas.js?v=5.13"></script>
+<script src="geomap.js?v=5.13"></script>
+<script src="tour.js?v=5.13"></script>
 <script>
 function openSettings(){ Sync.preload(); paintGoogle(); paintThemeSeg(); $('settings').classList.add('show'); }
 document.addEventListener('click', function(e){ if (e.target.closest('.opensettings')) { e.preventDefault(); openSettings(); } });

@@ -65,4 +65,4 @@ function tourCheck() {
   if (cur > +seen) tourOpen();
 }
 window.tourCheck = tourCheck; window.tourOpen = tourOpen;
-/*build*/(window.__V = window.__V || {})['tour'] = 'v5.12';
+/*build*/(window.__V = window.__V || {})['tour'] = 'v5.13';
