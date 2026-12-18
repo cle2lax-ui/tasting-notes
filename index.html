@@ -1487,9 +1487,9 @@ body.tidle .tidle-msg{display:block}
 .mtools .hbtn{justify-content:center;white-space:nowrap}
 .dft:has(.dbtn+.dbtn) .dbtn{flex:1 1 0;min-width:0;max-width:260px;justify-content:center;white-space:normal;text-align:center;line-height:1.15}
 @media (min-width:601px){ .mast .tabs button{white-space:nowrap} }
-@media (min-width:601px) and (max-width:999px){ .mast .tabs button{padding:8px 9px;gap:5px;font-size:14px} .mast .tabs button .ti{width:17px;height:17px} .mast h1{font-size:18px} }
+@media (min-width:601px) and (max-width:899px){ .mast .tabs button{padding:8px 9px;gap:5px;font-size:14px} .mast .tabs button .ti{width:17px;height:17px} .mast h1{font-size:18px} }
 @media (min-width:601px) and (max-width:699px){ .mast .tabs button{padding:8px 6px;gap:4px;font-size:13.5px} .mast .tabs button .ti{width:15px;height:15px} .mast h1{font-size:17px} .mast .in{gap:8px} }
-@media (min-width:1000px){ .mast .tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr} .mast .tabs button{justify-content:center} }
+@media (min-width:900px){ .mast .tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr} .mast .tabs button{justify-content:center} }
 @media (min-width:600px){ .selbar .in{display:grid;grid-template-columns:auto repeat(5,minmax(0,1fr));gap:8px} .selbar .n{margin-right:12px} .selbar .btn{width:100%;justify-content:center} }
 
 /* ===================================================================== v4.0 Atlas */
@@ -1643,7 +1643,7 @@ body[data-view="atlas"] #atView{display:block}
 .fl-endn{display:flex;align-items:center;gap:12px;margin-top:2px}.fl-endn b{font:700 15px/1 var(--sans);color:var(--ink)}
 /* Exhibit 2: route profiles */
 .fl-prof{display:grid;grid-template-columns:1fr;gap:10px}
-@media (min-width:560px){.fl-prof{grid-template-columns:1fr 1fr}}@media (min-width:1000px){.fl-prof{grid-template-columns:repeat(3,1fr)}}
+@media (min-width:560px){.fl-prof{grid-template-columns:1fr 1fr}}@media (min-width:900px){.fl-prof{grid-template-columns:repeat(3,1fr)}}
 .fl-pc{border:1px solid var(--line-2);border-radius:6px;padding:12px 14px 6px;transition:opacity .2s}
 .fl-pc.lit{box-shadow:0 0 0 2px var(--fl-ac)}.fl-pc.dim,.fl-lane.dim{opacity:.35}
 .fl-pch{display:flex;gap:10px;align-items:flex-start;margin-bottom:8px}
@@ -1707,7 +1707,7 @@ body[data-view="atlas"] #atView{display:block}
 .fc-ph+.fc-ar{height:14px}
 .fc-col{display:flex;flex-direction:column}
 /* v5.13 iPad landscape and wider: phases become side-by-side columns, so the whole process fits on one screen */
-@media (min-width:1000px){
+@media (min-width:900px){
 .fc-chart{max-width:none;display:grid;grid-template-columns:repeat(var(--fc-n,5),minmax(0,1fr));column-gap:12px;align-items:start}
 .fc-chart>.fc-term,.fc-chart>.fc-ar{grid-column:1/-1}
 .fc-chart>.fc-term:first-child{margin-bottom:14px}
@@ -1727,6 +1727,19 @@ body[data-view="atlas"] #atView{display:block}
 .fc-col .fc-more{position:absolute;top:8px;right:8px;gap:3px}
 .fc-col .fc-more i{font-size:19px}
 }
+@media (min-width:900px) and (max-width:1099px){
+.fc-col .fc-step{grid-template-columns:30px minmax(0,1fr);gap:7px;padding:11px 8px 9px 7px}
+.fc-col .fc-ico{width:30px;height:30px;border-width:1.5px}.fc-col .fc-ico .fl-ic{width:17px;height:17px}
+.fc-col .fc-tx b,.fc-col .fc-tx em{font-size:14.5px}
+.fc-col .fc-ph{font-size:11px;letter-spacing:.02em;padding-right:15px;gap:7px}
+.fc-col .fc-ph .fl-phk{width:20px;height:20px;line-height:20px;font-size:11.5px}
+.fc-col .fc-tx small{font-size:10.5px;letter-spacing:.03em;padding-right:14px}
+.fc-col .fc-more{font-size:0;top:7px;right:6px}.fc-col .fc-more .fc-x{font-size:12px}
+}
+/* v5.14 step-card photos: equal-height figures, captions fill the card, credit flows left */
+.sc-ph .at-photo{display:flex;flex-direction:column;background:var(--card,#fff)}
+.at-pcred a+a{white-space:nowrap}
+.sc-ph .at-photo figcaption{flex:1;justify-content:flex-start;align-content:flex-start;column-gap:6px}
 .fc-step{display:grid;grid-template-columns:48px 1fr auto;align-items:center;gap:12px;width:100%;text-align:left;border:2px solid var(--ink-2);border-radius:4px;background:var(--card);padding:10px 12px 10px 10px;cursor:pointer;font:inherit;color:var(--ink);transition:background .15s,border-color .15s}
 .fc-step:hover{background:var(--sig-tint);border-color:var(--sig)}
 .fc-step.na{border-style:dashed;border-color:var(--faint)}
@@ -1868,7 +1881,7 @@ body[data-view="atlas"] #atView{display:block}
 .at-photo figcaption span{font-weight:600;color:var(--ink-2,var(--ink))}.at-photo figcaption a{color:var(--muted);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:2px}
 .at-photo figcaption em.at-pcred{font-style:normal}
 .at-cam{width:15px;height:15px;margin-left:6px;vertical-align:-2px;color:var(--gold-ink);flex:none}
-@media (min-width:1000px){.at-photo img{max-height:460px}}
+@media (min-width:900px){.at-photo img{max-height:460px}}
 /* v4.41 guide links, On the label, fortified alcohol scale */
 button.gl{all:unset;cursor:pointer;color:inherit;text-decoration:underline;text-decoration-style:dotted;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent);text-underline-offset:3px}
 button.gl:hover,button.gl:focus-visible{text-decoration-style:solid;color:var(--sig,#6D1A36)}
@@ -1916,7 +1929,7 @@ button.gl.gl-open i{font-style:normal;font-size:16px}
 .at-pl2{flex-direction:column;align-items:flex-start;justify-content:center;gap:0}.at-pl2 b{font-size:14px}.at-pl2 span{font-size:12px;color:var(--muted);line-height:1.2}
 .at-pyr .pk0{fill:#5A1229}.at-pyr .pk1{fill:#7A1F3D}.at-pyr .pk2{fill:#9C4A5C}.at-pyr .pk3{fill:#C08A8E}.at-pyr .pk4{fill:#DDBFB9}
 /* v4.19 wide screens: country map beside its quality graphic; lists in columns of cards */
-@media (min-width:1000px){#atlas{max-width:1180px}}
+@media (min-width:900px){#atlas{max-width:1180px}}
 @media (min-width:760px){
   .at-top2{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:22px;align-items:start;margin-bottom:8px}
   .at-top2 .at-gm{margin:0}.at-app2{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}.at-app2 .at-gm{position:sticky;top:calc(var(--masth,64px) + 120px)}.at-facts>.at-sec:first-child{border-top:0;margin-top:0;padding-top:0}.at-quals .at-qual:first-child{margin-top:0}.at-quals .at-qual:first-child .at-h{margin-top:0}
@@ -2200,7 +2213,7 @@ button.gl.gl-open i{font-style:normal;font-size:16px}
     <h3 class="eyebrow">Appearance</h3>
     <div class="thrRow"><span>Light or Dark</span><div class="seg" id="themeSeg"><button type="button" class="opt" data-t="auto">Automatic</button><button type="button" class="opt" data-t="light">Light</button><button type="button" class="opt" data-t="dark">Dark</button></div></div><p class="about" style="margin:8px 2px 0">Automatic follows your iPhone, iPad or computer setting.</p>
   </section>
-  <p class="about" style="margin:18px 4px 0">Tasting Notes v5.13. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
+  <p class="about" style="margin:18px 4px 0">Tasting Notes v5.14. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
 </div></div>
 
 <div class="welcome" id="welcome" role="dialog" aria-labelledby="wTitle"><div class="wc">
@@ -2236,19 +2249,19 @@ button.gl.gl-open i{font-style:normal;font-size:16px}
 <div class="toast" id="toast"></div>
 <datalist id="dl-event"></datalist><datalist id="dl-grape"></datalist><datalist id="dl-country"></datalist><datalist id="dl-region"></datalist>
 
-<script>var BUILD = 'v5.13';</script>
-<script src="logic.js?v=5.13"></script>
-<script src="store.js?v=5.13"></script>
-<script src="google.js?v=5.13"></script>
-<script src="lexicon.js?v=5.13"></script>
-<script src="d3data.js?v=5.13"></script>
-<script src="app.js?v=5.13"></script>
-<script src="app2.js?v=5.13"></script>
-<script src="dash.js?v=5.13"></script>
-<script src="atlasdata.js?v=5.13"></script>
-<script src="atlas.js?v=5.13"></script>
-<script src="geomap.js?v=5.13"></script>
-<script src="tour.js?v=5.13"></script>
+<script>var BUILD = 'v5.14';</script>
+<script src="logic.js?v=5.14"></script>
+<script src="store.js?v=5.14"></script>
+<script src="google.js?v=5.14"></script>
+<script src="lexicon.js?v=5.14"></script>
+<script src="d3data.js?v=5.14"></script>
+<script src="app.js?v=5.14"></script>
+<script src="app2.js?v=5.14"></script>
+<script src="dash.js?v=5.14"></script>
+<script src="atlasdata.js?v=5.14"></script>
+<script src="atlas.js?v=5.14"></script>
+<script src="geomap.js?v=5.14"></script>
+<script src="tour.js?v=5.14"></script>
 <script>
 function openSettings(){ Sync.preload(); paintGoogle(); paintThemeSeg(); $('settings').classList.add('show'); }
 document.addEventListener('click', function(e){ if (e.target.closest('.opensettings')) { e.preventDefault(); openSettings(); } });
