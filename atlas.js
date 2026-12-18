@@ -549,9 +549,28 @@ function atTopicHTML(id) {
   var sec = function (t, v) { return v ? '<section class="at-sec"><h3>' + t + '</h3><p>' + esc(v) + '</p></section>' : ''; };
   var phs = atTopicPhotos(id), ph = phs.length ? '<div class="at-tphotos' + (phs.length > 1 ? ' n2' : '') + '">' + phs.map(atPhotoHTML).join('') + '</div>' : '';
   return '<p class="at-k">' + esc(m.g) + (m.src ? ' <span class="at-src">' + esc(m.src) + '</span>' : '') + '</p><p class="at-lede">' + esc(m.sum) + '</p>' + ph + sec('How it works', m.how) + sec('Effect on the wine', m.effect) + sec('Where you’ll see it', m.where) +
-    (m.terms ? '<section class="at-sec"><h3>Key terms</h3><div class="at-chips">' + m.terms.replace(/\.$/, '').split(/;\s*/).map(function (t) { return '<span class="at-chip t">' + esc(t) + '</span>'; }).join('') + '</div></section>' : '') +
+    (m.terms ? '<section class="at-sec"><h3>Key terms</h3><div class="at-chips">' + m.terms.replace(/\.$/, '').split(/;\s*/).map(function (t) { return atTermDef(t) ? '<button type="button" class="at-chip t def" data-term="' + esc(t) + '" data-tid="' + esc(m.id) + '">' + esc(t) + '</button>' : '<span class="at-chip t">' + esc(t) + '</span>'; }).join('') + '</div></section>' : '') +
     (sib.length ? '<section class="at-sec"><h3>More on ' + esc(m.g.toLowerCase()) + '</h3><div class="at-list">' + sib.map(function (x) { return atRowBtn({ t: 'topic', id: x.id }, x.t, ''); }).join('') + '</div></section>' : '');
 }
+/* v5.2: key-term chips on winemaking pages open a short definition */
+function atTermKey(t) { return String(t || '').toLowerCase().replace(/[\u2018\u2019]/g, "'").trim(); }
+function atTermDef(t) { var T = window.ATLAS_TERMS || {}; return T[atTermKey(t)] || null; }
+function atTermOpen(t, from) {
+  var d = atTermDef(t); if (!d || !window.sheet) return;
+  var m = atTopic(from), see = d.s && d.s !== from ? atTopic(d.s) : null;
+  $('tmK').textContent = 'Key term' + (m ? ' · ' + m.g : '');
+  $('tmTitle').textContent = t.charAt(0).toUpperCase() + t.slice(1);
+  $('tmD').textContent = d.d;
+  $('tmSee').innerHTML = see ? '<button type="button" class="tm-see" data-termgo="' + esc(see.id) + '"><span>Read more</span><b>' + esc(see.t) + '</b></button>' : '';
+  sheet('termSheet');
+}
+document.addEventListener('click', function (e) {
+  var c = e.target.closest('[data-term]'); if (c) { atTermOpen(c.getAttribute('data-term'), c.getAttribute('data-tid')); return; }
+  var g = e.target.closest('[data-termgo]'); if (g) { sheet('termSheet', false); atGo({ t: 'topic', id: g.getAttribute('data-termgo') }); return; }
+  if (e.target.closest('#tmClose')) sheet('termSheet', false);
+});
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('termSheet') && $('termSheet').classList.contains('show')) sheet('termSheet', false); });
+
 function atSearchHTML(q) {
   var res = atSearch(q), lab = { country: 'Country', region: 'Region', app: 'Appellation', grape: 'Grape', topic: 'Winemaking' };
   if (!q.trim()) return '';
@@ -673,4 +692,4 @@ document.addEventListener('click', function (e) {
   if (window.sheet) sheet('cardSheet', false);
   if (!AT.stack.length) atLoad(); AT.stack = [{ t: 'home' }, p]; atSave(); setView('atlas');
 });
-/*build*/(window.__V = window.__V || {})['atlas'] = 'v5.1';
+/*build*/(window.__V = window.__V || {})['atlas'] = 'v5.2';
