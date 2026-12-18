@@ -689,7 +689,8 @@ function atFlowHTML(id) {
 /* the step card: everything about one step, in a sheet over the flowchart */
 function atFlStep(F, si) {
   var s = F.stages[si], ph = F.phases.filter(function (p) { return p.k === s.p; })[0] || {};
-  var photos = []; s.tp.forEach(function (t) { atTopicPhotos(t).forEach(function (p) { if (photos.length < 2 && photos.indexOf(p) < 0) photos.push(p); }); });
+  var M = window.ATLAS_MPHOTO || {}, all = {}; Object.keys(M).forEach(function (t) { M[t].forEach(function (p) { all[p.f] = p; }); });
+  var photos = (s.ph || []).map(function (f) { return all[f]; }).filter(Boolean);   // v5.11 each step names the photos that show it
   var opts = s.opts.map(function (o) {
     var on = AT_FLR && o.r.indexOf(AT_FLR) >= 0;
     var who = o.r ? '<p class="sc-who">' + o.r.split('').map(function (k) { var rr = F.routes.filter(function (x) { return x.k === k; })[0]; return rr ? '<button type="button" class="tm-st' + (k === AT_FLR ? ' on' : '') + '" data-flr="' + k + '">' + esc(rr.sh || rr.t) + '</button>' : ''; }).join('') + '</p>' : '';
@@ -859,4 +860,4 @@ document.addEventListener('click', function (e) {
   if (window.sheet) sheet('cardSheet', false);
   if (!AT.stack.length) atLoad(); AT.stack = [{ t: 'home' }, p]; atSave(); setView('atlas');
 });
-/*build*/(window.__V = window.__V || {})['atlas'] = 'v5.10';
+/*build*/(window.__V = window.__V || {})['atlas'] = 'v5.11';
