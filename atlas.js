@@ -155,9 +155,9 @@ function atHomeHTML() {
     '<div class="at-doors">' +
     door({ t: 'places' }, 'Places and Maps', rows.length + ' appellations in ' + D3G.countries.length + ' countries', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-6.2-6.5-11.2a6.5 6.5 0 0113 0C18.5 14.8 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.3"/></svg>') +
     door({ t: 'grapes' }, 'Wine Grapes', nG + ' grape profiles, red and white', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="10" r="2.4"/><circle cx="14" cy="10" r="2.4"/><circle cx="11.5" cy="14.2" r="2.4"/><circle cx="16.5" cy="14.2" r="2.4"/><circle cx="14" cy="18.4" r="2.4"/><path d="M12 7.6c0-2 1.2-3.6 3.4-4.2"/></svg>') +
-    door({ t: 'making' }, 'Winemaking', nM + ' topics, from yeast to closures', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="6.5" ry="2.4"/><path d="M5.5 6v12c0 1.3 2.9 2.4 6.5 2.4s6.5-1.1 6.5-2.4V6"/><path d="M5.6 10.5c1.4 1 3.8 1.6 6.4 1.6s5-.6 6.4-1.6M5.6 15c1.4 1 3.8 1.6 6.4 1.6s5-.6 6.4-1.6"/></svg>') +
+    door({ t: 'making' }, 'Winemaking', 'Process maps for the world’s major wine styles, plus ' + nM + ' topics from yeast to closures', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="6.5" ry="2.4"/><path d="M5.5 6v12c0 1.3 2.9 2.4 6.5 2.4s6.5-1.1 6.5-2.4V6"/><path d="M5.6 10.5c1.4 1 3.8 1.6 6.4 1.6s5-.6 6.4-1.6M5.6 15c1.4 1 3.8 1.6 6.4 1.6s5-.6 6.4-1.6"/></svg>') +
     '</div>' +
-    (last ? '<p class="at-k">Continue where you left off</p>' + atRowBtn(last, atTitle(last), { places: 'Places', grapes: 'Grapes', making: 'Winemaking', country: 'Country', region: 'Region', app: 'Appellation', grape: 'Grape', topic: 'Winemaking', search: 'Search' }[last.t] || '') : '') +
+    (last ? '<p class="at-k">Continue where you left off</p>' + atRowBtn(last, atTitle(last), { places: 'Places', grapes: 'Grapes', making: 'Winemaking', country: 'Country', region: 'Region', app: 'Appellation', grape: 'Grape', topic: 'Winemaking', flow: 'Process map', search: 'Search' }[last.t] || '') : '') +
     (tr ? '<p class="at-k">Today’s appellation</p>' + atLink({ t: 'app', i: ti }, atTodayThumb(ti, tr) + '<span class="at-today-tx"><b>' + esc(tr[4]) + '</b><small>' + esc([tr[2] || tr[1], atCountry(tr)].filter(Boolean).join(' · ')) + '</small><span class="at-today-f">' + esc(String(tr[11] || tr[7] || '').split(/;\s*/)[0]) + '</span></span>', 'at-today') : '') +
     atWeekHTML() +
     '<p class="at-src">Places from your WSET D3 grids and the D4 sparkling guide. Grape profiles and winemaking notes written for this app and checked against the D1, D3, D4 and D5 study texts.</p>';
@@ -859,4 +859,4 @@ document.addEventListener('click', function (e) {
   if (window.sheet) sheet('cardSheet', false);
   if (!AT.stack.length) atLoad(); AT.stack = [{ t: 'home' }, p]; atSave(); setView('atlas');
 });
-/*build*/(window.__V = window.__V || {})['atlas'] = 'v5.7';
+/*build*/(window.__V = window.__V || {})['atlas'] = 'v5.8';
