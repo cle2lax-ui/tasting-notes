@@ -541,8 +541,8 @@ function atGrapeHTML(k) {
 }
 function atMakingHTML() {
   var groups = {}, order = []; (window.ATLAS_MAKING || []).forEach(function (m) { if (!groups[m.g]) { groups[m.g] = []; order.push(m.g); } groups[m.g].push(m); });
-  var fl = Object.keys(window.ATLAS_FLOWS || {}).map(function (k) { var F = ATLAS_FLOWS[k]; return atLink({ t: 'flow', id: k }, atGlass(k) + '<span><b>' + esc(F.t.replace(/ wines$/, '')) + '</b><small>' + F.stages.length + ' stages</small></span>', 'mk-tile'); }).join('');
-  return (fl ? '<section class="mk-craft"><p class="mk-k">How Wine is Made</p><h3 class="mk-h">The Winemaker’s Craft</h3><p class="mk-l">Process maps of every stage, decision and style.</p><div class="mk-tiles">' + fl + '</div></section><h3 class="at-h">Topics</h3>' : '') + order.map(function (g) { return '<h3 class="at-h">' + esc(g) + '</h3><div class="at-list">' + groups[g].map(function (m) { return atRowBtn({ t: 'topic', id: m.id }, m.t, m.sum); }).join('') + '</div>'; }).join('');
+  var fl = Object.keys(window.ATLAS_FLOWS || {}).map(function (k) { var F = ATLAS_FLOWS[k]; return atLink({ t: 'flow', id: k }, atGlass(k) + '<span><b>' + esc(F.t.replace(/ wines$/, '')) + '</b><small>See process</small></span><i class="mk-go" aria-hidden="true">›</i>', 'mk-tile'); }).join('');
+  return (fl ? '<section class="mk-craft"><p class="mk-k">How Wine is Made</p><h3 class="mk-h">The Winemaker’s Craft</h3><p class="mk-l"><svg class="mk-tap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11"/><path d="M12 10.5V9a1.5 1.5 0 0 1 3 0v2"/><path d="M15 10.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.5a6 6 0 0 1-5-2.7L4 14.6a1.6 1.6 0 0 1 2.6-1.8L9 15"/></svg><span>Choose a wine style to explore how it is made, step by step.</span></p><div class="mk-tiles">' + fl + '</div></section><h3 class="at-h">Topics</h3>' : '') + order.map(function (g) { return '<h3 class="at-h">' + esc(g) + '</h3><div class="at-list">' + groups[g].map(function (m) { return atRowBtn({ t: 'topic', id: m.id }, m.t, m.sum); }).join('') + '</div>'; }).join('');
 }
 function atTopicHTML(id) {
   var m = atTopic(id); if (!m) return '<p class="at-lede">Not found.</p>';
@@ -860,4 +860,4 @@ document.addEventListener('click', function (e) {
   if (window.sheet) sheet('cardSheet', false);
   if (!AT.stack.length) atLoad(); AT.stack = [{ t: 'home' }, p]; atSave(); setView('atlas');
 });
-/*build*/(window.__V = window.__V || {})['atlas'] = 'v5.11';
+/*build*/(window.__V = window.__V || {})['atlas'] = 'v5.12';
