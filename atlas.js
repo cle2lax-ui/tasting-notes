@@ -642,7 +642,7 @@ function atFlowHTML(id) {
     var st = F.stages.filter(function (s) { return s.p === ph.k; }); if (!st.length) return '';
     return '<div class="fl-ph"><div class="fl-phh"><span class="fl-phk">' + ph.k + '</span><h4>' + esc(ph.t) + '</h4></div>' + st.map(function (s) {
       var si = F.stages.indexOf(s); no++;
-      var n = s.opts.length, cols = n <= 5 ? n : n === 6 ? 3 : 4;
+      var n = s.opts.length, cols = n <= 3 ? n : n === 4 ? 2 : 3;
       var opts = s.opts.map(function (o, oi) {
         var on = AT_FLR && o.r.indexOf(AT_FLR) >= 0;
         return '<button type="button" class="fl-pill' + (o.x ? ' ox' : '') + (on ? ' lit' : '') + (AT_FLR && !on ? ' dim' : '') + '" data-flo="' + si + ':' + oi + '"><b>' + esc(o.o) + (o.x ? ' <i class="fl-arr">↗</i>' : '') + '<small>' + esc(o.u) + '</small></b></button>';
@@ -663,15 +663,15 @@ function atFlowHTML(id) {
       F.levers.map(function (l) { return '<div class="fl-lvr"><span>' + esc(l.s) + '</span>' + atRailM(l.v[i]) + '</div>'; }).join('') + '</div>';
   }).join('') + '</div>';
   var ex2 = '<div class="fl-ex" id="fl-ex2"><p class="fl-exk">Exhibit 2</p><h3 class="fl-ext">What each route puts in the glass</h3><p class="fl-exs">Style profile of the ' + R.length + ' routes, from none to dominant (indicative)</p>' + prof + '</div>';
-  // Exhibit 3: one flowchart per style, stage by stage (only the picked style when one is chosen)
-  var RR = AT_FLR ? R.filter(function (r) { return r.k === AT_FLR; }) : R, nc = RR.length;
-  var cell = function (h) { return '<div class="fc-c"><i class="fc-ar" aria-hidden="true"></i>' + h + '</div>'; };
-  var grid = RR.map(function (r) { return '<div class="fc-c"><div class="fc-term"><b>' + esc(r.t) + '</b><small>' + esc(r.ex) + '</small></div></div>'; }).join('') +
-    F.matrix.map(function (m) { return RR.map(function (r) { var v = m.v[R.indexOf(r)], na = v === '–'; return cell('<div class="fc-box' + (na ? ' na' : '') + '"><small>' + esc(m.s) + '</small><b>' + (na ? 'Varies by producer' : esc(v)) + '</b></div>'); }).join(''); }).join('') +
-    RR.map(function () { return cell('<div class="fc-term end">' + atFlIcon('bottle', 'fc-ic') + '<b>Finished wine</b></div>'); }).join('');
-  var ex3 = '<div class="fl-ex" id="fl-ex3"><p class="fl-exk">Exhibit 3</p><h3 class="fl-ext">' + (AT_FLR ? 'The ' + esc(RR[0].t.toLowerCase()) + ' style, step by step' : 'Each style, step by step') + '</h3><p class="fl-exs">' + (AT_FLR ? 'Its defining choice at each key decision' : 'The defining choice each style makes at ' + F.matrix.length + ' key decisions. Pick a style above to see one alone.') + '</p>' +
-    (nc > 2 ? '<p class="fl-swipe">Swipe to see every style →</p>' : '') + '<div class="fc-wrap"><div class="fc-grid' + (nc === 1 ? ' one' : '') + '" style="--nc:' + nc + '">' + grid + '</div></div>' +
-    '<p class="fl-note"><b>Note:</b> A dashed box means the style has no single defining choice at that step.</p></div>';
+  // Exhibit 3: one style at a time as a flowchart, big enough to read on a phone (follows the traced style)
+  var cur = R.filter(function (r) { return r.k === AT_FLR; })[0] || R[0], ci = R.indexOf(cur);
+  var pick = '<div class="fl-seg fc-pick">' + R.map(function (r) { return '<button type="button" data-flr="' + r.k + '" class="' + (r === cur ? 'on' : '') + '">' + esc(r.sh || r.t) + '</button>'; }).join('') + '</div>';
+  var chart = '<div class="fc-term"><b>' + esc(cur.t) + '</b><small>e.g. ' + esc(cur.ex) + '</small></div>' + F.matrix.map(function (m, j) {
+    var v = m.v[ci], na = v === '–';
+    return '<i class="fc-ar" aria-hidden="true"></i><div class="fc-box' + (na ? ' na' : '') + '"><span class="fc-n">' + (j + 1) + '</span><small>' + esc(m.s) + '</small><b>' + (na ? 'Varies by producer' : esc(v)) + '</b></div>';
+  }).join('') + '<i class="fc-ar" aria-hidden="true"></i><div class="fc-term end">' + atFlIcon('bottle', 'fc-ic') + '<b>Finished wine</b></div>';
+  var ex3 = '<div class="fl-ex" id="fl-ex3"><p class="fl-exk">Exhibit 3</p><h3 class="fl-ext">Each style, step by step</h3><p class="fl-exs">The defining choice a style makes at ' + F.matrix.length + ' key decisions. Pick a style.</p>' +
+    pick + '<div class="fc-chart">' + chart + '</div><p class="fl-note"><b>Note:</b> A dashed box means the style has no single defining choice at that step.</p></div>';
   // Exhibit 4: the sweetness decision tree
   var S = F.sweet, ex4 = S ? '<div class="fl-ex" id="fl-ex4"><p class="fl-exk">Exhibit 4</p><h3 class="fl-ext">Three ways to keep sweetness</h3><p class="fl-exs">Decision tree from stage 10, “Dry or sweet”</p>' +
     '<div class="fl-tree"><div class="fl-root"><svg class="fl-dia" viewBox="0 0 28 28" aria-hidden="true"><path d="M14 2l12 12-12 12L2 14z"/><text x="14" y="18.5" text-anchor="middle">?</text></svg><b>' + esc(S.q) + '</b></div><div class="fl-br">' + S.b.map(function (b, i) {
