@@ -488,7 +488,7 @@ body[data-view="taste"] #tasteView,body[data-view="notebook"] #nbView{display:bl
 @media (max-width:400px){ .rail[style*="--n:6"] button em{font-size:10.5px} }
 .dft{flex-wrap:wrap;row-gap:6px}
 .dft .lnk{white-space:nowrap}
-/* rails v2.0.2: every rail the same length, the line runs through the centre of every dot, filled from the left */
+/* rails v2.0.2: every rail the same length, the line runs through the center of every dot, filled from the left */
 .rail{--n:5;--p:0;display:block;position:relative;height:66px;margin:0 32px;padding:0}
 .rail:before,.rail:after{content:"";position:absolute;top:15px;height:4px;border-radius:2px;left:0}
 .rail:before{right:0;background:var(--line-2)}
@@ -1555,6 +1555,7 @@ body[data-view="atlas"] #atView{display:block}
 .at-chip.lead{background:var(--sig-tint);border-color:transparent;color:var(--sig)}.at-chip.n{font-weight:500}.at-chip.t{cursor:default;font-weight:500;color:var(--ink-2)}
 .at-chip.t.def{cursor:pointer;font:inherit;font-size:13.5px;font-weight:500;color:var(--ink);border-style:dashed;border-color:color-mix(in srgb,var(--sig) 45%,var(--line-2))}
 .at-chip.t.def:hover,.at-chip.t.def:focus-visible{background:var(--sig-tint);border-style:solid;color:var(--sig)}
+.at-chip.mk{font-weight:500}
 #termSheet{align-items:center;padding:16px max(16px,env(safe-area-inset-left,0px))}#termSheet .tm-panel{max-width:520px;border-radius:22px;padding-top:14px;padding-bottom:24px;max-height:calc(100% - 32px)}#termSheet .grab{display:none}
 .tm-k{margin:6px 0 0;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
 .sheet .tm-d{margin:10px 0 4px;font-size:17px;line-height:1.5;color:var(--ink)}
@@ -1677,7 +1678,7 @@ button.gl.gl-open i{font-style:normal;font-size:16px}
 .at-dl dl{margin:4px 0 0;display:grid;gap:0}.at-dl dl>div{display:grid;grid-template-columns:minmax(0,34%) minmax(0,1fr);gap:12px;padding:9px 0;border-bottom:1px dashed var(--line)}.at-dl dl>div:last-child{border-bottom:0}
 .at-dl dt{font-size:14.5px;font-weight:650;color:var(--ink);line-height:1.25}.at-dl dd{margin:0;font-size:13px;color:var(--ink-2,var(--ink));line-height:1.4}
 .at-fort .at-qual{margin-top:14px}
-/* v4.35 ageing */
+/* v4.35 aging */
 .at-age .at-qual{margin-top:14px}.at-agesub{font:500 12px/1.2 var(--sans);color:var(--muted);letter-spacing:0;text-transform:none;margin-left:6px}.at-qual.at-age .at-qual .at-h{font:700 12px/1.3 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--gold-ink);margin:14px 0 8px}
 /* v4.34 tier pyramid */
 .at-sec .at-tpyr .at-qn{font-size:13px;line-height:1.45;margin-top:10px}
@@ -1744,7 +1745,7 @@ button.gl.gl-open i{font-style:normal;font-size:16px}
 .at-lv.at-lv4{background:var(--gold-tint);color:var(--gold-ink)}
 .at-rules{margin:6px 0 4px;padding:0 0 0 18px;display:flex;flex-direction:column;gap:6px}.at-rules li{font-size:15px;line-height:1.45;color:var(--ink-2)}.at-rules b{color:var(--ink);font-weight:650}
 .at-spark .at-qual{margin-top:14px}.at-sprod{font-size:15px;line-height:1.45;color:var(--ink-2);margin:10px 0 0}.at-sprod b{display:block;font:700 11.5px/1.3 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--gold-ink);margin-bottom:3px}.at-sec .at-thcap{font-size:12px;line-height:1.3;margin:-4px 0 8px}.at-sec .at-pl2 span{font-size:12.5px;line-height:1.3}.at-sec .at-pl2 b{font-size:14px}
-/* v4.32 time meter for lees-ageing tiers */
+/* v4.32 time meter for lees-aging tiers */
 .at-tm-ic{width:18px;height:18px;vertical-align:-3px;margin-right:6px;color:var(--gold-ink)}
 .at-tm-g{display:flex;flex-direction:column;gap:12px;margin-top:6px}
 .at-tm-r{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);gap:12px;align-items:center}
@@ -1985,7 +1986,7 @@ button.gl.gl-open i{font-style:normal;font-size:16px}
     <h3 class="eyebrow">Appearance</h3>
     <div class="thrRow"><span>Light or Dark</span><div class="seg" id="themeSeg"><button type="button" class="opt" data-t="auto">Automatic</button><button type="button" class="opt" data-t="light">Light</button><button type="button" class="opt" data-t="dark">Dark</button></div></div><p class="about" style="margin:8px 2px 0">Automatic follows your iPhone, iPad or computer setting.</p>
   </section>
-  <p class="about" style="margin:18px 4px 0">Tasting Notes v5.3. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
+  <p class="about" style="margin:18px 4px 0">Tasting Notes v5.4. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
 </div></div>
 
 <div class="welcome" id="welcome" role="dialog" aria-labelledby="wTitle"><div class="wc">
@@ -2021,19 +2022,19 @@ button.gl.gl-open i{font-style:normal;font-size:16px}
 <div class="toast" id="toast"></div>
 <datalist id="dl-event"></datalist><datalist id="dl-grape"></datalist><datalist id="dl-country"></datalist><datalist id="dl-region"></datalist>
 
-<script>var BUILD = 'v5.3';</script>
-<script src="logic.js?v=5.3"></script>
-<script src="store.js?v=5.3"></script>
-<script src="google.js?v=5.3"></script>
-<script src="lexicon.js?v=5.3"></script>
-<script src="d3data.js?v=5.3"></script>
-<script src="app.js?v=5.3"></script>
-<script src="app2.js?v=5.3"></script>
-<script src="dash.js?v=5.3"></script>
-<script src="atlasdata.js?v=5.3"></script>
-<script src="atlas.js?v=5.3"></script>
-<script src="geomap.js?v=5.3"></script>
-<script src="tour.js?v=5.3"></script>
+<script>var BUILD = 'v5.4';</script>
+<script src="logic.js?v=5.4"></script>
+<script src="store.js?v=5.4"></script>
+<script src="google.js?v=5.4"></script>
+<script src="lexicon.js?v=5.4"></script>
+<script src="d3data.js?v=5.4"></script>
+<script src="app.js?v=5.4"></script>
+<script src="app2.js?v=5.4"></script>
+<script src="dash.js?v=5.4"></script>
+<script src="atlasdata.js?v=5.4"></script>
+<script src="atlas.js?v=5.4"></script>
+<script src="geomap.js?v=5.4"></script>
+<script src="tour.js?v=5.4"></script>
 <script>
 function openSettings(){ Sync.preload(); paintGoogle(); paintThemeSeg(); $('settings').classList.add('show'); }
 document.addEventListener('click', function(e){ if (e.target.closest('.opensettings')) { e.preventDefault(); openSettings(); } });

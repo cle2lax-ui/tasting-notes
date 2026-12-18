@@ -246,21 +246,21 @@ function atLadderHTML(title, items, cap, note) {                   // v4.30 a th
 }
 var AT_LUID = 0;
 function atPyr2HTML(c) { var Q = AT_PYR2[c]; return Q ? atLadderHTML(Q.t, Q.b, 'Riper grapes, higher must weight ↑', Q.note) : ''; }
-/* v4.35 still-wine ageing rules (Reserva, Gran Reserva, Riserva, vin jaune…) as time meters */
+/* v4.35 still-wine aging rules (Reserva, Gran Reserva, Riserva, vin jaune…) as time meters */
 function atAgeHTML(i) {
   var A = window.D3G && D3G.age && D3G.age[i]; if (!A) return '';
-  return '<section class="at-sec at-age"><h3>Ageing rules <small class="at-agesub">minimum before release</small></h3>' + A.map(function (m) { return atTimeHTML(m.t, m.T); }).join('') + '</section>';
+  return '<section class="at-sec at-age"><h3>Aging rules <small class="at-agesub">minimum before release</small></h3>' + A.map(function (m) { return atTimeHTML(m.t, m.T); }).join('') + '</section>';
 }
 var AT_AGEC = {
   Spain: { n: 'National minimums for any DO; Rioja and Ribera del Duero ask for more oak (see their pages).', m: [
     { t: 'Red', T: [['Gran Reserva', '60 months; at least 18 in oak'], ['Reserva', '36 months; at least 12 in oak'], ['Crianza', '24 months; at least 6 in oak']] },
     { t: 'White and rosé', T: [['Gran Reserva', '48 months; at least 6 in oak'], ['Reserva', '24 months; at least 6 in oak'], ['Crianza', '18 months; at least 6 in oak']] }] },
-  Portugal: { n: 'Garrafeira is a national term for wines with superior character; Reserva has no set ageing.', m: [
+  Portugal: { n: 'Garrafeira is a national term for wines with superior character; Reserva has no set aging.', m: [
     { t: 'Garrafeira', T: [['Red', '30 months; at least 12 in bottle'], ['White', '12 months; at least 6 in bottle']] }] }
 };
 function atAgeCountryHTML(c) {
   var A = AT_AGEC[c]; if (!A) return '';
-  return '<section class="at-qual at-age"><h3 class="at-h">Ageing terms <small class="at-agesub">minimum before release</small></h3>' + A.m.map(function (m) { return atTimeHTML(m.t, m.T); }).join('') + '<p class="at-qn">' + esc(A.n) + '</p></section>';
+  return '<section class="at-qual at-age"><h3 class="at-h">Aging terms <small class="at-agesub">minimum before release</small></h3>' + A.m.map(function (m) { return atTimeHTML(m.t, m.T); }).join('') + '<p class="at-qn">' + esc(A.n) + '</p></section>';
 }
 /* v4.30 D4 sparkling panel on an appellation page */
 function atSparkHTML(i) {
@@ -295,7 +295,7 @@ function atTimeHTML(title, T, cap) {
   }).join('');
   var axis = '<div class="at-tm-ax">' + ticks.map(function (t, k) { return '<span style="left:' + (t / top * 100).toFixed(1) + '%">' + (!t ? '0' : k % lm ? '' : t / 12 + (t === 12 ? ' yr' : ' yrs')) + '</span>'; }).join('') + '</div>';
   return '<section class="at-qual at-tm">' + (title ? '<h3 class="at-h"><svg class="at-tm-ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 5.5V10l3 2"/></svg>' + esc(title) + '</h3>' : '') +
-    (cap !== undefined ? (cap ? '<p class="at-thcap">' + esc(cap) + '</p>' : '') : !title || /lees|ageing|release|^red$|^white|garrafeira/i.test(title) ? '' : '<p class="at-thcap">Minimum time on the lees</p>') + '<div class="at-tm-g" style="--tk:' + ticks.length + '">' + rows + '<div class="at-tm-r at-tm-axr"><div></div>' + axis + '</div></div></section>';
+    (cap !== undefined ? (cap ? '<p class="at-thcap">' + esc(cap) + '</p>' : '') : !title || /lees|aging|release|^red$|^white|garrafeira/i.test(title) ? '' : '<p class="at-thcap">Minimum time on the lees</p>') + '<div class="at-tm-g" style="--tk:' + ticks.length + '">' + rows + '<div class="at-tm-r at-tm-axr"><div></div>' + axis + '</div></div></section>';
 }
 /* v4.38 D5 fortified: range meters (sugar g/L, average age), style lists and the fortified panel */
 function atRangeHTML(title, R, unit, max, note) {
@@ -332,7 +332,7 @@ function atFortHTML(i) {
 }
 /* v4.38 country-level fortified notes (D5) */
 var AT_FORTC = {
-  Spain: ['Sherry: DO Jerez-Xérès-Sherry and DO Manzanilla-Sanlúcar de Barrameda; Spain’s first Consejo Regulador (1933)', 'Since 2021: unfortified Sherry allowed where base wine naturally reaches 15% abv', 'Market: about 26 million L a year (150 million at the 1970s peak); Spain is the biggest market, the UK the biggest export market', 'Businesses: production bodegas, almacenistas (ageing and storage) and shippers (ageing and shipping)'],
+  Spain: ['Sherry: DO Jerez-Xérès-Sherry and DO Manzanilla-Sanlúcar de Barrameda; Spain’s first Consejo Regulador (1933)', 'Since 2021: unfortified Sherry allowed where base wine naturally reaches 15% abv', 'Market: about 26 million L a year (150 million at the 1970s peak); Spain is the biggest market, the UK the biggest export market', 'Businesses: production bodegas, almacenistas (aging and storage) and shippers (aging and shipping)'],
   Portugal: ['Port: regulated by the IVDP (since 2003) with the beneficio limiting each year’s production', 'Madeira: regulated by IVBAM (since 2006); eight producers, over 1,600 growers', 'Port market: about 70 million L sold; about 82% exported, France first by volume', 'Port groups: Gran Cruz, Symington, Sogrape, Fladgate and Sogevinus make about 80% of sales'],
   France: ['VDN: sweet wines fortified during fermentation, in Roussillon, Languedoc and the southern Rhône', 'Roussillon: makes about 80% of all VDN; six VDN appellations', 'Market: almost all VDN is drunk in France; only about 2% is exported (UK, Japan, Germany lead)'],
   Australia: ['Fortified: once over 80% of Australia’s wine (mid-1900s); now about 2% of sales', 'Rutherglen Muscat: the country’s own world-famous style, from Brown Muscat in north-east Victoria']
@@ -349,7 +349,7 @@ var AT_CFACTS = {
   Hungary: ['Climate: continental; Lake Balaton and the Tokaj rivers (Bodrog, Tisza) moderate it and bring the mists that spread botrytis', 'Law: OEM (PDO) and OFJ (PGI); 22 wine regions', 'Tokaj: Aszú (at least 120 g/L sugar since 2013), Szamorodni, Eszencia; Furmint and Hárslevelű lead', 'Reds: Kékfrankos and Kadarka; Egri Bikavér and Villány are the key red names'],
   Greece: ['Climate: Mediterranean, moderated by altitude and the sea; the islands are hot, dry and windy', 'Law: PDO (ΠΟΠ) and PGI (ΠΓΕ); many PDOs fix a single native grape', 'Grapes: Assyrtiko, Xinomavro, Agiorgitiko, Moschofilero, Malagousia', 'Santorini: ungrafted vines trained low in baskets (kouloura) on phylloxera-free volcanic soil'],
   Italy: ['Climate: Alpine-influenced north to hot Mediterranean south and islands; the Apennines add altitude almost everywhere', 'Vineyards: about 700,000 ha; all 20 regions make wine; hundreds of native grapes', 'Law: DOCG and DOC (PDO), IGT (PGI), Vino; DOCG wines are tasted before release; Classico, Superiore and Riserva are regulated terms', 'Grapes: Sangiovese is the most planted red; Montepulciano, Nebbiolo, Barbera, Glera, Trebbiano and Pinot Grigio matter'],
-  Spain: ['Vineyards: the world’s largest area under vine (about 950,000 ha), much of it low-density bush vines on the hot, dry central plateau', 'Climate: Atlantic and green in the north-west, continental on the Meseta, Mediterranean along the east coast', 'Law: Vino de Pago, DOCa/DOQ (Rioja, Priorat), DO, Vino de Calidad, Vino de la Tierra; Crianza, Reserva and Gran Reserva are ageing terms', 'Grapes: Airén, Tempranillo, Bobal, Garnacha, Monastrell; Albariño, Verdejo, Viura'],
+  Spain: ['Vineyards: the world’s largest area under vine (about 950,000 ha), much of it low-density bush vines on the hot, dry central plateau', 'Climate: Atlantic and green in the north-west, continental on the Meseta, Mediterranean along the east coast', 'Law: Vino de Pago, DOCa/DOQ (Rioja, Priorat), DO, Vino de Calidad, Vino de la Tierra; Crianza, Reserva and Gran Reserva are aging terms', 'Grapes: Airén, Tempranillo, Bobal, Garnacha, Monastrell; Albariño, Verdejo, Viura'],
   Portugal: ['Climate: Atlantic in the north-west (Vinho Verde), hot and sheltered in the Douro, warm and dry in the south (Alentejo)', 'Grapes: about 250 native varieties and many old field blends; Touriga Nacional, Touriga Franca, Tinta Roriz (Aragonez), Baga, Castelão, Alvarinho, Arinto', 'Law: DOC/DOP, Vinho Regional (IGP), Vinho; Reserva and Garrafeira are label terms', 'Fortified: Port (Douro) and Madeira; Moscatel de Setúbal'],
   'England and Wales': ['Climate: cool and maritime, marginal for ripening; warming summers have driven rapid growth', 'Vineyards: about 4,000 ha and rising, mostly in the south-east on chalk and greensand', 'Styles: mostly traditional-method sparkling from Chardonnay, Pinot Noir and Meunier; still Bacchus and Pinot Noir', 'Law: English and Welsh Quality Sparkling Wine PDO, Sussex PDO, Regional Wine PGI'],
   USA: ['Scale: about 400,000 ha; California makes about 85% of the wine; Washington, Oregon and New York follow', 'Climate: Pacific fog and wind cool coastal California; Washington’s vineyards lie in the dry rain shadow of the Cascades', 'Law: AVAs are purely geographic (TTB): no rules on grapes, yields or methods', 'Labels: 85% of grapes from a named AVA, 75% of a named variety (Oregon 90% for most), 95% from a stated vintage'],
@@ -378,9 +378,9 @@ var AT_SPARKC = {
   Chile: ['About 90% tank method, fruity; traditional method from Chardonnay and Pinot Noir; Casablanca, Leyda, Limarí and Bío Bío are key; Valdivieso is the largest producer'],
   Argentina: ['Mostly tank method; quality sparkling from high Luján de Cuyo and Uco Valley sites; Seco (up to 11 g/L) is the top style; Chandon has been here since 1959'],
   France: ['Champagne: the benchmark traditional method; NV at least 15 months in the cellar (12 on lees), vintage at least 36', 'Crémant: traditional method in eight French AOCs (Alsace, Bourgogne, Loire, Limoux, Jura, Bordeaux, Die, Savoie); at least 9 months on lees, whole-bunch pressing', 'Ancestral method: Blanquette de Limoux méthode ancestrale, Bugey-Cerdon, Clairette de Die Tradition'],
-  Italy: ['Prosecco: tank method from Glera; Conegliano Valdobbiadene and Asolo are the DOCGs, Cartizze the top hill', 'Franciacorta and Trentodoc: traditional method, long lees ageing (Franciacorta NV at least 18 months)', 'Asti: sweet, low-alcohol Moscato by the Asti method (one fermentation, stopped by chilling)', 'Lambrusco: red, frothy, usually tank method; Sorbara (lightest), Grasparossa (most tannic), Salamino'],
+  Italy: ['Prosecco: tank method from Glera; Conegliano Valdobbiadene and Asolo are the DOCGs, Cartizze the top hill', 'Franciacorta and Trentodoc: traditional method, long lees aging (Franciacorta NV at least 18 months)', 'Asti: sweet, low-alcohol Moscato by the Asti method (one fermentation, stopped by chilling)', 'Lambrusco: red, frothy, usually tank method; Sorbara (lightest), Grasparossa (most tannic), Salamino'],
   Spain: ['Cava: traditional method, mostly Catalonia; Guarda at least 9 months, Reserva 18, Gran Reserva 30, Paraje Calificado 36', 'Grapes: Macabeo, Xarel-lo and Parellada, plus Chardonnay, Pinot Noir and Trepat for rosé', 'Breakaways: Corpinnat (organic, hand-picked, at least 18 months) and Clàssic Penedès DO'],
-  'England and Wales': ['Traditional method from Chardonnay, Pinot Noir and Meunier on chalk and greensand; high acidity suits long lees ageing', 'Quality Sparkling Wine PDO: at least 9 months on lees, hand-picked; Sussex PDO has stricter rules'],
+  'England and Wales': ['Traditional method from Chardonnay, Pinot Noir and Meunier on chalk and greensand; high acidity suits long lees aging', 'Quality Sparkling Wine PDO: at least 9 months on lees, hand-picked; Sussex PDO has stricter rules'],
   Austria: ['Sekt g.U. (2015): a three-tier pyramid: Klassik (at least 9 months on lees), Reserve (18 months, traditional method), Große Reserve (30 months, single municipality)'],
   USA: ['Traditional method from fog-cooled Anderson Valley, Russian River Valley, Carneros and Santa Barbara; Champagne and Cava houses founded Chandon, Roederer Estate, Domaine Carneros and Gloria Ferrer; Willamette Valley in Oregon']
 };
@@ -483,7 +483,7 @@ function atAppHTML(i) {
     homes.map(function (h) { return '<p class="at-home">Classic home of ' + esc(h) + '</p>'; }).join('') +
     sec('Climate', r[7]) + sec('Soil and terroir', r[8]) +
     (r[9] ? '<section class="at-sec"><h3>Main grapes</h3>' + (chips || '<p>' + esc(r[9]) + '</p>') + '</section>' : '') +   // v4.21 pills only (text when no grape is recognized)
-    sec('Wine styles', r[10]) + sec('D3 facts', r[11]) + sec('Benchmark producers', r[12]) + atAgeHTML(i) + atSparkHTML(i) + atFortHTML(i) + inside +   // v4.17 map and facts first, then the areas inside
+    sec('Wine styles', r[10]) + sec('D3 facts', r[11]) + sec('Benchmark producers', r[12]) + atAgeHTML(i) + atSparkHTML(i) + atFortHTML(i) + atMBack({ t: 'app', i: i }) + inside +   // v4.17 map and facts first, then the areas inside
     '<section class="at-sec at-you"><h3>Your wines from here</h3>' + (mine.length ? '<div class="at-list">' + mine.map(atWineRow).join('') + '</div>' : '<p class="at-mute">None yet.</p>') + '</section>' +
     (neighbors.length ? '<section class="at-sec"><h3>' + (nest ? 'Also inside ' + esc(D3G.rows[par][4]) : 'Nearby in ' + esc(r[2] || r[1])) + '</h3><div class="at-chips">' + neighbors.slice(0, 24).map(function (j) { return atLink({ t: 'app', i: j }, esc(D3G.rows[j][4]), 'at-chip n'); }).join('') + '</div></section>' : '');
 }
@@ -537,7 +537,7 @@ function atGrapeHTML(k) {
     '<section class="at-sec"><h3>Aromas and flavors</h3><p>' + esc(g.nose) + '</p>' + (g.cool ? '<p><b>Cooler climates:</b> ' + esc(g.cool) + '</p>' : '') + (g.warm ? '<p><b>Warmer climates:</b> ' + esc(g.warm) + '</p>' : '') + '</section>' +
     sec('In the winery', g.making) + sec('Styles', g.styles) + sec('Key regions', g.where) +
     (g.tip ? '<section class="at-sec at-tip"><h3>Tasting tip</h3><p>' + esc(g.tip) + '</p></section>' : '') +
-    where + '<section class="at-sec at-you"><h3>Your tastings</h3>' + you + '</section>';
+    where + atMBack({ t: 'grape', k: k }) + '<section class="at-sec at-you"><h3>Your tastings</h3>' + you + '</section>';
 }
 function atMakingHTML() {
   var groups = {}, order = []; (window.ATLAS_MAKING || []).forEach(function (m) { if (!groups[m.g]) { groups[m.g] = []; order.push(m.g); } groups[m.g].push(m); });
@@ -549,7 +549,7 @@ function atTopicHTML(id) {
   var sec = function (t, v) { return v ? '<section class="at-sec"><h3>' + t + '</h3><p>' + esc(v) + '</p></section>' : ''; };
   var phs = atTopicPhotos(id), ph = phs.length ? '<div class="at-tphotos' + (phs.length > 1 ? ' n2' : '') + '">' + phs.map(atPhotoHTML).join('') + '</div>' : '';
   return '<p class="at-k">' + esc(m.g) + (m.src ? ' <span class="at-src">' + esc(m.src) + '</span>' : '') + '</p><p class="at-lede">' + esc(m.sum) + '</p>' + ph + sec('How it works', m.how) + sec('Effect on the wine', m.effect) + sec('Where you’ll see it', m.where) +
-    (m.terms ? '<section class="at-sec"><h3>Key terms</h3><div class="at-chips">' + m.terms.replace(/\.$/, '').split(/;\s*/).map(function (t) { return atTermDef(t) ? '<button type="button" class="at-chip t def" data-term="' + esc(t) + '" data-tid="' + esc(m.id) + '">' + esc(t) + '</button>' : '<span class="at-chip t">' + esc(t) + '</span>'; }).join('') + '</div></section>' : '') +
+    (m.terms ? '<section class="at-sec"><h3>Key terms</h3><div class="at-chips">' + m.terms.replace(/\.$/, '').split(/;\s*/).map(function (t) { return atTermDef(t) ? '<button type="button" class="at-chip t def" data-term="' + esc(t) + '" data-tid="' + esc(m.id) + '">' + esc(t) + '</button>' : '<span class="at-chip t">' + esc(t) + '</span>'; }).join('') + '</div></section>' : '') + atMLinksHTML(m.id) +
     (sib.length ? '<section class="at-sec"><h3>More on ' + esc(m.g.toLowerCase()) + '</h3><div class="at-list">' + sib.map(function (x) { return atRowBtn({ t: 'topic', id: x.id }, x.t, ''); }).join('') + '</div></section>' : '');
 }
 /* v5.2: key-term chips on winemaking pages open a short definition */
@@ -571,6 +571,30 @@ document.addEventListener('click', function (e) {
 });
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('termSheet') && $('termSheet').classList.contains('show')) sheet('termSheet', false); });
 
+/* v5.4 winemaking ⇄ places and grapes: a topic lists the places and grapes it names; those pages list the topics back */
+function atMRef(x) {
+  if (x[0] === 'c') return D3G.countries.indexOf(x[1]) >= 0 ? { p: { t: 'country', c: x[1] }, n: x[1], k: 'pl' } : null;
+  if (x[0] === 'r') return atRows().some(function (r) { return atCountry(r) === x[1] && r[1] === x[2]; }) ? { p: { t: 'region', c: x[1], r: x[2] }, n: x[2], k: 'pl' } : null;
+  if (x[0] === 'a') { var i = -1; atRows().some(function (r, j) { if (r[4] === x[1] && atCountry(r) === x[2]) { i = j; return true; } return false; }); return i >= 0 ? { p: { t: 'app', i: i }, n: x[1], k: 'pl' } : null; }
+  if (x[0] === 'g') { var g = atGrape(x[1]); return g ? { p: { t: 'grape', k: g.k }, n: g.n, k: 'gr', c: g.c } : null; }
+  return null;
+}
+function atMLinksHTML(id) {
+  var L = ((window.ATLAS_MLINKS || {})[id] || []).map(atMRef).filter(Boolean); if (!L.length) return '';
+  var pl = L.filter(function (x) { return x.k === 'pl'; }), gr = L.filter(function (x) { return x.k === 'gr'; });
+  var row = function (h, xs, cls) { return xs.length ? '<p class="at-ck">' + h + '</p><div class="at-chips">' + xs.map(function (x) { return atLink(x.p, esc(x.n), 'at-chip ' + (cls || x.c)); }).join('') + '</div>' : ''; };
+  return '<section class="at-sec at-ml"><h3>In the Guide</h3>' + row('Places', pl, 'n') + row('Grapes', gr) + '</section>';
+}
+var AT_MBACK = null;
+function atMBack(p) {                                      // topics that name this page
+  if (!AT_MBACK) { AT_MBACK = {}; Object.keys(window.ATLAS_MLINKS || {}).forEach(function (id) { ATLAS_MLINKS[id].forEach(function (x) { var r = atMRef(x); if (!r) return; var k = JSON.stringify(r.p); (AT_MBACK[k] = AT_MBACK[k] || []).indexOf(id) < 0 && AT_MBACK[k].push(id); }); }); }
+  var q = p.t === 'app' ? { t: 'app', i: p.i } : p.t === 'region' ? { t: 'region', c: p.c, r: p.r } : p.t === 'country' ? { t: 'country', c: p.c } : p.t === 'grape' ? { t: 'grape', k: (atGrape(p.k) || {}).k } : null;
+  var ids = q ? AT_MBACK[JSON.stringify(q)] || [] : [];
+  var order = (window.ATLAS_MAKING || []).map(function (m) { return m.id; });
+  ids = ids.slice().sort(function (a, b) { return order.indexOf(a) - order.indexOf(b); });
+  if (!ids.length) return '';
+  return '<section class="at-sec at-mk"><h3>Winemaking</h3><div class="at-chips">' + ids.map(function (id) { var m = atTopic(id); return m ? atLink({ t: 'topic', id: id }, esc(m.t), 'at-chip n mk') : ''; }).join('') + '</div></section>';
+}
 function atSearchHTML(q) {
   var res = atSearch(q), lab = { country: 'Country', region: 'Region', app: 'Appellation', grape: 'Grape', topic: 'Winemaking' };
   if (!q.trim()) return '';
@@ -585,7 +609,7 @@ function atSearchHTML(q) {
 function atBody(p) {
   if (!window.D3G) return '<p class="at-lede">The appellation data is still loading.</p>';
   switch (p.t) {
-    case 'places': return atPlacesHTML(); case 'country': return atPhotoHTML(atPhotoOf(p)) + '<div class="at-top2 at-ctop">' + atMapsHTML(p) + '<div class="at-quals">' + atPyramidHTML(p.c) + atPyr2HTML(p.c) + '</div></div>' + '<div class="at-cfull">' + atFactsHTML(p.c) + atSparkCountryHTML(p.c) + atAgeCountryHTML(p.c) + atFortCountryHTML(p.c) + '</div>' + atCountryHTML(p.c); case 'region': return atPhotoHTML(atPhotoOf(p)) + atMapsHTML(p) + atRegionHTML(p.c, p.r); case 'app': return atAppMapsHTML(p);   // v4.60 country: map and quality levels side by side on a wide screen; the facts run full width below
+    case 'places': return atPlacesHTML(); case 'country': return atPhotoHTML(atPhotoOf(p)) + '<div class="at-top2 at-ctop">' + atMapsHTML(p) + '<div class="at-quals">' + atPyramidHTML(p.c) + atPyr2HTML(p.c) + '</div></div>' + '<div class="at-cfull">' + atFactsHTML(p.c) + atSparkCountryHTML(p.c) + atAgeCountryHTML(p.c) + atFortCountryHTML(p.c) + '</div>' + atCountryHTML(p.c) + atMBack(p); case 'region': return atPhotoHTML(atPhotoOf(p)) + atMapsHTML(p) + atRegionHTML(p.c, p.r) + atMBack(p); case 'app': return atAppMapsHTML(p);   // v4.60 country: map and quality levels side by side on a wide screen; the facts run full width below
     case 'grapes': return atGrapesHTML(); case 'grape': return atGrapeHTML(p.k); case 'making': return atMakingHTML(); case 'topic': return atTopicHTML(p.id);
     default: return atHomeHTML();
   }
@@ -692,4 +716,4 @@ document.addEventListener('click', function (e) {
   if (window.sheet) sheet('cardSheet', false);
   if (!AT.stack.length) atLoad(); AT.stack = [{ t: 'home' }, p]; atSave(); setView('atlas');
 });
-/*build*/(window.__V = window.__V || {})['atlas'] = 'v5.3';
+/*build*/(window.__V = window.__V || {})['atlas'] = 'v5.4';

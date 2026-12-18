@@ -803,7 +803,7 @@ function d3Fields(a) {
   if (d3Study()) f = [['Climate', a.climate], ['Soil & terroir', a.soil]].concat(f).concat([['D3 facts to know', a.facts]]);
   return f.filter(function (x) { return x[1]; });
 }
-/* v4.41 "On the label": the place's ageing and style rules from the Wine Guide (Reserva, Riserva, lees time, Colheita, VORS…), with the wine's own term first */
+/* v4.41 "On the label": the place's aging and style rules from the Wine Guide (Reserva, Riserva, lees time, Colheita, VORS…), with the wine's own term first */
 function labelRules(ri) {
   var out = [], add = function (title, T) { (T || []).forEach(function (x) { if (/\d+\s+months?/.test(x[1])) out.push({ t: title || '', n: x[0], d: String(x[1]) }); }); };
   (D3G.age && D3G.age[ri] || []).forEach(function (m) { add(m.t, m.T); });
@@ -821,7 +821,7 @@ function labelRulesHTML(w, ri) {
     return '<li><b>' + esc(x.n) + '</b>' + (x.t && !/^(minimum|average)/i.test(x.t) && !/before/i.test(x.t) ? '<small>' + esc(x.t) + '</small>' : '') + '<span>' + (mo ? (mo >= 60 && mo % 12 === 0 ? mo / 12 + ' years' : mo + ' months') : '') + (rest ? ' · ' + esc(rest) : '') + '</span></li>'; };
   if (fits.length) return '<div class="lbl"><h6>On the label</h6><ul class="lbl-l lbl-hit">' + line(fits[0]) + '</ul></div>';
   var same = L.filter(function (x) { return !(/^white/i.test(x.t) && red) && !(/^red$/i.test(x.t) && w.type && !red); });
-  return '<div class="lbl"><h6>Ageing rules here</h6><ul class="lbl-l">' + same.slice(0, 5).map(line).join('') + '</ul></div>';
+  return '<div class="lbl"><h6>Aging rules here</h6><ul class="lbl-l">' + same.slice(0, 5).map(line).join('') + '</ul></div>';
 }
 function d3CardHTML(w) {
   if (!String(w.aRegion || '').trim()) return '';
@@ -898,7 +898,7 @@ document.addEventListener('click', function (e) {
 $('syncNow').onclick = function () {
   var b = this; b.disabled = true; b.textContent = 'Syncing…';
   Sync.sync(true).then(function () { if (window.afterSync) afterSync(); toast('Synced with your Google Sheet'); })
-    .catch(function (err) { $('syncNote').hidden = false; toast(err && err.message === 'signin' ? 'Google sign-in was cancelled' : (err && err.message) || 'Could not sync'); })
+    .catch(function (err) { $('syncNote').hidden = false; toast(err && err.message === 'signin' ? 'Google sign-in was canceled' : (err && err.message) || 'Could not sync'); })
     .then(function () { b.disabled = false; b.textContent = 'Sync now'; });
 };
 
@@ -1711,7 +1711,7 @@ function wineListPdf(list, layout, from) {
     return D.output('blob');
   });
 }
-/*build*/(window.__V = window.__V || {})['app2'] = 'v5.3';
+/*build*/(window.__V = window.__V || {})['app2'] = 'v5.4';
 /* v4.41 Wine Guide links from Tasting, Notebook and Dashboard; the guide's Back button returns to where you came from */
 function guideRowOf(region, country) { if (!window.D3G || !String(region || '').trim() || !window.d3Hits) return -1; var hits = d3Hits(region); if (!hits.length) return -1; var ck = answerKey(country || ''); if (!ck) return hits[0]; var m = hits.filter(function (i) { return answerKey(D3G.countries[D3G.rows[i][0]]) === ck; }); return m.length ? m[0] : hits[0]; }
 function guideBtn(p, html, cls) { return '<button type="button" class="gl' + (cls ? ' ' + cls : '') + '" data-guide=\'' + esc(JSON.stringify(p)) + '\'>' + html + '</button>'; }
