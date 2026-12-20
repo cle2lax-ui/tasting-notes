@@ -104,9 +104,10 @@ function geoPlan(d, p) {
       var ccx = mk0 ? mk0[0] / 1e4 : (cb0[0] + cb0[2]) / 2, ccy = mk0 ? mk0[1] / 1e4 : (cb0[1] + cb0[3]) / 2;
       var chw = (cb0[2] - cb0[0]) / 2, chh = (cb0[3] - cb0[1]) / 2;
       if (mk0) { chw = Math.min(chw, 0.12); chh = Math.min(chh, 0.09); }
+      var small = d.country === 'France' && (d.ar[cur] || 0) > 0 && (d.ar[cur] || 0) < 2000;   // v5.15 parcel-exact appellations (INAO) are small: zoom in closer
       var kids = (nest && nkids.length) || (d.mk && have.some(function (x) { return d.mk[x.i] && d.via[x.i] === row[4]; })), reach = kids ? 1.15 : 2.2;   // its own dotted places need room to read
-      var hw = Math.max(chw * 1.25, Math.min(Math.max(ccx - frame[0], frame[2] - ccx), Math.max(chw * reach, 0.2)));
-      var hh = Math.max(chh * 1.25, Math.min(Math.max(ccy - frame[1], frame[3] - ccy), Math.max(chh * reach, 0.15)));
+      var hw = Math.max(chw * 1.25, Math.min(Math.max(ccx - frame[0], frame[2] - ccx), Math.max(chw * reach, small ? 0.06 : 0.2)));
+      var hh = Math.max(chh * 1.25, Math.min(Math.max(ccy - frame[1], frame[3] - ccy), Math.max(chh * reach, small ? 0.045 : 0.15)));
       if (!mk0 && !kids) {                       // v4.15 reach out until a few neighbors from the region are in view (Clare Valley, remote GIs)
         var kc = Math.cos(ccy * Math.PI / 180), ds = [];
         geoRows(c).forEach(function (x) {
@@ -115,14 +116,14 @@ function geoPlan(d, p) {
           var dx = Math.max(b[0] - ccx, ccx - b[2], 0) * kc, dy = Math.max(b[1] - ccy, ccy - b[3], 0); ds.push(Math.hypot(dx, dy));
         });
         ds.sort(function (a, b) { return a - b; });
-        var need = ds.length ? ds[Math.min(2, ds.length - 1)] * 1.45 + 0.08 : 0, cap = Math.min(2, Math.max(chw, chh) * 8);
+        var need = ds.length ? ds[Math.min(2, ds.length - 1)] * 1.45 + (small ? 0.03 : 0.08) : 0, cap = Math.min(2, Math.max(chw, chh) * 8);
         if (need && need <= cap) { hh = Math.max(hh, need); hw = Math.max(hw, need / kc); }
       }
       frame = [ccx - hw, ccy - hh, ccx + hw, ccy + hh];
     }
   }
   // never closer than ~25 km across, so a tiny appellation still sits in its landscape
-  var kx = Math.cos(((frame[1] + frame[3]) / 2) * Math.PI / 180), minDeg = 0.23, fw = (frame[2] - frame[0]) * kx, fh = frame[3] - frame[1];
+  var kx = Math.cos(((frame[1] + frame[3]) / 2) * Math.PI / 180), minDeg = (mode === 'app' && cur && d.country === 'France' && (d.ar[cur] || 0) > 0 && (d.ar[cur] || 0) < 2000) ? 0.1 : 0.23, fw = (frame[2] - frame[0]) * kx, fh = frame[3] - frame[1];
   if (fw < minDeg) { var gx = (minDeg - fw) / kx / 2; frame[0] -= gx; frame[2] += gx; fw = minDeg; }
   if (fh < minDeg * 0.7) { var gy = (minDeg * 0.7 - fh) / 2; frame[1] -= gy; frame[3] += gy; fh = minDeg * 0.7; }
   if (mode === 'app' && !nest) {                  // neighbors from the rest of the region, for context (never move the frame)
@@ -472,4 +473,4 @@ function geoOpen(d, p, title) {
   st.addEventListener('gesturechange', function (e) { if (Object.keys(P).length || !gk) return; e.preventDefault(); var q = rel(e); zoomAt(gk * e.scale, q.x, q.y); });
   st.addEventListener('gestureend', function () { gk = 0; });
 }
-/*build*/(window.__V = window.__V || {})['geomap'] = 'v5.14';
+/*build*/(window.__V = window.__V || {})['geomap'] = 'v5.15';
