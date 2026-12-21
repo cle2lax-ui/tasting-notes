@@ -275,7 +275,7 @@ function atTierPyrHTML(title, T, note) {
   var N = T.length, bh = Math.max.apply(null, T.map(function (t) { return String(t[1]).length; })) > 30 ? 62 : 46, H = N * bh, W = 118, cl = ['pd', 'pg', 'pn'];
   var svg = '<svg class="at-pyr" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" aria-hidden="true">';
   T.forEach(function (t, i) {
-    var w0 = W * (0.16 + 0.84 * i / N), w1 = W * (0.16 + 0.84 * (i + 1) / N), y0 = i * bh + 1, y1 = (i + 1) * bh - 1;
+    var w0 = W * i / N, w1 = W * (i + 1) / N, y0 = i * bh + (i ? 1 : 0), y1 = (i + 1) * bh - 1;   // v5.16 a full triangle: pointed top, straight sides
     svg += '<path class="pq ' + cl[Math.min(i, 2)] + '" d="M' + ((W - w0) / 2).toFixed(1) + ' ' + y0 + 'H' + ((W + w0) / 2).toFixed(1) + 'L' + ((W + w1) / 2).toFixed(1) + ' ' + y1 + 'H' + ((W - w1) / 2).toFixed(1) + 'Z"/>';
   });
   svg += '</svg>';
@@ -404,7 +404,7 @@ function atPyramidHTML(c) {
   var bands = []; P.forEach(function (t) { t[1].forEach(function (n) { bands.push({ t: t[0], n: n }); }); });
   var N = bands.length, bh = 30, H = N * bh, W = 118, svg = '<svg class="at-pyr" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" aria-hidden="true">';
   bands.forEach(function (b, i) {
-    var w0 = W * (0.16 + 0.84 * i / N), w1 = W * (0.16 + 0.84 * (i + 1) / N), y0 = i * bh + 1, y1 = (i + 1) * bh - 1;
+    var w0 = W * i / N, w1 = W * (i + 1) / N, y0 = i * bh + (i ? 1 : 0), y1 = (i + 1) * bh - 1;   // v5.16 a full triangle: pointed top, straight sides
     svg += '<path class="pq ' + (b.t === 'No GI' ? 'pn' : b.t === 'PGI' ? 'pg' : 'pd') + '" d="M' + ((W - w0) / 2).toFixed(1) + ' ' + y0 + 'H' + ((W + w0) / 2).toFixed(1) + 'L' + ((W + w1) / 2).toFixed(1) + ' ' + y1 + 'H' + ((W - w1) / 2).toFixed(1) + 'Z"/>';
   });
   svg += '</svg>';
@@ -416,7 +416,7 @@ function atCountryHTML(c) {
   rows.forEach(function (r) { if (atCountry(r) !== c) return; if (!(r[1] in n)) { n[r[1]] = 0; regs.push(r[1]); } n[r[1]]++; });
   var cov = window.d3Coverage ? d3Coverage(window.ALL || []) : { byR: {} };
   return '<p class="at-lede">' + regs.length + ' region' + (regs.length === 1 ? '' : 's') + ' in your D3 grids.</p><div class="at-list">' +
-    regs.map(function (rg) { var t = cov.byR[c + '|' + rg] || 0; return atRowBtn({ t: 'region', c: c, r: rg }, rg, n[rg] + ' appellation' + (n[rg] === 1 ? '' : 's') + (t ? ' · ' + t + ' tasted' : '')); }).join('') + '</div>';
+    regs.map(function (rg) { var t = cov.byR[c + '|' + rg] || 0; var gl = atGlance(c, rg); return atRowBtn({ t: 'region', c: c, r: rg }, rg, (gl ? gl[1] + ' · ' + gl[2] + ' · ' : '') + n[rg] + ' appellation' + (n[rg] === 1 ? '' : 's') + (t ? ' · ' + t + ' tasted' : '')); }).join('') + '</div>';
 }
 /* v4.16 nesting: in the USA, Australia and South Africa each appellation knows the one it sits inside (D3G.nest) */
 var AT_KIDS = null;
@@ -758,7 +758,7 @@ function atSearchHTML(q) {
 function atBody(p) {
   if (!window.D3G) return '<p class="at-lede">The appellation data is still loading.</p>';
   switch (p.t) {
-    case 'places': return atPlacesHTML(); case 'country': return atPhotoHTML(atPhotoOf(p)) + '<div class="at-top2 at-ctop">' + atMapsHTML(p) + '<div class="at-quals">' + atPyramidHTML(p.c) + atPyr2HTML(p.c) + '</div></div>' + '<div class="at-cfull">' + atFactsHTML(p.c) + atSparkCountryHTML(p.c) + atAgeCountryHTML(p.c) + atFortCountryHTML(p.c) + '</div>' + atCountryHTML(p.c) + atMBack(p); case 'region': return atPhotoHTML(atPhotoOf(p)) + atRegionIntroHTML(p.c, p.r) + atMapsHTML(p) + atRegionHTML(p.c, p.r) + atMBack(p); case 'sub': return atSubHTML(p.c, p.r, p.s); case 'app': return atAppMapsHTML(p);   // v4.60 country: map and quality levels side by side on a wide screen; the facts run full width below
+    case 'places': return atPlacesHTML(); case 'country': return atPhotoHTML(atPhotoOf(p)) + (((atPL(p.c) || {}).country || {}).lede ? '<p class="at-lede at-plede">' + esc(atPL(p.c).country.lede) + '</p>' : '') + '<div class="at-top2 at-ctop">' + atMapsHTML(p) + '<div class="at-quals">' + atPyramidHTML(p.c) + atPyr2HTML(p.c) + '</div></div>' + '<div class="at-cfull">' + atFactsHTML(p.c) + atCountryIntroHTML(p.c) + atSparkCountryHTML(p.c) + atAgeCountryHTML(p.c) + atFortCountryHTML(p.c) + '</div>' + atCountryHTML(p.c) + atMBack(p); case 'region': return atPhotoHTML(atPhotoOf(p)) + atRegionIntroHTML(p.c, p.r) + atMapsHTML(p) + atRegionHTML(p.c, p.r) + atMBack(p); case 'sub': return atSubHTML(p.c, p.r, p.s); case 'app': return atAppMapsHTML(p);   // v4.60 country: map and quality levels side by side on a wide screen; the facts run full width below
     case 'grapes': return atGrapesHTML(); case 'grape': return atGrapeHTML(p.k); case 'making': return atMakingHTML(); case 'topic': return atTopicHTML(p.id); case 'flow': return atFlowHTML(p.id);
     default: return atHomeHTML();
   }
@@ -860,6 +860,20 @@ function atTablesHTML(T, open) {
       (t.lede ? '<p class="at-qn">' + esc(t.lede) + '</p>' : '') + tb + (t.note ? '<p class="at-qn">' + esc(t.note) + '</p>' : '') + '</details>';
   }).join('');
 }
+function atCountryIntroHTML(c) {                                // v5.16 the book's country overview, below the map and quality levels
+  var P = atPL(c), K = P && P.country; if (!K) return '';
+  var dl = function (t, L, src) { return L && L.length ? '<section class="at-qual at-dl"><h3 class="at-h">' + esc(t) + (src ? ' <span class="at-src">' + esc(src) + '</span>' : '') + '</h3><dl>' + L.map(function (x) { return '<div><dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd></div>'; }).join('') + '</dl></section>' : ''; };
+  var ul = function (t, L, src) { return L && L.length ? '<section class="at-qual at-know"><h3 class="at-h">' + esc(t) + (src ? ' <span class="at-src">' + esc(src) + '</span>' : '') + '</h3><ul>' + L.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></section>' : ''; };
+  var tl = K.history && K.history.length ? '<section class="at-qual at-tl"><h3 class="at-h">Four moments <span class="at-src">' + esc(K.src) + '</span></h3><ol>' + K.history.map(function (x) { return '<li><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span></li>'; }).join('') + '</ol></section>' : '';
+  var ex = (K.extra || []).map(function (x) {
+    if (x.table) return '<section class="at-qual"><h3 class="at-h">' + esc(x.t) + ' <span class="at-src">' + esc(x.src) + '</span></h3>' + atTablesHTML([{ head: x.table.head, rows: x.table.rows }], true).replace(/^<details class="at-sec at-tbx" open><summary><h3>At a glance<\/h3><\/summary>/, '').replace(/<\/details>$/, '') + (x.table.note ? '<p class="at-qn">' + esc(x.table.note) + '</p>' : '') + '</section>';
+    return dl(x.t, x.dl, x.src);
+  }).join('');
+  return '<div class="at-cbook">' + ul('Climate and site', K.know, K.src + '.1') + dl('Wine law', K.law, K.law_src) +
+    (K.tiers ? atTierPyrHTML(K.tiers.t, K.tiers.T, K.tiers.note) : '') + ex + tl +
+    ul('Business', K.business, K.src) + ul('In the vineyard and winery', K.winery, K.src) + '</div>';
+}
+function atGlance(c, rg) { var K = (atPL(c) || {}).country; if (!K || !K.glance) return null; var n = atNorm(rg); return K.glance.filter(function (g) { var m = atNorm(g[0]); return n === m || n.indexOf(m) === 0; })[0] || null; }
 function atRegionIntroHTML(c, rg) {
   var P = atPL(c), R = P && P.regions ? P.regions[rg] : null; if (!R) return '';
   return '<p class="at-lede at-plede">' + esc(R.lede) + '</p>' + atKnowHTML(R.know, 'Know this', R.src) + atTablesHTML(R.tables);
@@ -907,4 +921,4 @@ document.addEventListener('click', function (e) {
   if (window.sheet) sheet('cardSheet', false);
   if (!AT.stack.length) atLoad(); AT.stack = [{ t: 'home' }, p]; atSave(); setView('atlas');
 });
-/*build*/(window.__V = window.__V || {})['atlas'] = 'v5.16';
+/*build*/(window.__V = window.__V || {})['atlas'] = 'v5.17';
