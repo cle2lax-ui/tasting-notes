@@ -108,7 +108,7 @@ function atTitle(p) {
   if (p.t === 'home') return 'Wines of the World: The Field Guide'; if (p.t === 'places') return 'Places'; if (p.t === 'grapes') return 'Wine Grapes'; if (p.t === 'making') return 'Winemaking';
   if (p.t === 'country') return p.c; if (p.t === 'region') return p.r; if (p.t === 'sub') { var S = atPLsub(p.c, p.r, p.s); return (S && S.title) || p.s; } if (p.t === 'app') { var r = D3G.rows[p.i]; return r ? r[4] : ''; }
   if (p.t === 'grape') { var g = atGrape(p.k); return g ? g.n : p.k; } if (p.t === 'topic') { var m = atTopic(p.id); return m ? m.t : ''; } if (p.t === 'flow') { var f = atFlow(p.id); return f ? f.t : ''; }
-  if (p.t === 'search') return 'Search'; return '';
+  if (p.t === 'search') return 'Search'; if (p.t === 'learn') return 'Wine Learner'; if (p.t === 'quiz') return window.lnTitle ? lnTitle(p.m) : ''; return '';
 }
 function atTopic(id) { return (window.ATLAS_MAKING || []).filter(function (m) { return m.id === id; })[0] || null; }
 function atLink(p, html, cls) { return '<button type="button" class="at-a' + (cls ? ' ' + cls : '') + '" data-at=\'' + esc(JSON.stringify(p)) + '\'>' + html + '</button>'; }
@@ -156,8 +156,10 @@ function atHomeHTML() {
     door({ t: 'places' }, 'Places and Maps', rows.length + ' appellations in ' + D3G.countries.length + ' countries', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-6.2-6.5-11.2a6.5 6.5 0 0113 0C18.5 14.8 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.3"/></svg>') +
     door({ t: 'grapes' }, 'Wine Grapes', nG + ' grape profiles, red and white', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="10" r="2.4"/><circle cx="14" cy="10" r="2.4"/><circle cx="11.5" cy="14.2" r="2.4"/><circle cx="16.5" cy="14.2" r="2.4"/><circle cx="14" cy="18.4" r="2.4"/><path d="M12 7.6c0-2 1.2-3.6 3.4-4.2"/></svg>') +
     door({ t: 'making' }, 'Winemaking', 'Process maps for the world’s major wine styles, plus ' + nM + ' topics from yeast to closures', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="6.5" ry="2.4"/><path d="M5.5 6v12c0 1.3 2.9 2.4 6.5 2.4s6.5-1.1 6.5-2.4V6"/><path d="M5.6 10.5c1.4 1 3.8 1.6 6.4 1.6s5-.6 6.4-1.6M5.6 15c1.4 1 3.8 1.6 6.4 1.6s5-.6 6.4-1.6"/></svg>') +
+    (function () { var s = window.lnStore ? lnStore() : null, k = s ? lnStreak(s) : 0, t = s && s.d[atDayNo()];   // v5.18 Wine Learner
+      return door({ t: 'learn' }, 'Wine Learner', (t ? 'Daily 5 done · ' + t.s + ' of ' + t.n : 'Today’s Daily 5 is ready') + (k ? ' · ' + k + '-day streak' : '') + '. Guess the Region and True or False', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-4.5L21 9l-9 4.5z"/><path d="M7 11v4.5c0 1.4 2.2 2.8 5 2.8s5-1.4 5-2.8V11"/><path d="M21 9v5"/></svg>'); })() +
     '</div>' +
-    (last ? '<p class="at-k">Continue where you left off</p>' + atRowBtn(last, atTitle(last), { places: 'Places', grapes: 'Grapes', making: 'Winemaking', country: 'Country', region: 'Region', app: 'Appellation', grape: 'Grape', topic: 'Winemaking', flow: 'Process map', search: 'Search' }[last.t] || '') : '') +
+    (last && last.t !== 'quiz' && last.t !== 'learn' ? '<p class="at-k">Continue where you left off</p>' + atRowBtn(last, atTitle(last), { places: 'Places', grapes: 'Grapes', making: 'Winemaking', country: 'Country', region: 'Region', app: 'Appellation', grape: 'Grape', topic: 'Winemaking', flow: 'Process map', search: 'Search' }[last.t] || '') : '') +
     (tr ? '<p class="at-k">Today’s appellation</p>' + atLink({ t: 'app', i: ti }, atTodayThumb(ti, tr) + '<span class="at-today-tx"><b>' + esc(tr[4]) + '</b><small>' + esc([tr[2] || tr[1], atCountry(tr)].filter(Boolean).join(' · ')) + '</small><span class="at-today-f">' + esc(String(tr[11] || tr[7] || '').split(/;\s*/)[0]) + '</span></span>', 'at-today') : '') +
     atWeekHTML() +
     '<p class="at-src">Places from your WSET D3 grids and the D4 sparkling guide. Grape profiles and winemaking notes written for this app and checked against the D1, D3, D4 and D5 study texts.</p>';
@@ -759,7 +761,7 @@ function atBody(p) {
   if (!window.D3G) return '<p class="at-lede">The appellation data is still loading.</p>';
   switch (p.t) {
     case 'places': return atPlacesHTML(); case 'country': return atPhotoHTML(atPhotoOf(p)) + (((atPL(p.c) || {}).country || {}).lede ? '<p class="at-lede at-plede">' + esc(atPL(p.c).country.lede) + '</p>' : '') + '<div class="at-top2 at-ctop">' + atMapsHTML(p) + '<div class="at-quals">' + atPyramidHTML(p.c) + atPyr2HTML(p.c) + '</div></div>' + '<div class="at-cfull">' + atFactsHTML(p.c) + atCountryIntroHTML(p.c) + atSparkCountryHTML(p.c) + atAgeCountryHTML(p.c) + atFortCountryHTML(p.c) + '</div>' + atCountryHTML(p.c) + atMBack(p); case 'region': return atPhotoHTML(atPhotoOf(p)) + atRegionIntroHTML(p.c, p.r) + atMapsHTML(p) + atRegionHTML(p.c, p.r) + atMBack(p); case 'sub': return atSubHTML(p.c, p.r, p.s); case 'app': return atAppMapsHTML(p);   // v4.60 country: map and quality levels side by side on a wide screen; the facts run full width below
-    case 'grapes': return atGrapesHTML(); case 'grape': return atGrapeHTML(p.k); case 'making': return atMakingHTML(); case 'topic': return atTopicHTML(p.id); case 'flow': return atFlowHTML(p.id);
+    case 'learn': return window.lnHomeHTML ? lnHomeHTML() : ''; case 'quiz': return window.lnQuizHTML ? lnQuizHTML(p) : ''; case 'grapes': return atGrapesHTML(); case 'grape': return atGrapeHTML(p.k); case 'making': return atMakingHTML(); case 'topic': return atTopicHTML(p.id); case 'flow': return atFlowHTML(p.id);
     default: return atHomeHTML();
   }
 }
@@ -773,7 +775,8 @@ function atTrail(p) {
   if (p.t === 'app') { var r = D3G.rows[p.i]; if (r) { var c = atCountry(r); t.push({ t: 'country', c: c }); t.push({ t: 'region', c: c, r: r[1] }); if (r[2] && atSubPage(c, r[1], r[2])) t.push({ t: 'sub', c: c, r: r[1], s: r[2] }); if (atNested(c)) atAncestors(p.i).forEach(function (j) { t.push({ t: 'app', i: j }); }); } }
   if (p.t === 'grapes' || p.t === 'grape') t.push({ t: 'grapes' });
   if (p.t === 'making' || p.t === 'topic' || p.t === 'flow') t.push({ t: 'making' });
-  if (p.t === 'app' || p.t === 'grape' || p.t === 'topic' || p.t === 'flow' || p.t === 'search') t.push(p);
+  if (p.t === 'learn' || p.t === 'quiz') t.push({ t: 'learn' });
+  if (p.t === 'app' || p.t === 'grape' || p.t === 'topic' || p.t === 'flow' || p.t === 'search' || p.t === 'quiz') t.push(p);
   return t;
 }
 function atTrailHTML(p) {
@@ -800,7 +803,7 @@ function atRender(fwd) {
   el.innerHTML = '<div class="at-head' + (home ? ' home' : '') + '">' + back + '<div class="at-bar">' + (home ? '' : atTrailHTML(p) + '<button type="button" class="at-homeb" id="atHome" aria-label="Search the Wine Guide"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg></button>') + '</div>' +
     '<h2 class="at-title' + (p.t === 'grape' ? ' g-' + ((atGrape(p.k) || {}).c || '') : '') + '">' + esc(atTitle(p)) + '</h2></div>' + sub +
     '<div class="at-page' + (fwd === true ? ' fwd' : fwd === false ? ' bck' : '') + '">' + atBody(p) + '</div><div id="atRes"></div>';
-  window.scrollTo(0, 0); atMastH(); atStuck(); if (window.geoFill) geoFill(); if (window.geoThumbFill) geoThumbFill();
+  window.scrollTo(0, 0); atMastH(); atStuck(); if (window.geoFill) geoFill(); if (window.geoThumbFill) geoThumbFill(); if (window.lnMapFill) lnMapFill();
 }
 /* v4.07 the path and the page's name stay pinned under the top bar while the page scrolls */
 function atMastH() { var m = document.querySelector('.mast'); if (m) document.documentElement.style.setProperty('--masth', m.offsetHeight + 'px'); }
@@ -921,4 +924,4 @@ document.addEventListener('click', function (e) {
   if (window.sheet) sheet('cardSheet', false);
   if (!AT.stack.length) atLoad(); AT.stack = [{ t: 'home' }, p]; atSave(); setView('atlas');
 });
-/*build*/(window.__V = window.__V || {})['atlas'] = 'v5.17';
+/*build*/(window.__V = window.__V || {})['atlas'] = 'v5.18';
