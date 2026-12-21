@@ -389,7 +389,7 @@ var AT_SPARKC = {
 var AT_SPARKT = { 'South Africa': [['Cap Classique Extended Lees Ageing', 'min 36 months on lees'], ['Cap Classique', 'min 12 months on lees']], Germany: [['Winzersekt', 'min 9 months on lees']] };
 function atSparkCountryHTML(c) {
   var L = AT_SPARKC[c]; if (!L) return '';
-  return (AT_SPARKT[c] ? '' : '') + '<section class="at-qual at-spark"><h3 class="at-h">Sparkling wine <span class="at-src">D4</span></h3><ul class="at-rules">' + L.map(function (r) { var k = r.indexOf(': '); return '<li>' + (k > 0 && k < 32 ? '<b>' + esc(r.slice(0, k)) + '</b> ' + esc(r.slice(k + 2)) : esc(r)) + '</li>'; }).join('') + '</ul>' + (AT_SPARKT[c] ? atTimeHTML('Minimum time on lees', AT_SPARKT[c]) : '') + '</section>';
+  return (AT_SPARKT[c] ? '' : '') + '<section class="at-qual at-spark"><h3 class="at-h">Sparkling wine <span class="at-src">' + (c === 'Austria' ? 'Wine Guide' : 'D4') + '</span></h3><ul class="at-rules">' + L.map(function (r) { var k = r.indexOf(': '); return '<li>' + (k > 0 && k < 32 ? '<b>' + esc(r.slice(0, k)) + '</b> ' + esc(r.slice(k + 2)) : esc(r)) + '</li>'; }).join('') + '</ul>' + (AT_SPARKT[c] ? atTimeHTML('Minimum time on lees', AT_SPARKT[c]) : '') + '</section>';
 }
 function atPyramidHTML(c) {
   var nz = AT_NEST[c];
@@ -924,4 +924,4 @@ document.addEventListener('click', function (e) {
   if (window.sheet) sheet('cardSheet', false);
   if (!AT.stack.length) atLoad(); AT.stack = [{ t: 'home' }, p]; atSave(); setView('atlas');
 });
-/*build*/(window.__V = window.__V || {})['atlas'] = 'v5.18';
+/*build*/(window.__V = window.__V || {})['atlas'] = 'v5.19';
