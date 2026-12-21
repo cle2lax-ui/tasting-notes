@@ -369,7 +369,7 @@ function atFactsHTML(c) {
   var top = Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a] || a.localeCompare(b); }).slice(0, 6).map(function (k) { var g = window.atGrape && atGrape(k); return g ? g.n : (window.gName ? gName(k) : k); });
   if (top.length) L.push('Leading grapes in the guide: ' + top.join(', '));
   L.push('In the guide: ' + n + ' appellations in ' + Object.keys(regs).length + ' regions');
-  return '<section class="at-qual at-facts0"><h3 class="at-h">Quick facts <span class="at-src">D3</span></h3>' + atRulesHTML(L) + '</section>';
+  return '<section class="at-qual at-facts0"><h3 class="at-h">Quick facts <span class="at-src">' + (c === 'England and Wales' ? 'D4' : 'D3') + '</span></h3>' + atRulesHTML(L) + '</section>';
 }
 /* v4.30 country-level sparkling notes */
 var AT_SPARKC = {
@@ -924,4 +924,4 @@ document.addEventListener('click', function (e) {
   if (window.sheet) sheet('cardSheet', false);
   if (!AT.stack.length) atLoad(); AT.stack = [{ t: 'home' }, p]; atSave(); setView('atlas');
 });
-/*build*/(window.__V = window.__V || {})['atlas'] = 'v5.24';
+/*build*/(window.__V = window.__V || {})['atlas'] = 'v5.25';
