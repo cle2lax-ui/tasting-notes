@@ -2053,6 +2053,28 @@ button.gl.gl-open i{font-style:normal;font-size:16px}
 .tour-back{all:unset;cursor:pointer;color:rgba(255,248,236,.85);font-weight:600;font-size:15px;margin-right:16px;padding:8px 2px}
 .tour-card:focus{outline:0}.tour-back:focus-visible,.tour-skip:focus-visible{outline:2px solid #F3DFA8;outline-offset:3px}.tour-next:focus-visible{outline:0;box-shadow:0 0 0 3px rgba(255,248,236,.45)}
 @media (max-height:700px){.tour-top{padding-top:16px}.tour-shot{padding-top:10px}.tour-shot img{min-height:200px}.tour-tx{padding-top:12px}.tour-tx h2{font-size:21px;margin:4px 0 6px}.tour-tx ul{font-size:13px;line-height:1.35}.tour-bot{padding:12px 20px 16px}}
+/* v5.16 place content from the Field Guide book */
+.at-plede{font:400 17px/1.5 var(--serif);color:var(--ink)}
+.at-slede{margin:-2px 2px 10px;font-size:14px}
+.at-know ul{list-style:none;margin:4px 0 6px;padding:0;display:flex;flex-direction:column;gap:9px}
+.at-know li{position:relative;padding-left:16px;font-size:15px;line-height:1.48;color:var(--ink-2)}
+.at-know li::before{content:"";position:absolute;left:1px;top:.55em;width:6px;height:6px;background:var(--sig);transform:rotate(45deg)}
+.at-know b{color:var(--ink);font-weight:650}
+.at-pknow{margin:0}
+.at-tbx>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between}
+.at-tbx>summary::-webkit-details-marker{display:none}
+.at-tbx>summary::after{content:"+";font:500 20px/1 var(--sans);color:var(--gold-ink);margin-left:10px}
+.at-tbx[open]>summary::after{content:"\2212"}
+.at-tbx>summary h3{margin:0}
+.at-tbw{overflow-x:auto;margin:8px 0 4px}
+.at-tb{width:100%;border-collapse:collapse;font-size:14px;line-height:1.38}
+.at-tb th{text-align:left;font:600 10.5px/1.2 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:6px 10px 6px 0;border-bottom:1.5px solid var(--ink)}
+.at-tb td{padding:8px 10px 8px 0;border-bottom:1px solid var(--line);vertical-align:top;color:var(--ink-2)}
+.at-tb td:first-child{min-width:7.5em;color:var(--ink)}
+.at-key{display:inline-block;font:700 10px/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:#fff;background:var(--sig);border-radius:9px;padding:4px 7px;margin-right:6px}
+.at-lvk{background:var(--sig)!important;color:#fff!important}
+.at-fx .at-rules li{font-size:15px}
+.at-fx.wg h3 .at-src{background:var(--line);color:var(--ink-2)}
 </style>
 </head>
 <body data-view="notebook">
@@ -2213,7 +2235,7 @@ button.gl.gl-open i{font-style:normal;font-size:16px}
     <h3 class="eyebrow">Appearance</h3>
     <div class="thrRow"><span>Light or Dark</span><div class="seg" id="themeSeg"><button type="button" class="opt" data-t="auto">Automatic</button><button type="button" class="opt" data-t="light">Light</button><button type="button" class="opt" data-t="dark">Dark</button></div></div><p class="about" style="margin:8px 2px 0">Automatic follows your iPhone, iPad or computer setting.</p>
   </section>
-  <p class="about" style="margin:18px 4px 0">Tasting Notes v5.15. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
+  <p class="about" style="margin:18px 4px 0">Tasting Notes v5.16. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
 </div></div>
 
 <div class="welcome" id="welcome" role="dialog" aria-labelledby="wTitle"><div class="wc">
@@ -2249,19 +2271,20 @@ button.gl.gl-open i{font-style:normal;font-size:16px}
 <div class="toast" id="toast"></div>
 <datalist id="dl-event"></datalist><datalist id="dl-grape"></datalist><datalist id="dl-country"></datalist><datalist id="dl-region"></datalist>
 
-<script>var BUILD = 'v5.15';</script>
-<script src="logic.js?v=5.15"></script>
-<script src="store.js?v=5.15"></script>
-<script src="google.js?v=5.15"></script>
-<script src="lexicon.js?v=5.15"></script>
-<script src="d3data.js?v=5.15"></script>
-<script src="app.js?v=5.15"></script>
-<script src="app2.js?v=5.15"></script>
-<script src="dash.js?v=5.15"></script>
-<script src="atlasdata.js?v=5.15"></script>
-<script src="atlas.js?v=5.15"></script>
-<script src="geomap.js?v=5.15"></script>
-<script src="tour.js?v=5.15"></script>
+<script>var BUILD = 'v5.16';</script>
+<script src="logic.js?v=5.16"></script>
+<script src="store.js?v=5.16"></script>
+<script src="google.js?v=5.16"></script>
+<script src="lexicon.js?v=5.16"></script>
+<script src="d3data.js?v=5.16"></script>
+<script src="app.js?v=5.16"></script>
+<script src="app2.js?v=5.16"></script>
+<script src="dash.js?v=5.16"></script>
+<script src="atlasdata.js?v=5.16"></script>
+<script src="placecontent.js?v=5.16"></script>
+<script src="atlas.js?v=5.16"></script>
+<script src="geomap.js?v=5.16"></script>
+<script src="tour.js?v=5.16"></script>
 <script>
 function openSettings(){ Sync.preload(); paintGoogle(); paintThemeSeg(); $('settings').classList.add('show'); }
 document.addEventListener('click', function(e){ if (e.target.closest('.opensettings')) { e.preventDefault(); openSettings(); } });

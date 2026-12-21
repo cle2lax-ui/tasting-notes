@@ -66,6 +66,8 @@ function geoPlan(d, p) {
     if (nest) { var np = atPar(p.i), keep = [p.i].concat(nkids, np >= 0 ? atKids(np) : []); rows = geoRows(c).filter(function (x) { return keep.indexOf(x.i) >= 0; }); }   // v4.16 this area, the areas inside it, its sister areas
     if (d.via[cur]) note = d.via[cur].charAt(0) === '=' ? d.via[cur].slice(1) : 'Shown within ' + d.via[cur] + ', the appellation it belongs to.';
     if (d.mk && d.mk[cur]) note = 'The boundary data has no outline for ' + row[4] + '; the dot marks ' + d.mk[cur][2] + (d.via[cur] && d.via[cur].charAt(0) !== '=' ? ', within ' + d.via[cur] + '.' : '.');
+  } else if (p.t === 'sub') {                   // v5.16 a sub-region page: just its own appellations
+    c = p.c; mode = 'region'; rows = geoRows(c).filter(function (x) { return x.r[1] === p.r && (x.r[2] || '') === p.s; });
   } else if (p.t === 'region') {
     c = p.c; mode = 'region'; rows = geoRows(c).filter(function (x) { return x.r[1] === p.r; });
     if (window.atNested && atNested(c)) { var T = atRegionTops(c, p.r), kp = T.list.concat(T.root >= 0 ? [T.root] : []); rows = rows.filter(function (x) { return kp.indexOf(x.i) >= 0; }); }   // v4.16 the outermost areas only
@@ -393,7 +395,7 @@ var geoRT; window.addEventListener('resize', function () { clearTimeout(geoRT); 
 document.addEventListener('click', function (e) {
   var box = e.target.closest('#atlas .gm-box'); if (!box || !box.querySelector('svg') || document.querySelector('.gmv')) return;
   var p = JSON.parse(box.getAttribute('data-gp') || '{}'), c = p.t === 'app' ? atCountry(D3G.rows[p.i]) : p.c;
-  geoLoad(c).then(function (d) { if (d) geoOpen(d, p, p.t === 'app' ? D3G.rows[p.i][4] : p.t === 'region' ? p.r : p.c); });
+  geoLoad(c).then(function (d) { if (d) geoOpen(d, p, p.t === 'app' ? D3G.rows[p.i][4] : p.t === 'region' ? p.r : p.t === 'sub' ? p.s : p.c); });
 });
 var GEO_V = null;
 /* v4.28 pinch the map card on the page: the map opens full screen and the same pinch zooms it */
@@ -404,7 +406,7 @@ var GEO_V = null;
     e.preventDefault();
     var p = JSON.parse(box.getAttribute('data-gp') || '{}'), c = p.t === 'app' ? atCountry(D3G.rows[p.i]) : p.c;
     g = { d0: dist(e.touches), k0: 1, ready: false, mx: (e.touches[0].clientX + e.touches[1].clientX) / 2, my: (e.touches[0].clientY + e.touches[1].clientY) / 2 };
-    geoLoad(c).then(function (d) { if (!d || !g) return; geoOpen(d, p, p.t === 'app' ? D3G.rows[p.i][4] : p.t === 'region' ? p.r : p.c); if (GEO_V) { var s0 = GEO_V.s(), b0 = GEO_V.st.getBoundingClientRect(); g.o = { k: s0.k, x: s0.x, y: s0.y, mx: g.mx - b0.left, my: g.my - b0.top }; g.k0 = s0.k; g.ready = true; } });
+    geoLoad(c).then(function (d) { if (!d || !g) return; geoOpen(d, p, p.t === 'app' ? D3G.rows[p.i][4] : p.t === 'region' ? p.r : p.t === 'sub' ? p.s : p.c); if (GEO_V) { var s0 = GEO_V.s(), b0 = GEO_V.st.getBoundingClientRect(); g.o = { k: s0.k, x: s0.x, y: s0.y, mx: g.mx - b0.left, my: g.my - b0.top }; g.k0 = s0.k; g.ready = true; } });
   }, { passive: false, capture: true });
   document.addEventListener('touchmove', function (e) {
     if (!g) return; e.preventDefault(); if (!g.ready || e.touches.length < 2 || !GEO_V || !GEO_V.alive()) return;
@@ -473,4 +475,4 @@ function geoOpen(d, p, title) {
   st.addEventListener('gesturechange', function (e) { if (Object.keys(P).length || !gk) return; e.preventDefault(); var q = rel(e); zoomAt(gk * e.scale, q.x, q.y); });
   st.addEventListener('gestureend', function () { gk = 0; });
 }
-/*build*/(window.__V = window.__V || {})['geomap'] = 'v5.15';
+/*build*/(window.__V = window.__V || {})['geomap'] = 'v5.16';
