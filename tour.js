@@ -5,7 +5,7 @@ var TOUR_NEW = recall('btn-welcome') !== 'done' && !(window.Sync && Sync.connect
 if (TOUR_NEW) store('btn-tour-new', 1);   // kept until the tour has shown, so a sign-in round trip during Welcome doesn't lose it
 var TOUR_CARDS = [   // v6.0
   { img: 'tour/v6-guide.jpg', tab: 'Wine Guide', h: 'Expanded country and region pages', b: ['Every country opens with climate, grapes, wine law, history and business', 'Region and sub-region pages with key facts, tables and Diploma facts', 'All 17 countries, from France to England and Wales'] },
-  { img: 'tour/v6-maps.jpg', tab: 'Maps', h: 'Upgraded appellation maps', b: ['Drawn from real appellation boundaries', 'Regions, sub-regions and appellations in color, with a key', 'Pinch to zoom, then tap a place to open it'] },
+  { img: 'tour/v6-maps.jpg', tab: 'Maps', h: 'Upgraded appellation maps', b: ['Drawn from real appellation boundaries', 'Rivers, lakes, seas and mountain shading, with every place named', 'Pinch to zoom, then tap a place to open it'] },
   { img: 'tour/v6-learn.jpg', tab: 'Wine Learner', h: 'Daily challenges that make Diploma study fun', b: ['Daily 5: two places to guess and three facts to judge, new every morning', 'Guess the Region, one clue at a time', 'True or False on Diploma facts, with streaks to keep you going'] },
   { img: 'tour/v6-flow.jpg', tab: 'Winemaking', h: 'Winemaking process flow charts', b: ['Step-by-step maps for white, red, rosé, sparkling and fortified wines', 'See where each decision point changes the style', 'Tap any step for the detail behind it'] },
   { img: 'tour/v6-app.jpg', tab: 'Appellations', h: 'Appellations that link to your notes', b: ['Climate, soils, grapes, producers and Diploma facts for 951 appellations', 'Your wines from each one, a tap away from the tasting note', 'Your blind record there, with a jump to your Dashboard'] }
@@ -65,4 +65,4 @@ function tourCheck() {
   if (cur > +seen) tourOpen();
 }
 window.tourCheck = tourCheck; window.tourOpen = tourOpen;
-/*build*/(window.__V = window.__V || {})['tour'] = 'v6.0';
+/*build*/(window.__V = window.__V || {})['tour'] = 'v6.1';

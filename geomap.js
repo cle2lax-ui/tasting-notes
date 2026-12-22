@@ -153,6 +153,13 @@ function geoPlan(d, p) {
   return { kids: kidsOf, nk: Object.keys(kidsOf).length, c: c, mode: mode, cur: cur, have: have, polysOf: polysOf, wide: wide, umb: umb, frame: frame, note: note, tones: tones, keyOf: keyOf,
     aspect: Math.max(0.62, Math.min(1.25, fh / fw * 1.12)) };
 }
+/* v6.1 soft mountain shading: a shadow tint per country (Natural Earth shaded relief), laid over the wine areas, under every name */
+function geoRelief(d, pl, P, H) {
+  var b = d.relief; if (!b || !GEO_CC[pl.c]) return '';
+  var fr = pl.frame, op = Math.min(1, Math.max(0.3, ((fr[2] - fr[0]) * 60 - 30) / 110));   // close-up maps: the 1.8 km source turns soft, so it fades back
+  var a = P([b[0], b[3]]), z = P([b[2], b[1]]);
+  return '<image class="gm-relief" href="geo/relief/' + GEO_CC[pl.c] + '.png?v=' + (window.BUILD || '') + '" x="' + a[0].toFixed(1) + '" y="' + a[1].toFixed(1) + '" width="' + (z[0] - a[0]).toFixed(1) + '" height="' + (z[1] - a[1]).toFixed(1) + '" preserveAspectRatio="none" opacity="' + op.toFixed(2) + '"/>';
+}
 /* draw a plan at W × H screen pixels; text sizes are real pixels, so they read the same on every screen */
 function geoSVG(d, pl, W, H, zoom, card) {
   var mode = pl.mode, cur = pl.cur, have = pl.have, polysOf = pl.polysOf, frame = pl.frame, z = zoom || 1;
@@ -177,14 +184,14 @@ function geoSVG(d, pl, W, H, zoom, card) {
       s += '<path class="gm-reg gm-x" d="' + geoD(geoPolys(d.extra[n]), P) + '"/>';
       if (d.xl[n]) labels.push({ x: P([d.xl[n][0] / 1e4, d.xl[n][1] / 1e4]), t: n, cls: 'gm-lr gm-lx', f: fsR, must: 1 });
     });
-    s += water;
+    s += water + geoRelief(d, pl, P, H);
   } else {
     have.slice().sort(function (a, b) { return (String(a.i) === cur) - (String(b.i) === cur) || (pl.wide(b) - pl.wide(a)) || ((pl.umb[b.i] ? 1 : 0) - (pl.umb[a.i] ? 1 : 0)) || (d.ar[b.i] || 0) - (d.ar[a.i] || 0); }).forEach(function (x) {
       var isCur = String(x.i) === cur, tone = mode === 'region' ? ' ' + pl.tones[pl.keyOf(x)] : '';
       var curCls = isCur ? ((d.mk && d.mk[x.i]) || pl.nk ? ' curarea' : ' cur') : '';
       s += '<path class="gm-app' + tone + curCls + (pl.wide(x) ? ' wide' : '') + (pl.umb[x.i] && !isCur ? ' umb' : '') + '" stroke-width="' + sw(isCur ? 1.3 : 0.9) + '" data-geo="' + x.i + '" d="' + geoD(polysOf[x.i], P) + '"/>';
     });
-    s += water;
+    s += water + geoRelief(d, pl, P, H);
     have.forEach(function (x) {                   // marked places: a dot on their town
       var m = d.mk && d.mk[x.i]; if (!m) return; var v = P([m[0] / 1e4, m[1] / 1e4]), isCur = String(x.i) === cur; dots.push([v[0] - 7, v[1] - 7, 14, 14]);
       s += '<circle class="gm-dot' + (isCur ? ' cur' : '') + '" cx="' + v[0].toFixed(1) + '" cy="' + v[1].toFixed(1) + '" r="' + (isCur ? 6.5 : 4.5) + '" data-geo="' + x.i + '"/>';
@@ -514,4 +521,4 @@ function geoOpen(d, p, title) {
   st.addEventListener('gesturechange', function (e) { if (Object.keys(P).length || !gk) return; e.preventDefault(); var q = rel(e); zoomAt(gk * e.scale, q.x, q.y); });
   st.addEventListener('gestureend', function () { gk = 0; });
 }
-/*build*/(window.__V = window.__V || {})['geomap'] = 'v6.0';
+/*build*/(window.__V = window.__V || {})['geomap'] = 'v6.1';
