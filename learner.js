@@ -187,7 +187,7 @@ function lnHomeHTML() {
     gr: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-6.2-6.5-11.2a6.5 6.5 0 0113 0C18.5 14.8 12 21 12 21z"/><path d="M10 8.5a2 2 0 113 1.7c-.7.4-1 .9-1 1.6M12 14h.01"/></svg>',
     tf: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l3.5 3.5L14 9"/><path d="M15 15l5 5M20 15l-5 5"/></svg>'
   };
-  return '<p class="at-lede">Five-minute games from the guide. Questions come from every place in the Wine Guide and from the Field Guide’s Diploma facts, now for France and Germany, with more countries as the book grows.</p>' +
+  return '<p class="at-lede">Five-minute games from the guide. Questions come from every place in the Wine Guide and from the Field Guide’s Diploma facts for all 17 countries.</p>' +
     '<div class="ln-cards">' +
     card('daily', 'Daily 5', 'Two places to guess and three facts to judge. A new set every morning at 7.', t ? 'Done today · ' + t.s + ' of ' + t.n + (lnStreak(s) ? ' · ' + lnStreak(s) + '-day streak' : '') : (lnStreak(s) ? lnStreak(s) + '-day streak' : 'Ready'), IC.daily) +
     card('gr', 'Guess the Region', 'Climate, soil, grapes and a Diploma fact, one clue at a time, then the map. Ten places a round.', s.gr[1] ? Math.round(s.gr[0] / s.gr[1] * 100) + '% right over ' + s.gr[1] : 'Not played yet', IC.gr) +
@@ -195,4 +195,4 @@ function lnHomeHTML() {
     '</div><p class="at-qn">Progress is kept on this device.</p>';
 }
 window.lnHomeHTML = lnHomeHTML; window.lnMapFill = lnMapFill; window.lnQuizHTML = lnQuizHTML; window.lnTitle = lnTitle; window.lnStore = lnStore; window.lnStreak = lnStreak;
-/*build*/(window.__V = window.__V || {})['learner'] = 'v5.25';
+/*build*/(window.__V = window.__V || {})['learner'] = 'v6.0';

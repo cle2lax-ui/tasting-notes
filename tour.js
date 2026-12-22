@@ -1,20 +1,20 @@
-/* v4.60 What's New tour: five cards, one per main tab plus Settings.
+/* v4.60 What's New tour (v6.0 cards: the five headline features of 6.0).
    Shows once on a brand-new user's first launch (after Welcome), and once on the first launch after each x.0 upgrade.
    Point releases never show it; Settings › What's New replays it. */
 var TOUR_NEW = recall('btn-welcome') !== 'done' && !(window.Sync && Sync.connected && Sync.connected());   // decided before Welcome can set its flag
 if (TOUR_NEW) store('btn-tour-new', 1);   // kept until the tour has shown, so a sign-in round trip during Welcome doesn't lose it
-var TOUR_CARDS = [
-  { img: 'tour/guide.jpg', tab: 'Wine Guide', h: 'The Field Guide to the wines of the world', b: ['951 appellations in 17 countries, with maps and photos', '219 grape profiles and 56 winemaking topics', 'A new appellation every morning, a new grape every Monday'] },
-  { img: 'tour/taste.jpg', tab: 'Tasting', h: 'Taste with the WSET grid', b: ['Tap through Appearance, Nose, Palate and Conclusions', 'Taste blind, make your call, then reveal the wine', 'Group wines by date or tasting event'] },
-  { img: 'tour/notebook.jpg', tab: 'Notebook', h: 'Every wine you’ve tasted', b: ['Label photos, your notes, prices and critic scores', 'Search and filter by color, blind or open', 'Share a tasting note or a whole flight as a PDF'] },
-  { img: 'tour/dash.jpg', tab: 'Dashboard', h: 'How your palate is tracking', b: ['Blind accuracy, by grape, country and session', 'Your tasting habits and the bottles you buy', 'How much your wines cost and how your quality scores match up to professional critics'] },
-  { img: 'tour/settings.jpg', tab: 'Settings', h: 'Your notes, kept safe', b: ['Connect a Google Sheet to share notes across iPhone, iPad and computer', 'Back up or restore everything, label photos included', 'Tap the gear at the top right any time'] }
+var TOUR_CARDS = [   // v6.0
+  { img: 'tour/v6-guide.jpg', tab: 'Wine Guide', h: 'Expanded country and region pages', b: ['Every country opens with climate, grapes, wine law, history and business', 'Region and sub-region pages with key facts, tables and Diploma facts', 'All 17 countries, from France to England and Wales'] },
+  { img: 'tour/v6-maps.jpg', tab: 'Maps', h: 'Upgraded appellation maps', b: ['Drawn from real appellation boundaries', 'Regions, sub-regions and appellations in color, with a key', 'Pinch to zoom, then tap a place to open it'] },
+  { img: 'tour/v6-learn.jpg', tab: 'Wine Learner', h: 'Daily challenges that make Diploma study fun', b: ['Daily 5: two places to guess and three facts to judge, new every morning', 'Guess the Region, one clue at a time', 'True or False on Diploma facts, with streaks to keep you going'] },
+  { img: 'tour/v6-flow.jpg', tab: 'Winemaking', h: 'Winemaking process flow charts', b: ['Step-by-step maps for white, red, rosé, sparkling and fortified wines', 'See where each decision point changes the style', 'Tap any step for the detail behind it'] },
+  { img: 'tour/v6-app.jpg', tab: 'Appellations', h: 'Appellations that link to your notes', b: ['Climate, soils, grapes, producers and Diploma facts for 951 appellations', 'Your wines from each one, a tap away from the tasting note', 'Your blind record there, with a jump to your Dashboard'] }
 ];
 var TOUR_I = 0;
 function tourMajor() { var m = String(window.VERSION_LABEL || '').match(/(\d+)\./); return m ? +m[1] : 0; }
 function tourOpen() {
   var el = document.getElementById('tour');
-  if (!el) { el = document.createElement('div'); el.id = 'tour'; el.className = 'tour'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'What’s new in Tasting Notes'); document.body.appendChild(el); }
+  if (!el) { el = document.createElement('div'); el.id = 'tour'; el.className = 'tour'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'What’s new in Tasting Notes ' + tourMajor() + '.0'); document.body.appendChild(el); }
   TOUR_I = 0; tourPaint(); el.classList.add('show'); document.documentElement.classList.add('tour-on');
   store('btn-tour', tourMajor()); store('btn-tour-new', null);
   setTimeout(function () { var c = el.querySelector('.tour-card'); if (c) { c.setAttribute('tabindex', '-1'); c.focus(); } }, 50);
@@ -27,7 +27,7 @@ function tourClose(go) {
 function tourPaint() {
   var el = document.getElementById('tour'), n = TOUR_CARDS.length, c = TOUR_CARDS[TOUR_I], last = TOUR_I === n - 1;
   el.innerHTML = '<div class="tour-card">' +
-    '<div class="tour-top"><span>What’s new · ' + (TOUR_I + 1) + ' of ' + n + '</span>' + (last ? '<span></span>' : '<button type="button" class="tour-skip">Skip</button>') + '</div>' +
+    '<div class="tour-top"><span>What’s new in ' + tourMajor() + '.0 · ' + (TOUR_I + 1) + ' of ' + n + '</span>' + (last ? '<span></span>' : '<button type="button" class="tour-skip">Skip</button>') + '</div>' +
     '<div class="tour-shot"><img src="' + c.img + '" alt="The ' + esc(c.tab) + ' screen" decoding="async"></div>' +
     '<div class="tour-tx"><div class="tour-k">' + esc(c.tab) + '</div><h2>' + esc(c.h) + '</h2><ul>' + c.b.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' +
     '<div class="tour-bot"><div class="tour-dots" aria-hidden="true">' + TOUR_CARDS.map(function (x, j) { return '<i' + (j === TOUR_I ? ' class="on"' : '') + '></i>'; }).join('') + '</div><div>' +
@@ -65,4 +65,4 @@ function tourCheck() {
   if (cur > +seen) tourOpen();
 }
 window.tourCheck = tourCheck; window.tourOpen = tourOpen;
-/*build*/(window.__V = window.__V || {})['tour'] = 'v5.25';
+/*build*/(window.__V = window.__V || {})['tour'] = 'v6.0';

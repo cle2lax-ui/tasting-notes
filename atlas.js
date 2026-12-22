@@ -491,7 +491,7 @@ function atAppHTML(i) {
     sec('Climate', r[7]) + sec('Soil and terroir', r[8]) +
     (r[9] ? '<section class="at-sec"><h3>Main grapes</h3>' + (chips || '<p>' + esc(r[9]) + '</p>') + '</section>' : '') +   // v4.21 pills only (text when no grape is recognized)
     sec('Wine styles', r[10]) + atFxHTML(i, r) + sec('Benchmark producers', r[12]) + atAgeHTML(i) + atSparkHTML(i) + atFortHTML(i) + atMBack({ t: 'app', i: i }) + inside +   // v4.17 map and facts first, then the areas inside
-    '<section class="at-sec at-you"><h3>Your wines from here</h3>' + (mine.length ? '<div class="at-list">' + mine.map(atWineRow).join('') + '</div>' : '<p class="at-mute">None yet.</p>') + '</section>' +
+    '<section class="at-sec at-you"><h3>Your wines from here</h3>' + atYouHTML(mine) + (mine.length ? '<div class="at-list">' + mine.map(atWineRow).join('') + '</div>' : '<p class="at-mute">None yet.</p>') + '</section>' +
     (neighbors.length ? '<section class="at-sec"><h3>' + (nest ? 'Also inside ' + esc(D3G.rows[par][4]) : 'Nearby in ' + esc(r[2] || r[1])) + '</h3><div class="at-chips">' + neighbors.slice(0, 24).map(function (j) { return atLink({ t: 'app', i: j }, esc(D3G.rows[j][4]), 'at-chip n'); }).join('') + '</div></section>' : '');
 }
 function atWineRow(w) {
@@ -924,4 +924,20 @@ document.addEventListener('click', function (e) {
   if (window.sheet) sheet('cardSheet', false);
   if (!AT.stack.length) atLoad(); AT.stack = [{ t: 'home' }, p]; atSave(); setView('atlas');
 });
-/*build*/(window.__V = window.__V || {})['atlas'] = 'v5.25';
+/* v6.0 your record at an appellation, with a way into the Dashboard */
+function atYouHTML(mine) {
+  if (!mine.length) return '';
+  var bl = mine.filter(function (w) { return window.isBlind && isBlind(w); }), named = 0, tried = 0;
+  bl.forEach(function (w) { var p = window.wPts ? wPts(w) : []; if (p[2] !== null && p[2] !== undefined) { tried++; if (p[2] >= 1) named++; } });
+  var bits = [mine.length + ' tasted', bl.length ? bl.length + ' blind' : 'none blind'];
+  if (tried) bits.push('region named ' + named + ' of ' + tried);
+  return '<div class="at-rec"><p>' + esc(bits.join(' · ')) + '</p><div class="at-recb"><button type="button" class="at-recl" data-atdash="db-diploma-coverage">Diploma coverage</button>' +
+    (bl.length ? '<button type="button" class="at-recl" data-atdash="db-blind-accuracy">Blind accuracy</button>' : '') + '</div></div>';
+}
+document.addEventListener('click', function (e) {
+  var d = e.target.closest('[data-atdash]'); if (!d) return;
+  var id = d.getAttribute('data-atdash'); if (window.setView) setView('dash');
+  setTimeout(function () { var t = document.getElementById(id); if (!t) return; if (t.classList.contains('shut')) { var f = t.querySelector('[data-db-fold]'); if (f) f.click(); }
+    var m = document.querySelector('.mast'); window.scrollTo({ top: t.getBoundingClientRect().top + window.scrollY - ((m && m.offsetHeight) || 0) - 12, behavior: 'smooth' }); }, 120);
+});
+/*build*/(window.__V = window.__V || {})['atlas'] = 'v6.0';

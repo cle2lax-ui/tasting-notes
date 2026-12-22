@@ -162,10 +162,11 @@ function geoSVG(d, pl, W, H, zoom, card) {
   s += '<rect class="gm-sea" width="' + W + '" height="' + H + '"/>';
   s += '<path class="gm-land" d="' + geoD(geoPolys(d.land), P) + '"/>';
   s += '<path class="gm-home" d="' + geoD(geoPolys(d.home), P) + '"/>';
-  if (d.lakes && d.lakes.length) s += '<path class="gm-sea" d="' + geoD(geoPolys(d.lakes), P) + '"/>';
   s += '<path class="gm-border" d="' + geoLD(geoLines(d.borders), P) + '"/>';
   var dpx = (frame[3] - frame[1]) / H, rMax = dpx > 0.03 ? 5 : dpx > 0.012 ? 6 : dpx > 0.004 ? 8 : 9;
-  s += '<path class="gm-riv" stroke-width="' + sw(1.1) + '" d="' + (d.rivers || []).filter(function (rv) { return (rv.r || 0) <= rMax; }).map(function (rv) { return geoLD(geoLines(rv.l), P); }).join('') + '"/>';
+  // v6.0 water sits above the wine areas, so a river through its own appellations (the Mosel) is never hidden
+  var water = (d.lakes && d.lakes.length ? '<path class="gm-sea gm-lake" d="' + geoD(geoPolys(d.lakes), P) + '"/>' : '') +
+    '<path class="gm-riv" stroke-width="' + sw(1.3) + '" d="' + (d.rivers || []).filter(function (rv) { return (rv.r || 0) <= rMax || GEO_WRIV[rv.n]; }).map(function (rv) { return geoLD(geoLines(rv.l), P); }).join('') + '"/>';
   var fx = card ? 1 : 1.22, dots = [], labels = [], fsA = 12.5 * fx, fsC = 15 * fx, fsR = 13.5 * fx;   // v4.28 full screen: bigger names
   if (mode === 'country') {
     Object.keys(d.regions).forEach(function (n, j) {
@@ -176,12 +177,14 @@ function geoSVG(d, pl, W, H, zoom, card) {
       s += '<path class="gm-reg gm-x" d="' + geoD(geoPolys(d.extra[n]), P) + '"/>';
       if (d.xl[n]) labels.push({ x: P([d.xl[n][0] / 1e4, d.xl[n][1] / 1e4]), t: n, cls: 'gm-lr gm-lx', f: fsR, must: 1 });
     });
+    s += water;
   } else {
     have.slice().sort(function (a, b) { return (String(a.i) === cur) - (String(b.i) === cur) || (pl.wide(b) - pl.wide(a)) || ((pl.umb[b.i] ? 1 : 0) - (pl.umb[a.i] ? 1 : 0)) || (d.ar[b.i] || 0) - (d.ar[a.i] || 0); }).forEach(function (x) {
       var isCur = String(x.i) === cur, tone = mode === 'region' ? ' ' + pl.tones[pl.keyOf(x)] : '';
       var curCls = isCur ? ((d.mk && d.mk[x.i]) || pl.nk ? ' curarea' : ' cur') : '';
       s += '<path class="gm-app' + tone + curCls + (pl.wide(x) ? ' wide' : '') + (pl.umb[x.i] && !isCur ? ' umb' : '') + '" stroke-width="' + sw(isCur ? 1.3 : 0.9) + '" data-geo="' + x.i + '" d="' + geoD(polysOf[x.i], P) + '"/>';
     });
+    s += water;
     have.forEach(function (x) {                   // marked places: a dot on their town
       var m = d.mk && d.mk[x.i]; if (!m) return; var v = P([m[0] / 1e4, m[1] / 1e4]), isCur = String(x.i) === cur; dots.push([v[0] - 7, v[1] - 7, 14, 14]);
       s += '<circle class="gm-dot' + (isCur ? ' cur' : '') + '" cx="' + v[0].toFixed(1) + '" cy="' + v[1].toFixed(1) + '" r="' + (isCur ? 6.5 : 4.5) + '" data-geo="' + x.i + '"/>';
@@ -244,8 +247,10 @@ function geoSVG(d, pl, W, H, zoom, card) {
     flagAt = corners.filter(function (q) { return !placed.some(function (r) { return q[0] < r[0] + r[2] && q[0] + fw2 > r[0] && q[1] < r[1] + r[3] && q[1] + fh2 > r[1]; }); })[0] || corners[0];
     tops.push([flagAt[0] - 4, flagAt[1] - 4, fw2 + 8, fh2 + 8]);
   }
+  var acc = placed.concat(tops), fb = null; if (mode !== 'country') { have.forEach(function (x) { if (polysOf[x.i] && !pl.wide(x) && !pl.umb[x.i]) fb = geoBox(polysOf[x.i], fb); }); if (!fb) have.forEach(function (x) { if (polysOf[x.i]) fb = geoBox(polysOf[x.i], fb); }); }
+  GEO_FOCUS = fb; s += geoGeoLabels(d, P, W, H, acc, mode, frame, fx, 'water'); GEO_FOCUS = null; placed = acc;   // v6.0 rivers, lakes and seas are named before the smaller cities
   placeCities(cityMax);
-  s += geoGeoLabels(d, P, W, H, placed.concat(tops), mode, frame, fx);
+  s += geoGeoLabels(d, P, W, H, placed.concat(tops), mode, frame, fx, 'land');
   if (mode === 'country') {                       // the flag and the country's name
     var fl = window.flagSvg ? flagSvg(pl.c, 20) : '';
     s += '<g transform="translate(' + flagAt[0].toFixed(1) + ' ' + flagAt[1].toFixed(1) + ')"><rect class="gm-inset" width="' + (pl.c.length * 9.6 + (fl ? 54 : 24)) + '" height="34" rx="8"/>' + (fl ? '<g transform="translate(10 7)">' + fl + '</g>' : '') +
@@ -259,11 +264,19 @@ function geoSVG(d, pl, W, H, zoom, card) {
   }
   return s + '</svg>';
 }
+/* v6.0 rivers that shape wine regions: always drawn and named on maps where they appear, whatever their size class */
+var GEO_WRIV = {};
+['Mosel', 'Moselle', 'Saar', 'Ruwer', 'Rhine', 'Main', 'Nahe', 'Neckar', 'Ahr', 'Danube', 'Kamp', 'Krems', 'Traisen', 'Loire', 'Cher', 'Indre', 'Vienne', 'Layon', 'Garonne', 'Dordogne', 'Gironde', 'Lot', 'Tarn', 'Rhône', 'Saône', 'Durance', 'Ardèche', 'Marne', 'Seine', 'Yonne', 'Serein', 'Douro', 'Duero', 'Ebro', 'Tagus', 'Tejo', 'Guadalquivir', 'Guadiana', 'Miño', 'Minho', 'Sil', 'Po', 'Tanaro', 'Adige', 'Piave', 'Tiber', 'Arno', 'Tisza', 'Bodrog', 'Columbia', 'Snake', 'Yakima', 'Willamette', 'Napa River', 'Russian River', 'Sacramento', 'San Joaquin', 'Niagara', 'Okanagan', 'Maipo', 'Maule', 'Rapel', 'Aconcagua', 'Itata', 'Biobío', 'Bío Bío', 'Cachapoal', 'Tinguiririca', 'Teno', 'Lontué', 'Claro', 'San Juan', 'Neuquén', 'Limay', 'Tunuyán', 'South Esk', 'North Esk', 'Margaret', 'Avon', 'Torrens', 'Onkaparinga', 'Barossa', 'Mendoza', 'Colorado', 'Negro', 'Breede', 'Berg', 'Olifants', 'Murray', 'Hunter', 'Swan', 'Tamar', 'Derwent', 'Wairau', 'Clutha', 'Clutha / Mata-Au', 'Kawarau', 'Waitaki', 'Tukituki', 'Ngaruroro', 'Yellow River', 'Huang He', 'Huang', 'Yellow', 'Thames', 'Yarra', 'Murrumbidgee', 'Mondego', 'Sado', 'Wye', 'Fraser'].forEach(function (n) { GEO_WRIV[n] = 1; });
+/* mountain names whose Natural Earth area reaches beyond the range itself: only named inside the true range */
+var GEO_FOCUS = null;
+function geoNear(bb, F, k) { var mx = (F[2] - F[0]) * k, my = (F[3] - F[1]) * k; return !(bb[2] < F[0] - mx || bb[0] > F[2] + mx || bb[3] < F[1] - my || bb[1] > F[3] + my); }   // the wine areas' box: lakes named beside themselves only near the wine
+var GEO_MTBOX = { Vosges: [6.4, 47.6, 7.9, 49.15] };
+function geoMtOk(n, frame) { var b = GEO_MTBOX[n]; if (!b) return true; var cx = (Math.max(frame[0], b[0]) + Math.min(frame[2], b[2])) / 2, cy = (Math.max(frame[1], b[1]) + Math.min(frame[3], b[3])) / 2; return frame[0] < b[2] && frame[2] > b[0] && frame[1] < b[3] && frame[3] > b[1] && cx >= b[0] && cy >= b[1]; }
 /* rivers, seas, lakes and mountain ranges: named where there's room once the wine places are labeled */
 var GEO_UID = 0;
-function geoGeoLabels(d, P, W, H, placed, mode, frame, fx) {
-  fx = fx || 1;
-  var out = '', degPx = (frame[3] - frame[1]) / H, homeP = geoPolys(d.home);           // degrees of latitude per pixel: how zoomed in we are
+function geoGeoLabels(d, P, W, H, placed, mode, frame, fx, part) {
+  fx = fx || 1; var WAT = part !== 'land', LAND = part !== 'water';
+  var out = '', clip = null, degPx = (frame[3] - frame[1]) / H, homeP = geoPolys(d.home);           // degrees of latitude per pixel: how zoomed in we are
   var free = function (r) { return r[0] >= 2 && r[1] >= 2 && r[0] + r[2] <= W - 2 && r[1] + r[3] <= H - 2 && !placed.some(function (q) { return r[0] < q[0] + q[2] && r[0] + r[2] > q[0] && r[1] < q[1] + q[3] && r[1] + r[3] > q[1]; }); };
   // an area name (sea, lake, range): try a grid of spots inside the area, nearest its visible middle first
   var area = function (name, polys, cls, f, spacing, wholeBox, noWrap) {
@@ -274,7 +287,8 @@ function geoGeoLabels(d, P, W, H, placed, mode, frame, fx) {
     var w = longest * f * (spacing ? (cls === 'gm-gm' || cls === 'gm-gn' ? 0.82 : 0.66) : 0.56) + 6, h = f * 1.3 * lines.length, cand = [], nx = 14, ny = 11;
     for (var i = 0; i < nx; i++) for (var j = 0; j < ny; j++) {
       var x = (i + 0.5) * W / nx, y = (j + 0.5) * H / ny;
-      if (geoInside(P.inv(x, y), polys)) cand.push([x, y]);
+      var gq = P.inv(x, y); if (clip && (gq[0] < clip[0] || gq[0] > clip[2] || gq[1] < clip[1] || gq[1] > clip[3])) continue;
+      if (geoInside(gq, polys)) cand.push([x, y]);
     }
     if (!cand.length) return false;
     var mx = cand.reduce(function (a, c) { return a + c[0]; }, 0) / cand.length, my = cand.reduce(function (a, c) { return a + c[1]; }, 0) / cand.length;
@@ -289,19 +303,43 @@ function geoGeoLabels(d, P, W, H, placed, mode, frame, fx) {
     }
     return false;
   };
-  (d.nb || []).forEach(function (x) { area(x.n.toUpperCase(), geoPolys(x.p), 'gm-gn', 11.5 * fx, true, true, true); });   // v4.15 neighboring countries
-  (d.seas || []).filter(function (x) { return x.r <= (degPx > 0.004 ? 3 : 5); }).sort(function (a, b) { return a.r - b.r; }).forEach(function (x) { area(x.n, geoPolys(x.p), 'gm-gs', 13 * fx, true, true); });
-  (d.mts || []).filter(function (x) { return x.r <= (degPx > 0.004 ? 5 : 9) && (mode !== 'country' || x.h); }).sort(function (a, b) { return a.r - b.r; }).forEach(function (x) { area(x.n.toUpperCase(), geoPolys(x.p), 'gm-gm', 11.5 * fx, true, false); });
-  (d.lakesN || []).forEach(function (x) { area(x.n, geoPolys(x.p), 'gm-gs', 12 * fx, false, true); });
-  (d.pts || []).forEach(function (x) {                      // single named points: the Gironde estuary
+  // v6.0 a water name that won't fit inside or along its feature: set beside it, level, in the first free spot
+  var beside = function (name, polys, cls, f) {
+    var bb = geoBox(polys), F = GEO_FOCUS; if (!F) return false;
+    var mx = (F[2] - F[0]) * 0.03, my = (F[3] - F[1]) * 0.03; if (bb[2] < F[0] - mx || bb[0] > F[2] + mx || bb[3] < F[1] - my || bb[1] > F[3] + my) return false;
+    var a = P([Math.max(bb[0], frame[0]), Math.min(bb[3], frame[3])]), z = P([Math.min(bb[2], frame[2]), Math.max(bb[1], frame[1])]);
+    if (z[0] < 0 || a[0] > W || z[1] < 0 || a[1] > H) return false;
+    var w = name.length * f * 0.56 + 6, h = f * 1.3, cx = (a[0] + z[0]) / 2, cy = (a[1] + z[1]) / 2;
+    var spots = [[z[0] + 4, cy - h / 2], [a[0] - w - 4, cy - h / 2], [cx - w / 2, a[1] - h - 3], [cx - w / 2, z[1] + 3], [z[0] + 4, a[1] - h], [a[0] - w - 4, z[1]]];
+    for (var k = 0; k < spots.length; k++) { var r = [spots[k][0], spots[k][1], w, h]; if (!free(r)) continue; placed.push(r);
+      out += '<text class="' + cls + '" x="' + (r[0] + w / 2).toFixed(1) + '" y="' + (r[1] + h * 0.74).toFixed(1) + '" font-size="' + f.toFixed(1) + '">' + esc(name) + '</text>'; return true; }
+    return false;
+  };
+  var riverLevel = function (x, fs) {              // a river with no room to run its name along it: a level name at a free spot on or beside its course
+    var f = (fs || 11) * fx, w = x.n.length * f * 0.56 + 6, h = f * 1.3, pts = [];
+    geoLines(x.l).forEach(function (line) { line.forEach(function (q) { var v = P(q); if (v[0] > 8 && v[1] > 8 && v[0] < W - 8 && v[1] < H - 8) pts.push(v); }); });
+    if (pts.length < 3) return false;
+    var order = []; for (var t = 0; t < pts.length; t += Math.max(1, Math.floor(pts.length / 12))) order.push(pts[t]);
+    order.sort(function (A, B) { return Math.hypot(A[0] - W / 2, A[1] - H / 2) - Math.hypot(B[0] - W / 2, B[1] - H / 2); });
+    for (var k = 0; k < order.length; k++) { var v = order[k];
+      var opts = [[v[0] - w / 2, v[1] - h / 2], [v[0] + 6, v[1] - h / 2], [v[0] - w - 6, v[1] - h / 2], [v[0] - w / 2, v[1] - h - 4], [v[0] - w / 2, v[1] + 4]];
+      for (var o = 0; o < opts.length; o++) { var r = [opts[o][0], opts[o][1], w, h]; if (!free(r)) continue; placed.push(r);
+        out += '<text class="gm-gr" x="' + (r[0] + w / 2).toFixed(1) + '" y="' + (r[1] + h * 0.74).toFixed(1) + '" font-size="' + f.toFixed(1) + '">' + esc(x.n) + '</text>'; return true; } }
+    return false;
+  };
+  if (LAND) (d.nb || []).forEach(function (x) { area(x.n.toUpperCase(), geoPolys(x.p), 'gm-gn', 11.5 * fx, true, true, true); });   // v4.15 neighboring countries
+  if (WAT) (d.seas || []).filter(function (x) { return x.r <= (degPx > 0.004 ? 3 : 5); }).sort(function (a, b) { return a.r - b.r; }).forEach(function (x) { var pp = geoPolys(x.p); if (!area(x.n, pp, 'gm-gs', 13 * fx, true, true) && !area(x.n, pp, 'gm-gs', 11 * fx, true, false)) area(x.n, pp, 'gm-gs', 9.5 * fx, false, false); });
+  if (LAND) (d.mts || []).filter(function (x) { return x.r <= (degPx > 0.004 ? 5 : 9) && (mode !== 'country' || x.h) && geoMtOk(x.n, frame); }).sort(function (a, b) { return a.r - b.r; }).forEach(function (x) { clip = GEO_MTBOX[x.n] || null; area(x.n.toUpperCase(), geoPolys(x.p), 'gm-gm', 11.5 * fx, true, false); clip = null; });
+  if (WAT) (d.lakesN || []).forEach(function (x) { var pp = geoPolys(x.p); if (mode !== 'country' && GEO_FOCUS && !geoNear(geoBox(pp), GEO_FOCUS, 0.03)) return; if (!area(x.n, pp, 'gm-gs', 12 * fx, false, true) && !beside(x.n, pp, 'gm-gs', 11.5 * fx)) beside(x.n, pp, 'gm-gs', 10 * fx); });
+  if (WAT) (d.pts || []).forEach(function (x) {                      // single named points: the Gironde estuary
     var v = P([x.x, x.y]), f = 12.5 * fx, w = x.n.length * f * 0.56 + 6, h = f * 1.3, r = [v[0] - w / 2, v[1] - h / 2, w, h];
     if (free(r)) { placed.push(r); out += '<text class="gm-gr" x="' + v[0].toFixed(1) + '" y="' + (v[1] + f * 0.35).toFixed(1) + '" font-size="' + f + '">' + esc(x.n) + '</text>'; }
   });
   // rivers: the name runs along the river's longest stretch on the map
   var maxR = degPx > 0.03 ? 5 : degPx > 0.012 ? 6 : degPx > 0.004 ? 8 : 9, done = {};
-  (d.rivers || []).filter(function (x) { return x.n && x.r <= maxR; }).sort(function (a, b) { return a.r - b.r; }).forEach(function (x) {
+  if (WAT) [1, 0.85].forEach(function (shrink) { (d.rivers || []).filter(function (x) { return x.n && (x.r <= maxR || GEO_WRIV[x.n]); }).sort(function (a, b) { return (GEO_WRIV[b.n] ? 1 : 0) - (GEO_WRIV[a.n] ? 1 : 0) || a.r - b.r; }).forEach(function (x) {
     if (done[x.n]) return;
-    var f = 12 * fx, tw = x.n.length * f * 0.56 + 8, best = null;
+    var f = 12 * fx * shrink, tw = x.n.length * f * 0.56 + 8, best = null;
     geoLines(x.l).forEach(function (line) {
       var pts = line.map(P), run = [], runs = [];
       pts.forEach(function (q) { if (q[0] > 4 && q[1] > 4 && q[0] < W - 4 && q[1] < H - 4) run.push(q); else { if (run.length > 1) runs.push(run); run = []; } });
@@ -312,24 +350,25 @@ function geoGeoLabels(d, P, W, H, placed, mode, frame, fx) {
     var r = best.r, need = tw * 1.1, cum = [0];
     for (var i = 1; i < r.length; i++) cum.push(cum[i - 1] + Math.hypot(r[i][0] - r[i - 1][0], r[i][1] - r[i - 1][1]));
     var at = function (L) { for (var i = 1; i < r.length; i++) if (cum[i] >= L) { var t = (L - cum[i - 1]) / ((cum[i] - cum[i - 1]) || 1); return [r[i - 1][0] + (r[i][0] - r[i - 1][0]) * t, r[i - 1][1] + (r[i][1] - r[i - 1][1]) * t]; } return r[r.length - 1]; };
-    [0.5, 0.35, 0.65, 0.22, 0.78, 0.12, 0.88].some(function (pos) {
+    (shrink < 1 ? [0.5, 0.42, 0.58, 0.35, 0.65, 0.28, 0.72, 0.22, 0.78, 0.15, 0.85, 0.08, 0.92] : [0.5, 0.35, 0.65, 0.22, 0.78, 0.12, 0.88]).some(function (pos) {
       var L0 = best.L * pos - need / 2, L1 = L0 + need; if (L0 < 0 || L1 > best.L) return false;
       var seg = []; for (var k = 0; k <= 12; k++) seg.push(at(L0 + (L1 - L0) * k / 12));
-      var chord = Math.hypot(seg[12][0] - seg[0][0], seg[12][1] - seg[0][1]); if (chord < need * 0.72) return false;   // too twisty to read
+      var chord = Math.hypot(seg[12][0] - seg[0][0], seg[12][1] - seg[0][1]); if (chord < need * (shrink < 1 ? 0.62 : 0.72)) return false;   // too twisty to read
       if (seg[12][0] < seg[0][0]) seg.reverse();
       var A = seg[0], B = seg[12], dev = 0;          // how far the river strays from a straight line here
       seg.forEach(function (q) { var t = Math.abs((B[0] - A[0]) * (A[1] - q[1]) - (A[0] - q[0]) * (B[1] - A[1])) / chord; if (t > dev) dev = t; });
-      if (dev > f * 0.9) return false;
-      var ang = Math.atan2(B[1] - A[1], B[0] - A[0]) * 180 / Math.PI; if (Math.abs(ang) > 60) return false;
+      if (dev > f * (shrink < 1 ? 1.3 : 0.9)) return false;
+      var ang = Math.atan2(B[1] - A[1], B[0] - A[0]) * 180 / Math.PI; if (Math.abs(ang) > (shrink < 1 ? 75 : 60)) return false;
       if (mode === 'country' && !geoInside(P.inv((A[0] + B[0]) / 2, (A[1] + B[1]) / 2), homeP)) return false;   // country maps: only the country's own rivers
       var boxes = seg.map(function (q) { return [q[0] - f * 0.55, q[1] - f * 1.2, f * 1.1, f * 1.35]; });
       if (!boxes.every(free)) return false;
       boxes.forEach(function (bx) { placed.push(bx); }); done[x.n] = 1;
       var mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2;
-      out += '<text class="gm-gr" font-size="' + f + '" x="' + mx.toFixed(1) + '" y="' + (my - 3).toFixed(1) + '" transform="rotate(' + ang.toFixed(1) + ' ' + mx.toFixed(1) + ' ' + my.toFixed(1) + ')">' + esc(x.n) + '</text>';
+      out += '<text class="gm-gr" font-size="' + f.toFixed(1) + '" x="' + mx.toFixed(1) + '" y="' + (my - 3).toFixed(1) + '" transform="rotate(' + ang.toFixed(1) + ' ' + mx.toFixed(1) + ' ' + my.toFixed(1) + ')">' + esc(x.n) + '</text>';
       return true;
     });
-  });
+  }); });
+  if (WAT) (d.rivers || []).filter(function (x) { return x.n && !done[x.n] && (x.r <= Math.min(maxR, 6) || GEO_WRIV[x.n]); }).sort(function (a, b) { return (GEO_WRIV[b.n] ? 1 : 0) - (GEO_WRIV[a.n] ? 1 : 0) || a.r - b.r; }).forEach(function (x) { if (!done[x.n] && (riverLevel(x) || riverLevel(x, 9.5))) done[x.n] = 1; });
   return out;
 }
 function geoKeyHTML(pl) {
@@ -475,4 +514,4 @@ function geoOpen(d, p, title) {
   st.addEventListener('gesturechange', function (e) { if (Object.keys(P).length || !gk) return; e.preventDefault(); var q = rel(e); zoomAt(gk * e.scale, q.x, q.y); });
   st.addEventListener('gestureend', function () { gk = 0; });
 }
-/*build*/(window.__V = window.__V || {})['geomap'] = 'v5.25';
+/*build*/(window.__V = window.__V || {})['geomap'] = 'v6.0';
