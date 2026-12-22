@@ -521,4 +521,4 @@ function geoOpen(d, p, title) {
   st.addEventListener('gesturechange', function (e) { if (Object.keys(P).length || !gk) return; e.preventDefault(); var q = rel(e); zoomAt(gk * e.scale, q.x, q.y); });
   st.addEventListener('gestureend', function () { gk = 0; });
 }
-/*build*/(window.__V = window.__V || {})['geomap'] = 'v6.1';
+/*build*/(window.__V = window.__V || {})['geomap'] = 'v6.2';

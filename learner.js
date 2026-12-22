@@ -1,6 +1,7 @@
 /* v5.18 Wine Learner: Daily 5, Guess the Region and True or False, built from the Wine Guide's places and the Field Guide's Diploma facts.
    Progress stays on this device (localStorage 'btn-learn'). */
 var LQ = null;   // the quiz in progress: {m, qs, k, score, pts, log}
+var LN_SPAN = /(^| )Zone$|^South Eastern Australia$/;   // v6.2 zones and multi-state GIs overlap the states
 function lnStore() { var s = recall('btn-learn') || {}; s.d = s.d || {}; s.tf = s.tf || [0, 0]; s.gr = s.gr || [0, 0, 0]; return s; }
 function lnSave(s) { store('btn-learn', s); }
 function lnRng(seed) { var a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -29,8 +30,8 @@ function lnClueRow(i) {
 function lnGuess(R, only) {
   var rows = atRows();
   for (var tries = 0; tries < 60; tries++) {
-    var i = only ? lnPick(only, R) : Math.floor(R() * rows.length), r = rows[i], clues = lnClueRow(i); if (!clues) continue;
-    var c = atCountry(r), pool = []; rows.forEach(function (x, j) { if (j !== i && atCountry(x) === c && x[4] !== r[4] && atNorm(x[4]).indexOf(atNorm(r[4])) < 0 && atNorm(r[4]).indexOf(atNorm(x[4])) < 0) pool.push(j); });
+    var i = only ? lnPick(only, R) : Math.floor(R() * rows.length), r = rows[i], clues = lnClueRow(i); if (!clues || LN_SPAN.test(r[4])) continue;
+    var c = atCountry(r), pool = []; rows.forEach(function (x, j) { if (j !== i && atCountry(x) === c && x[4] !== r[4] && atNorm(x[4]).indexOf(atNorm(r[4])) < 0 && atNorm(r[4]).indexOf(atNorm(x[4])) < 0 && !LN_SPAN.test(x[4])) pool.push(j); });
     if (pool.length < 3) continue;
     var same = pool.filter(function (j) { return rows[j][1] === r[1]; }), opts = lnShuffle(same, R).slice(0, 2);   // two from the same region make it a real choice
     lnShuffle(pool, R).forEach(function (j) { if (opts.length < 3 && opts.indexOf(j) < 0) opts.push(j); });
@@ -78,8 +79,8 @@ function lnChange(x, t, R) {
 function lnMember(R) {   // works for every country: does this place belong to that region?
   var rows = atRows();
   for (var tries = 0; tries < 40; tries++) {
-    var i = Math.floor(R() * rows.length), r = rows[i], c = atCountry(r); if (r[4] === r[1]) continue;
-    var regs = []; rows.forEach(function (x) { if (atCountry(x) === c && regs.indexOf(x[1]) < 0) regs.push(x[1]); });
+    var i = Math.floor(R() * rows.length), r = rows[i], c = atCountry(r); if (r[4] === r[1] || LN_SPAN.test(r[4]) || LN_SPAN.test(r[1])) continue;   // v6.2 zones and multi-state GIs overlap the states, so 'is it in X' has no clean answer
+    var regs = []; rows.forEach(function (x) { if (atCountry(x) === c && regs.indexOf(x[1]) < 0 && !LN_SPAN.test(x[1])) regs.push(x[1]); });
     if (regs.length < 2 || rows.some(function (x, j) { return j !== i && x[4] === r[4]; })) continue;
     var tr = R() < 0.5, rg = tr ? r[1] : lnPick(regs.filter(function (g) { return g !== r[1]; }), R);
     var say = function (g) { return r[4] + ' is in ' + g + ' (' + c + ').'; };
@@ -195,4 +196,4 @@ function lnHomeHTML() {
     '</div><p class="at-qn">Progress is kept on this device.</p>';
 }
 window.lnHomeHTML = lnHomeHTML; window.lnMapFill = lnMapFill; window.lnQuizHTML = lnQuizHTML; window.lnTitle = lnTitle; window.lnStore = lnStore; window.lnStreak = lnStreak;
-/*build*/(window.__V = window.__V || {})['learner'] = 'v6.1';
+/*build*/(window.__V = window.__V || {})['learner'] = 'v6.2';
