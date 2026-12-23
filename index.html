@@ -2110,13 +2110,14 @@ button.gl.gl-open i{font-style:normal;font-size:16px}
 .at-tl b{display:block;font:700 13px/1.2 var(--sans);letter-spacing:.06em;color:var(--sig);margin-bottom:2px}.at-tl span{font-size:15px;line-height:1.45;color:var(--ink-2)}
 .at-fx.wg h3 .at-src{background:var(--line);color:var(--ink-2)}
 /* v7.0 grape profiles, Great Blends, Food and Wine */
-.at-doors{grid-template-columns:repeat(3,minmax(0,1fr))}
-.at-door.at-d-learn{grid-column:auto}
-.at-door.at-d-blends{background:linear-gradient(150deg,#A04A38 0%,#742E22 100%);box-shadow:0 6px 18px -8px rgba(116,46,34,.55)}
+.at-doors{grid-template-columns:repeat(6,minmax(0,1fr))}
+.at-doors .at-door{grid-column:span 2}.at-doors .at-d-places,.at-doors .at-d-grapes{grid-column:span 3}
 .at-door.at-d-food{background:linear-gradient(150deg,#59663A 0%,#3B4624 100%);box-shadow:0 6px 18px -8px rgba(59,70,36,.55)}
 @media (max-width:699px){
   .at-doors{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .at-doors .at-door{grid-column:auto}.at-doors .at-door.at-d-places{grid-column:1/-1}
   .at-door{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:5px;padding:14px 14px 15px;min-height:148px}
+  .at-door.at-d-places{display:grid;grid-template-columns:48px minmax(0,1fr);grid-template-rows:auto auto;column-gap:14px;row-gap:3px;align-items:center;min-height:0;padding:18px 16px}.at-door.at-d-places .at-ic{grid-row:1/3;width:48px;height:48px;margin:0;align-self:center}.at-door.at-d-places b{font-size:23px;align-self:end}.at-door.at-d-places small{align-self:start;font-size:13px}
   .at-door .at-ic{align-self:flex-start;width:40px;height:40px;border-radius:12px;margin:0 0 5px}.at-door .at-ic svg{width:25px;height:25px}
   .at-door b{font-size:20px;line-height:1.12;min-width:0}.at-door small{font-size:12.5px;line-height:1.32}
 }
@@ -2195,6 +2196,45 @@ button.gl.gl-open i{font-style:normal;font-size:16px}
   .g2-bl,.g2-fl{grid-template-columns:repeat(2,minmax(0,1fr))}.g2-pr{grid-template-columns:repeat(3,minmax(0,1fr))}
   .g2-hook{font-size:22px;max-width:46em}
 }
+/* v7.0 compare: structure, ripening, family */
+.g3-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:2px 0 22px}
+.g3-t{display:flex;flex-direction:column;gap:3px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.g3-t svg{width:32px;height:32px;color:var(--sig);margin-bottom:4px}.g3-t b{font:700 17.5px/1.18 var(--serif);color:var(--ink)}.g3-t small{font-size:13px;line-height:1.35;color:var(--muted)}
+.g3-t.gb{background:linear-gradient(150deg,#A04A38,#742E22);border:0}.g3-t.gb svg{color:#F3DFA8}.g3-t.gb b{color:#FFF8EC}.g3-t.gb small{color:rgba(255,248,236,.8)}
+@media (min-width:760px){.g3-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.g3-gr{display:grid;grid-template-columns:22px minmax(0,1fr);gap:6px;margin:14px 0 6px}
+.g3-y{writing-mode:vertical-rl;transform:rotate(180deg);text-align:center;font:600 11.5px/22px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--gold-ink)}
+.g3-x{grid-column:2;text-align:center;font:600 11.5px/1.3 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--gold-ink)}
+.g3-c{display:grid;gap:5px}
+.g3-c button{position:relative;border:1px solid var(--line);background:var(--card);border-radius:12px;min-height:104px;padding:8px 8px 9px;text-align:left;display:flex;flex-direction:column;gap:2px;color:var(--ink-2);font:500 12.5px/1.28 var(--sans);cursor:pointer;overflow:hidden}
+.g3-c button em{font:700 21px/1 var(--serif);color:var(--sig);margin-bottom:3px}.g3-c button:disabled{background:none;border-style:dashed;cursor:default}.g3-c button:disabled em{color:var(--faint)}
+.g3-c button.on{border-color:var(--sig);box-shadow:inset 0 0 0 1.5px var(--sig);background:var(--sig-tint)}
+.g3-c .hd{font:600 12px/1.2 var(--sans);color:var(--muted);text-align:center;align-self:center}.g3-c .hy{writing-mode:vertical-rl;transform:rotate(180deg);justify-self:center}
+.g3-sel{margin:12px 0 4px}.g3-sel h3{font:700 18px/1.25 var(--serif);margin:0 0 3px}.g3-sel p{margin:0 0 9px;font-size:14px;color:var(--muted);line-height:1.45}
+.g3-sel .at-chip{font-size:14.5px;padding:7px 12px;border-radius:16px}
+.g3-cl{display:grid;gap:9px;margin:8px 0}.g3-cl>.at-a{display:grid;grid-template-columns:118px minmax(0,1fr);gap:10px;align-items:center;width:100%;font:600 14px/1.2 var(--sans);color:var(--ink)}
+.g3-tr{position:relative;height:12px;border-radius:6px;background:linear-gradient(90deg,#DDE8EE,#F5EBD8 48%,#F6DFD2)}:root[data-theme="dim"] .g3-tr{background:linear-gradient(90deg,#22343D,#35301F 48%,#40291E)}
+.g3-tr i{position:absolute;top:0;bottom:0;border-radius:6px;background:#7A1F3D}.g3-tr i.w{background:#CFA658}
+.g3-ax{display:grid;grid-template-columns:118px minmax(0,1fr);gap:10px;font:600 12px/1.2 var(--sans);color:var(--muted)}.g3-ax span{display:flex;justify-content:space-between}
+.g3-fam{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 12px}.g3-fam h3{font:700 19px/1.2 var(--serif);margin:0 0 10px}
+.g3-x1{border-top:1px solid var(--line);padding:12px 0 10px}.g3-x1:first-of-type{border-top:0;padding-top:0}
+.g3-pp{display:flex;flex-wrap:wrap;align-items:center;gap:7px}.g3-pp>i{font:700 17px/1 var(--sans);color:var(--gold)}
+.g3-kd{display:flex;gap:9px;margin:4px 0 0 13px}.g3-kd::before{content:"";flex:none;width:15px;height:19px;border-left:1.5px solid var(--gold);border-bottom:1.5px solid var(--gold);border-radius:0 0 0 7px}.g3-kd .at-chips{margin:5px 0 0}
+.g3-kd::before{align-self:flex-start}.g3-kd.mu::before{border-left-style:dashed;border-bottom-style:dashed;height:22px}.g3-kd small{display:block;font-size:12.5px;color:var(--muted);margin-top:8px}
+.g3-svg{display:none}@media (min-width:760px){.g3-svg{display:block}.g3-list{display:none}.g3-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}}
+.ped{display:block;width:100%;height:auto;max-width:900px;margin:0 auto;overflow:visible}.ped .pl{fill:none;stroke:var(--muted);stroke-width:1.1}.ped .pm{fill:none;stroke:var(--gold);stroke-width:1.2;stroke-dasharray:4 3}.ped .pr{fill:none;stroke:var(--muted);stroke-width:1.1;stroke-dasharray:1.5 3}.ped .prt{font:italic 500 10px var(--sans);fill:var(--muted);text-anchor:middle}
+.ped .px{fill:var(--card);stroke:var(--muted)}.ped .pxt{font:700 12px var(--sans);fill:var(--ink-2);text-anchor:middle}.ped g rect{stroke-width:1.2}.ped g text{font-family:var(--sans);font-weight:600;text-anchor:middle;fill:var(--ink)}.ped g[data-at]{cursor:pointer}
+.ped .r rect{fill:var(--sig-tint);stroke:var(--sig)}.ped .w rect{fill:var(--gold-tint);stroke:var(--gold)}.ped .a rect{fill:var(--card);stroke:var(--muted);stroke-dasharray:3 2}.ped .a text{font-style:italic;font-weight:500;fill:var(--ink-2)}
+.g3-defs{display:grid;gap:8px;margin:6px 0}.g3-defs p{margin:0;font-size:15px;line-height:1.5;color:var(--ink-2)}.g3-defs b{color:var(--ink)}
+.g3-tell{background:var(--gold-tint);border-radius:12px;padding:11px 13px 9px;margin:8px 0 10px}.g3-tell>b{display:block;font:600 11.5px/1.3 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--gold-ink);margin-bottom:3px}.g3-tell p{margin:0 0 8px;font-size:15px;line-height:1.5;color:var(--ink)}.g3-tell .at-chips{margin:0}
+.g3m{color:var(--muted)}.g3-yt{display:none}
+@media (max-width:699px){.g3-gr{grid-template-columns:minmax(0,1fr);margin-top:4px}.g3-y{display:none}.g3-x{grid-column:1}.g3-yt{display:block;font:600 11.5px/1.3 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--gold-ink);margin:14px 0 0 25px}.g3-c4 button{padding:8px 5px 8px 6px;letter-spacing:-.01em}.g3-c4{gap:4px}}
+/* v7.0 games */
+.ln-opts.o1{grid-template-columns:1fr}.ln-bar{display:grid;gap:8px;margin:2px 0}.ln-pic{width:100%;border-radius:14px;margin:0 0 10px;display:block;aspect-ratio:16/8;object-fit:cover}
+.ln-dish{font:700 25px/1.25 var(--serif);color:var(--ink);margin:4px 0 14px;padding:18px;background:var(--gold-tint);border-radius:16px;text-align:center}
+@media (min-width:700px) and (max-width:899px){.ln-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.lnk-daily{grid-column:1/-1}
+.at-sec>.at-qn{font-size:13.5px;line-height:1.45;color:var(--muted)}
 </style>
 </head>
 <body data-view="notebook">
@@ -2348,14 +2388,14 @@ button.gl.gl-open i{font-style:normal;font-size:16px}
   </section>
   <section>
     <h3 class="eyebrow">What’s New</h3>
-    <p>What’s new in 6.0: expanded country and region pages, upgraded maps, the Wine Learner, winemaking flow charts and appellations linked to your notes.</p>
+    <p>What’s new in 7.0: full grape profiles, the Great Blends, structure and ripening grids, family trees, food pairings, and four new games.</p>
     <button type="button" class="btn" id="tourReplay">Show What’s New</button>
   </section>
   <section>
     <h3 class="eyebrow">Appearance</h3>
     <div class="thrRow"><span>Light or Dark</span><div class="seg" id="themeSeg"><button type="button" class="opt" data-t="auto">Automatic</button><button type="button" class="opt" data-t="light">Light</button><button type="button" class="opt" data-t="dark">Dark</button></div></div><p class="about" style="margin:8px 2px 0">Automatic follows your iPhone, iPad or computer setting.</p>
   </section>
-  <p class="about" style="margin:18px 4px 0">Tasting Notes v6.2. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
+  <p class="about" style="margin:18px 4px 0">Tasting Notes v7.0. Notes are stored only on this device unless you connect a Google Sheet, which lives in your own Google Drive. Adapted from the WSET Level 4 SAT and Wine-Lexicon for personal study. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="credits.html" target="_blank" rel="noopener">Photo credits</a>.</p>
 </div></div>
 
 <div class="welcome" id="welcome" role="dialog" aria-labelledby="wTitle"><div class="wc">
@@ -2391,23 +2431,24 @@ button.gl.gl-open i{font-style:normal;font-size:16px}
 <div class="toast" id="toast"></div>
 <datalist id="dl-event"></datalist><datalist id="dl-grape"></datalist><datalist id="dl-country"></datalist><datalist id="dl-region"></datalist>
 
-<script>var BUILD = 'v6.2';</script>
-<script src="logic.js?v=6.2"></script>
-<script src="store.js?v=6.2"></script>
-<script src="google.js?v=6.2"></script>
-<script src="lexicon.js?v=6.2"></script>
-<script src="d3data.js?v=6.2"></script>
-<script src="app.js?v=6.2"></script>
-<script src="app2.js?v=6.2"></script>
-<script src="dash.js?v=6.2"></script>
-<script src="atlasdata.js?v=6.2"></script>
-<script src="placecontent.js?v=6.2"></script>
-<script src="guidedata.js?v=6.2"></script>
-<script src="atlas.js?v=6.2"></script>
-<script src="guide2.js?v=6.2"></script>
-<script src="learner.js?v=6.2"></script>
-<script src="geomap.js?v=6.2"></script>
-<script src="tour.js?v=6.2"></script>
+<script>var BUILD = 'v7.0';</script>
+<script src="logic.js?v=7.0"></script>
+<script src="store.js?v=7.0"></script>
+<script src="google.js?v=7.0"></script>
+<script src="lexicon.js?v=7.0"></script>
+<script src="d3data.js?v=7.0"></script>
+<script src="app.js?v=7.0"></script>
+<script src="app2.js?v=7.0"></script>
+<script src="dash.js?v=7.0"></script>
+<script src="atlasdata.js?v=7.0"></script>
+<script src="placecontent.js?v=7.0"></script>
+<script src="guidedata.js?v=7.0"></script>
+<script src="atlas.js?v=7.0"></script>
+<script src="guide2.js?v=7.0"></script>
+<script src="guide3.js?v=7.0"></script>
+<script src="learner.js?v=7.0"></script>
+<script src="geomap.js?v=7.0"></script>
+<script src="tour.js?v=7.0"></script>
 <script>
 function openSettings(){ Sync.preload(); paintGoogle(); paintThemeSeg(); $('settings').classList.add('show'); }
 document.addEventListener('click', function(e){ if (e.target.closest('.opensettings')) { e.preventDefault(); openSettings(); } });
@@ -2475,7 +2516,7 @@ $('gsButtons').onclick = function(e){
 
 /* ---- self-heal: every script carries the build it belongs to. If any came from an old cache, or start-up
    hits a missing function, clear the caches and load fresh (at most once a minute, so it can never loop) */
-var SCRIPTS = ['logic', 'store', 'google', 'lexicon', 'app', 'app2', 'dash', 'atlas', 'guidedata', 'guide2', 'geomap', 'tour'];
+var SCRIPTS = ['logic', 'store', 'google', 'lexicon', 'app', 'app2', 'dash', 'atlas', 'guidedata', 'guide2', 'guide3', 'learner', 'geomap', 'tour'];
 function staleScripts() { var v = window.__V || {}; return SCRIPTS.filter(function (f) { return v[f] !== BUILD; }); }
 function healOnce() {
   if (!window.caches) return false;

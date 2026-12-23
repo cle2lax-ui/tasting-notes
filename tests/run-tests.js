@@ -92,6 +92,12 @@ let fails = 0; const ok = (name, cond, info) => { console.log((cond ? 'PASS ' : 
     ok('white wine: Tannin folded and not required', T.f && T.need, T); ok('red wine: Tannin rail shown', T.red, T);
     await p.click('#f-tannin [data-open="tannin"]'); await p.waitForTimeout(200);
     ok('white wine: tapping Tannin opens the rail', await p.evaluate(() => !!document.querySelector('#f-tannin .rail')));
+    // ---- v7.0 guide: every grape, blend and compare page builds; blends link to wines; games have one right answer
+    const V7 = await p.evaluate(() => { atGrapes(); const bad = [], chk = (n, h) => { if (!h || h.length < 200 || /undefined|NaN|\[object/.test(h.replace(/<svg[\s\S]*?<\/svg>/g, ''))) bad.push(n); };
+      ATLAS_GRAPES.forEach(g => chk(g.n, g2GrapeHTML(g.k))); GBL.forEach(b => chk(b.n, g2BlendHTML(b.k))); ['str', 'rip', 'tree'].forEach(m => chk(m, g3PageHTML(m))); chk('food', g2FoodPage());
+      const q = []; ['ng', 'wi', 'bb', 'pp'].forEach(m => { for (let i = 0; i < 10; i++) { lnStart(m); LQ.qs.forEach(x => { if (x.opts.filter(o => o.ok).length !== 1 || new Set(x.opts.map(o => o.l)).size !== x.opts.length) q.push(m + ':' + x.name); }); } }); LQ = null;
+      return { n: ATLAS_GRAPES.length, bad, q, gsm: g2WineBlends({ aGrape: 'Grenache, Syrah, Mourvèdre', aRegion: 'Barossa Valley', aCountry: 'Australia', type: 'Red' }), neb: g2WineBlends({ aGrape: 'Nebbiolo', aRegion: 'Barolo', aCountry: 'Italy', type: 'Red' }), tell: g3Tell({ key: 'nebbiolo', label: 'Nebbiolo' }, { key: 'pinot noir', label: 'Pinot Noir' }) }; });
+    ok('Guide 7.0: all grape, blend, compare and food pages build', V7.n === 219 && !V7.bad.length, V7.bad); ok('Games: exactly one right answer each', !V7.q.length, V7.q); ok('Notebook: a GSM links to its blend, a Nebbiolo to none', V7.gsm[0] === 'srhone' && !V7.neb.length, V7); ok('Dashboard: the tell for Nebbiolo and Pinot Noir', /far higher tannin/.test(V7.tell));
     // ---- PDFs
     const pdf = await p.evaluate(async () => { await loadLib('lib/jspdf.min.js'); const a = await makePdf(ALL.slice(0, 3), 'Test'), d = await dashPdf(); const pages = async x => { const t = await (x.blob || x).text(); return (t.match(/\/Type \/Page\b/g) || []).length; }; return [await pages(a), await pages(d)]; });
     ok('tasting-note PDF builds', pdf[0] >= 1, pdf); ok('Dashboard PDF is two pages', pdf[1] === 2, pdf);

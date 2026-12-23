@@ -1,14 +1,15 @@
-/* v4.60 What's New tour (v6.0 cards: the five headline features of 6.0).
+/* v4.60 What's New tour (v7.0 cards: the headline features of 7.0).
    Shows once on a brand-new user's first launch (after Welcome), and once on the first launch after each x.0 upgrade.
    Point releases never show it; Settings › What's New replays it. */
 var TOUR_NEW = recall('btn-welcome') !== 'done' && !(window.Sync && Sync.connected && Sync.connected());   // decided before Welcome can set its flag
 if (TOUR_NEW) store('btn-tour-new', 1);   // kept until the tour has shown, so a sign-in round trip during Welcome doesn't lose it
-var TOUR_CARDS = [   // v6.0
-  { img: 'tour/v6-guide.jpg', tab: 'Wine Guide', h: 'Expanded country and region pages', b: ['Every country opens with climate, grapes, wine law, history and business', 'Region and sub-region pages with key facts, tables and Diploma facts', 'All 17 countries, from France to England and Wales'] },
-  { img: 'tour/v6-maps.jpg', tab: 'Maps', h: 'Upgraded appellation maps', b: ['Drawn from real appellation boundaries', 'Rivers, lakes, seas and mountain shading, with every place named', 'Pinch to zoom, then tap a place to open it'] },
-  { img: 'tour/v6-learn.jpg', tab: 'Wine Learner', h: 'Daily challenges that make Diploma study fun', b: ['Daily 5: two places to guess and three facts to judge, new every morning', 'Guess the Region, one clue at a time', 'True or False on Diploma facts, with streaks to keep you going'] },
-  { img: 'tour/v6-flow.jpg', tab: 'Winemaking', h: 'Winemaking process flow charts', b: ['Step-by-step maps for white, red, rosé, sparkling and fortified wines', 'See where each decision point changes the style', 'Tap any step for the detail behind it'] },
-  { img: 'tour/v6-app.jpg', tab: 'Appellations', h: 'Appellations that link to your notes', b: ['Climate, soils, grapes, producers and Diploma facts for 951 appellations', 'Your wines from each one, a tap away from the tasting note', 'Your blind record there, with a jump to your Dashboard'] }
+var TOUR_CARDS = [   // v7.0
+  { img: 'tour/v7-grapes.jpg', tab: 'Wine Grapes', h: '219 full grape profiles', b: ['A map of where each grape leads, with every appellation numbered', 'Benchmark appellations, Diploma facts, and a blind-tasting tip', 'Look-alikes, food matches, family, and your own bottles'] },
+  { img: 'tour/v7-blends.jpg', tab: 'Wine Grapes', h: 'The Great Blends', b: ['Eleven classics, from Bordeaux to Port', 'The share of each grape, and what it brings', 'Linked to the appellations that make them and to your notes'] },
+  { img: 'tour/v7-compare.jpg', tab: 'Wine Grapes', h: 'See how the grapes compare', b: ['Structure Grid: tap an acidity and tannin for a short list', 'Budburst, ripening, and climate range', 'Family trees, from Pinot’s children to Petite Sirah'] },
+  { img: 'tour/v7-food.jpg', tab: 'Food and Wine', h: 'Classic pairings, explained', b: ['Six rules behind most great matches', '42 pairings, searchable by dish or wine', 'Every match says why it works'] },
+  { img: 'tour/v7-learn.jpg', tab: 'Wine Learner', h: 'Four new games', b: ['Name That Grape and Which Is It? train your blind tasting', 'Build the Blend and Perfect Pairing', 'The Daily 5 now mixes places, grapes, food, and facts'] },
+  { img: 'tour/v7-tell.jpg', tab: 'Dashboard', h: 'The tell for every mix-up', b: ['Your grape mix-ups now show how to separate the two', 'Tap either grape to open its profile'] }
 ];
 var TOUR_I = 0;
 function tourMajor() { var m = String(window.VERSION_LABEL || '').match(/(\d+)\./); return m ? +m[1] : 0; }
@@ -65,4 +66,4 @@ function tourCheck() {
   if (cur > +seen) tourOpen();
 }
 window.tourCheck = tourCheck; window.tourOpen = tourOpen;
-/*build*/(window.__V = window.__V || {})['tour'] = 'v6.2';
+/*build*/(window.__V = window.__V || {})['tour'] = 'v7.0';

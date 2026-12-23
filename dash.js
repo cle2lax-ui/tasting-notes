@@ -419,6 +419,7 @@ function mixups(B) {
       '<span class="db-trend" aria-label="Your last ' + enc.length + ' ' + esc(lab[A].label) + ' or ' + esc(lab[Bk].label) + ' wines: ' + right + ' right">' + dots + '<small>' + right + ' of your last ' + enc.length + ' right</small></span></span>' +
       '<span class="db-dirs">' + dirLine(lab[A].label, lab[Bk].label, ab) + (ba ? dirLine(lab[Bk].label, lab[A].label, ba) : '<span class="db-one">Never the other way round</span>') + '</span>' +
       '</summary>' + coach(pairNote(P, A, Bk, lab)) +
+      (window.g3Tell ? g3Tell(lab[A], lab[Bk]) : '') +
       '<ul class="db-mxw">' + P.rows.slice().reverse().map(function (r) { return '<li><button type="button" class="lnk" data-db-open="' + esc(r.w.id) + '">' + esc(shortDate(r.w.ymd) + ' · ' + (r.w.producer || 'Wine ' + r.w.wineNo)) + '</button><span>' + esc(r.a.label) + ', you said ' + esc(r.w.gGrape) + '</span></li>'; }).join('') + '</ul></details>';
   }
   var SHOWN = 3, MORE = 12, body = '<p class="db-sub">The grape on the left is what the wine was; on the right, what you called it. Tap a mix-up to see the wines and a tip.</p><div class="db-mix">';
@@ -1300,4 +1301,4 @@ function calibration2(W) {
     note = COMPNAME_C(worst) + ' is the scale to recalibrate: you read it ' + dir + ' on ' + (dir === 'low' ? T.lo : T.hi) + ' of ' + T.n + ' wines' + (e ? ', e.g. ' + LV_NAME[worst][e.o.v] + ' for ' + e.who + ' (typically ' + rangeText(worst, e.o.r) + ')' : '') + '. Taste a benchmark side by side and anchor what ' + rangeText(worst, e ? e.o.r : [2, 2]) + ' ' + COMPNAME_C(worst).toLowerCase() + ' feels like.'; }
   return card('db-wide', 'Structure calibration', 'Your structure calls against typical profiles<span class="db-hn">' + n + ' wines</span>', '<p class="db-sub">Each revealed wine’s acidity, tannin, alcohol and body against what its grape usually shows, adjusted for the climate of its appellation.</p>' + bars + coach(note));
 }
-/*build*/(window.__V = window.__V || {})['dash'] = 'v6.2';
+/*build*/(window.__V = window.__V || {})['dash'] = 'v7.0';

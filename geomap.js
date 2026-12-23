@@ -86,6 +86,11 @@ function geoPlan(d, p) {
   // dotted places only on their own area's page, or beside their sister places
   if (cur && d.mk) have = have.filter(function (x) { return !d.mk[x.i] || String(x.i) === cur || d.via[x.i] === row[4] || (d.mk[cur] && d.via[x.i] === d.via[cur]); });
   if (cur) have = have.filter(function (x) { return String(x.i) === cur || (d.mk && d.mk[x.i]) || !(Math.abs((d.ar[x.i] || 0) - (d.ar[cur] || 0)) <= (d.ar[cur] || 0) * 0.03 && d.lp[x.i] && d.lp[cur] && Math.abs(d.lp[x.i][0] - d.lp[cur][0]) < 30 && Math.abs(d.lp[x.i][1] - d.lp[cur][1]) < 30); });
+  var inner = [];
+  if (mode === 'country' && Object.keys(d.regions).length === 1) {   // v7.0 one unit covers everything (Western Cape): draw the regions inside it
+    inner = geoRows(c).filter(function (x) { return /\bRegion$/.test(x.r[6] || '') && d.apps[x.i]; }); if (inner.length < 3) inner = [];
+    inner.forEach(function (x) { polysOf[x.i] = geoPolys(d.apps[x.i]); });
+  }
   if (mode === 'country') {                      // frame the wine regions, keeping at least half the country around them
     var cf = d.frame ? d.frame.slice() : geoBox(geoPolys(d.home)), rb = null;
     Object.keys(d.regions).forEach(function (n) { rb = geoBox(geoPolys(d.regions[n]), rb); });
@@ -125,6 +130,7 @@ function geoPlan(d, p) {
       frame = [ccx - hw, ccy - hh, ccx + hw, ccy + hh];
     }
   }
+  if (inner.length) { frame = null; inner.forEach(function (x) { frame = geoBox(polysOf[x.i], frame); }); var iw = (frame[2] - frame[0]) * 0.13, ih = (frame[3] - frame[1]) * 0.12; frame = [frame[0] - iw, frame[1] - ih, frame[2] + iw, frame[3] + ih * 1.6]; }
   // never closer than ~25 km across, so a tiny appellation still sits in its landscape
   var kx = Math.cos(((frame[1] + frame[3]) / 2) * Math.PI / 180), minDeg = (mode === 'app' && cur && d.country === 'France' && (d.ar[cur] || 0) > 0 && (d.ar[cur] || 0) < 2000) ? 0.1 : 0.23, fw = (frame[2] - frame[0]) * kx, fh = frame[3] - frame[1];
   if (fw < minDeg) { var gx = (minDeg - fw) / kx / 2; frame[0] -= gx; frame[2] += gx; fw = minDeg; }
@@ -151,7 +157,7 @@ function geoPlan(d, p) {
     if (n >= 2) umb[x.i] = 1;
   });
   var kidsOf = {}; if (cur) have.forEach(function (x) { if (String(x.i) !== cur && ((d.mk && d.mk[x.i] && d.via[x.i] === D3G.rows[+cur][4]) || isKid(x))) kidsOf[x.i] = 1; });
-  return { kids: kidsOf, nk: Object.keys(kidsOf).length, c: c, mode: mode, cur: cur, have: have, polysOf: polysOf, wide: wide, umb: umb, frame: frame, note: note, tones: tones, keyOf: keyOf,
+  return { inner: inner, kids: kidsOf, nk: Object.keys(kidsOf).length, c: c, mode: mode, cur: cur, have: have, polysOf: polysOf, wide: wide, umb: umb, frame: frame, note: note, tones: tones, keyOf: keyOf,
     aspect: Math.max(0.62, Math.min(1.25, fh / fw * 1.12)) };
 }
 /* v6.1 soft mountain shading: a shadow tint per country (Natural Earth shaded relief), laid over the wine areas, under every name */
@@ -179,7 +185,11 @@ function geoSVG(d, pl, W, H, zoom, card) {
   if (mode === 'country') {
     Object.keys(d.regions).forEach(function (n, j) {
       s += '<path class="gm-reg ' + GEO_TONES[j % GEO_TONES.length] + '" data-geor="' + esc(n) + '" d="' + geoD(geoPolys(d.regions[n]), P) + '"/>';
-      if (d.rl[n] && n !== pl.c && !/^Other /.test(n)) { var rb2 = geoBox(geoPolys(d.regions[n])), ra = P([rb2[0], rb2[3]]), rz = P([rb2[2], rb2[1]]); labels.push({ x: P([d.rl[n][0] / 1e4, d.rl[n][1] / 1e4]), t: n, cls: 'gm-lr', f: fsR, must: !card || Object.keys(d.regions).length <= 5, nudge: 1, poly: geoPolys(d.regions[n]), pri: 2e6 + (rz[0] - ra[0]) * (rz[1] - ra[1]) }); }
+      if (d.rl[n] && n !== pl.c && !/^Other /.test(n) && !(pl.inner || []).length) { var rb2 = geoBox(geoPolys(d.regions[n])), ra = P([rb2[0], rb2[3]]), rz = P([rb2[2], rb2[1]]); labels.push({ x: P([d.rl[n][0] / 1e4, d.rl[n][1] / 1e4]), t: n, cls: 'gm-lr', f: fsR, must: 1, nudge: 1, poly: geoPolys(d.regions[n]), pri: 2e6 + (rz[0] - ra[0]) * (rz[1] - ra[1]) }); }
+    });
+    (pl.inner || []).slice().sort(function (a, b) { return (d.ar[b.i] || 0) - (d.ar[a.i] || 0); }).forEach(function (x, j) {
+      s += '<path class="gm-app ' + GEO_TONES[j % GEO_TONES.length] + '" stroke-width="' + sw(0.9) + '" data-geo="' + x.i + '" d="' + geoD(polysOf[x.i], P) + '"/>';
+      var q = d.lp[x.i]; if (q) labels.push({ x: P([q[0] / 1e4, q[1] / 1e4]), t: x.r[4], cls: 'gm-lr', f: fsR, must: 1, nudge: 1, poly: polysOf[x.i], pri: 3e6 });
     });
     Object.keys(d.extra || {}).forEach(function (n) {
       s += '<path class="gm-reg gm-x" d="' + geoD(geoPolys(d.extra[n]), P) + '"/>';
@@ -262,7 +272,7 @@ function geoSVG(d, pl, W, H, zoom, card) {
     if (!r && L.must) r = L.dot ? [Math.max(4, Math.min(W - 4 - w, cx + 9)), Math.max(4, Math.min(H - 4 - h, cy - h / 2)), w, h] : [Math.max(4, Math.min(W - 4 - w, cx - w / 2)), Math.max(4, Math.min(H - 4 - h, cy - h / 2)), w, h];
     if (!r) return;
     placed.push(r);
-    s += '<text class="' + L.cls + '" x="' + (r[0] + w / 2).toFixed(1) + '" y="' + (r[1] + h * 0.74).toFixed(1) + '" font-size="' + L.f + '">' + esc(L.t) + '</text>';
+    s += '<text class="' + L.cls + '" x="' + (r[0] + w / 2).toFixed(1) + '" y="' + (r[1] + h * 0.74).toFixed(1) + '" font-size="' + L.f + '">' + atDisp('>' + esc(L.t)).slice(1) + '</text>';
   });
   var flagAt = null;
   if (mode === 'country') {                       // the flag box goes in the first corner clear of labels
@@ -285,9 +295,11 @@ function geoSVG(d, pl, W, H, zoom, card) {
       '<text class="gm-iname" x="' + (iw / 2) + '" y="' + (ih + th - 5) + '" font-size="' + (ib < 70 ? 11 : 12) + '">' + esc(pl.c) + '</text>' +
       '<rect class="gm-frame" x="' + Math.min(r1[0], r2[0]).toFixed(1) + '" y="' + Math.min(r1[1], r2[1]).toFixed(1) + '" width="' + Math.max(3, Math.abs(r2[0] - r1[0])).toFixed(1) + '" height="' + Math.max(3, Math.abs(r2[1] - r1[1])).toFixed(1) + '"/></g>';
   }
-  return s + '</svg>';
+  return geoNames(s) + '</svg>';
 }
 /* v6.0 rivers that shape wine regions: always drawn and named on maps where they appear, whatever their size class */
+var GEO_REN = { 'INDIAN OCEAN': 'Indian Ocean', INDIAN: 'Indian', OCEAN: 'Ocean', 'Clutha / Mata-Au': 'Clutha', 'Waiau Toa / Clarence': 'Clarence', Grande: 'Rio Grande', 'Lago di Garda': 'Lake Garda', 'Lago di Como': 'Lake Como', Cadiz: 'Cádiz', 'COLUMBIA KOOTENAY MOUNTAIN': 'COLUMBIA MOUNTAINS', 'SOUTHERN ALPS/KĀ TIRITIRI O TE MOANA': 'SOUTHERN ALPS', 'Hāwea': 'Hawea' };
+function geoNames(s) { return s.replace(/>([^<>]+)<\/t/g, function (m, t) { return GEO_REN[t] ? '>' + GEO_REN[t] + '</t' : m; }); }   // v7.0 water and city names spelled as in the books
 var GEO_WRIV = {};
 ['Mosel', 'Moselle', 'Saar', 'Ruwer', 'Rhine', 'Main', 'Nahe', 'Neckar', 'Ahr', 'Danube', 'Kamp', 'Krems', 'Traisen', 'Loire', 'Cher', 'Indre', 'Vienne', 'Layon', 'Garonne', 'Dordogne', 'Gironde', 'Lot', 'Tarn', 'Rhône', 'Saône', 'Durance', 'Ardèche', 'Marne', 'Seine', 'Yonne', 'Serein', 'Douro', 'Duero', 'Ebro', 'Tagus', 'Tejo', 'Guadalquivir', 'Guadiana', 'Miño', 'Minho', 'Sil', 'Po', 'Tanaro', 'Adige', 'Piave', 'Tiber', 'Arno', 'Tisza', 'Bodrog', 'Columbia', 'Snake', 'Yakima', 'Willamette', 'Napa River', 'Russian River', 'Sacramento', 'San Joaquin', 'Niagara', 'Okanagan', 'Maipo', 'Maule', 'Rapel', 'Aconcagua', 'Itata', 'Biobío', 'Bío Bío', 'Cachapoal', 'Tinguiririca', 'Teno', 'Lontué', 'Claro', 'San Juan', 'Neuquén', 'Limay', 'Tunuyán', 'South Esk', 'North Esk', 'Margaret', 'Avon', 'Torrens', 'Onkaparinga', 'Barossa', 'Mendoza', 'Colorado', 'Negro', 'Breede', 'Berg', 'Olifants', 'Murray', 'Hunter', 'Swan', 'Tamar', 'Derwent', 'Wairau', 'Clutha', 'Clutha / Mata-Au', 'Kawarau', 'Waitaki', 'Tukituki', 'Ngaruroro', 'Yellow River', 'Huang He', 'Huang', 'Yellow', 'Thames', 'Yarra', 'Murrumbidgee', 'Mondego', 'Sado', 'Wye', 'Fraser'].forEach(function (n) { GEO_WRIV[n] = 1; });
 /* mountain names whose Natural Earth area reaches beyond the range itself: only named inside the true range */
@@ -537,4 +549,4 @@ function geoOpen(d, p, title) {
   st.addEventListener('gesturechange', function (e) { if (Object.keys(P).length || !gk) return; e.preventDefault(); var q = rel(e); zoomAt(gk * e.scale, q.x, q.y); });
   st.addEventListener('gestureend', function () { gk = 0; });
 }
-/*build*/(window.__V = window.__V || {})['geomap'] = 'v6.2';
+/*build*/(window.__V = window.__V || {})['geomap'] = 'v7.0';
