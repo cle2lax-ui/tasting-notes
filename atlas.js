@@ -84,12 +84,14 @@ function atIndex() {
   var regions = {}; atRows().forEach(function (r) { var k = atCountry(r) + '|' + r[1]; if (!regions[k]) { regions[k] = 1; ix.push({ t: 'region', id: k, label: r[1], sub: atCountry(r) + ' · region', keys: atNorm(r[1]), extra: '' }); } });
   D3G.countries.forEach(function (c) { ix.push({ t: 'country', id: c, label: c, sub: 'Country', keys: atNorm(c), extra: '' }); });
   (window.ATLAS_GRAPES || []).forEach(function (g) { ix.push({ t: 'grape', id: g.k, label: g.n, sub: AT_COLS[g.c] + ' grape' + (g.syn ? ' · ' + g.syn.split(/[,;]/)[0].replace(/\s*\(.*$/, '') : ''), keys: atNorm(g.n + ' ' + g.syn), extra: '' }); });
+  (window.GBL || []).forEach(function (b) { ix.push({ t: 'blend', id: b.k, label: b.n, sub: 'Great blend · ' + b.wine, keys: atNorm(b.n + ' blend ' + b.syn + (b.k === 'srhone' ? ' gsm' : '')), extra: atNorm(b.roles.map(function (r) { return r[0]; }).join(' ')) }); });
+  ix.push({ t: 'food', id: 'food', label: 'Food and Wine', sub: 'Classic pairings and how they work', keys: 'food and wine pairing pairings', extra: atNorm((window.GFW || []).map(function (f) { return f[1] + ' ' + f[3]; }).join(' ')) });
   (window.ATLAS_MAKING || []).forEach(function (m) { ix.push({ t: 'topic', id: m.id, label: m.t, sub: 'Winemaking · ' + m.g, keys: atNorm(m.t + ' ' + m.terms), extra: atNorm(m.sum) }); });
   return (AT.ix = ix);
 }
 function atSearch(q) {
   var toks = atNorm(q).split(' ').filter(Boolean); if (!toks.length) return [];
-  var rank = { country: 0, region: 1, grape: 2, app: 3, topic: 4 };
+  var rank = { country: 0, region: 1, grape: 2, blend: 2, app: 3, topic: 4, food: 5 };
   return atIndex().map(function (e) {
     var words = (' ' + e.keys + ' '), all = words + e.extra + ' ', s = 0;
     for (var i = 0; i < toks.length; i++) { var t = toks[i];
@@ -105,7 +107,7 @@ function atBack() { if (AT.stack.length > 1) { AT.stack.pop(); atSave(); atRende
 function atSave() { try { localStorage.setItem(AT_KEY, JSON.stringify(AT.stack.slice(-8))); } catch (e) {} }
 function atLoad() { try { var s = JSON.parse(localStorage.getItem(AT_KEY) || 'null'); if (s && s.length) AT.stack = s; } catch (e) {} if (!AT.stack.length) AT.stack = [{ t: 'home' }]; }
 function atTitle(p) {
-  if (p.t === 'home') return 'Wines of the World: The Field Guide'; if (p.t === 'places') return 'Places'; if (p.t === 'grapes') return 'Wine Grapes'; if (p.t === 'making') return 'Winemaking';
+  if (p.t === 'home') return 'Wines of the World: The Field Guide'; if (p.t === 'places') return 'Places'; if (p.t === 'grapes') return 'Wine Grapes'; if (p.t === 'making') return 'Winemaking'; if (p.t === 'blends') return 'The Great Blends'; if (p.t === 'food') return 'Food and Wine'; if (p.t === 'blend') { var b = window.g2Blend ? g2Blend(p.k) : null; return b ? b.n : ''; }
   if (p.t === 'country') return p.c; if (p.t === 'region') return p.r; if (p.t === 'sub') { var S = atPLsub(p.c, p.r, p.s); return (S && S.title) || p.s; } if (p.t === 'app') { var r = D3G.rows[p.i]; return r ? r[4] : ''; }
   if (p.t === 'grape') { var g = atGrape(p.k); return g ? g.n : p.k; } if (p.t === 'topic') { var m = atTopic(p.id); return m ? m.t : ''; } if (p.t === 'flow') { var f = atFlow(p.id); return f ? f.t : ''; }
   if (p.t === 'search') return 'Search'; if (p.t === 'learn') return 'Wine Learner'; if (p.t === 'quiz') return window.lnTitle ? lnTitle(p.m) : ''; return '';
@@ -154,15 +156,17 @@ function atHomeHTML() {
   return '<div class="at-search"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><input type="search" id="atQ" placeholder="Appellation, grape, producer or technique" autocomplete="off" autocapitalize="off" spellcheck="false"></div>' +
     '<div class="at-doors">' +
     door({ t: 'places' }, 'Places and Maps', rows.length + ' appellations in ' + D3G.countries.length + ' countries', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-6.2-6.5-11.2a6.5 6.5 0 0113 0C18.5 14.8 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.3"/></svg>') +
-    door({ t: 'grapes' }, 'Wine Grapes', nG + ' grape profiles, red and white', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="10" r="2.4"/><circle cx="14" cy="10" r="2.4"/><circle cx="11.5" cy="14.2" r="2.4"/><circle cx="16.5" cy="14.2" r="2.4"/><circle cx="14" cy="18.4" r="2.4"/><path d="M12 7.6c0-2 1.2-3.6 3.4-4.2"/></svg>') +
-    door({ t: 'making' }, 'Winemaking', 'Process maps for the world’s major wine styles, plus ' + nM + ' topics from yeast to closures', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="6.5" ry="2.4"/><path d="M5.5 6v12c0 1.3 2.9 2.4 6.5 2.4s6.5-1.1 6.5-2.4V6"/><path d="M5.6 10.5c1.4 1 3.8 1.6 6.4 1.6s5-.6 6.4-1.6M5.6 15c1.4 1 3.8 1.6 6.4 1.6s5-.6 6.4-1.6"/></svg>') +
+    door({ t: 'grapes' }, 'Wine Grapes', nG + ' profiles with maps, facts and tasting tips', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="10" r="2.4"/><circle cx="14" cy="10" r="2.4"/><circle cx="11.5" cy="14.2" r="2.4"/><circle cx="16.5" cy="14.2" r="2.4"/><circle cx="14" cy="18.4" r="2.4"/><path d="M12 7.6c0-2 1.2-3.6 3.4-4.2"/></svg>') +
+    door({ t: 'blends' }, 'The Great Blends', 'From Bordeaux to Port: what each grape brings', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9.500" r="5"/><circle cx="15" cy="9.500" r="5"/><circle cx="12" cy="15" r="5"/></svg>') +
+    door({ t: 'making' }, 'Winemaking', 'Process maps for the major styles, and ' + nM + ' topics', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="6.5" ry="2.4"/><path d="M5.5 6v12c0 1.3 2.9 2.4 6.5 2.4s6.5-1.1 6.5-2.4V6"/><path d="M5.6 10.5c1.4 1 3.8 1.6 6.4 1.6s5-.6 6.4-1.6M5.6 15c1.4 1 3.8 1.6 6.4 1.6s5-.6 6.4-1.6"/></svg>') +
+    door({ t: 'food' }, 'Food and Wine', 'Classic pairings, and why they work', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v5a2.500 2.500 0 005 0V3M7.500 3v18"/><path d="M14 3h5.500l-.5 6a2.300 2.300 0 01-4.500 0zM16.700 11.500V21M14.500 21h4.500"/></svg>') +
     (function () { var s = window.lnStore ? lnStore() : null, k = s ? lnStreak(s) : 0, t = s && s.d[atDayNo()];   // v5.18 Wine Learner
-      return door({ t: 'learn' }, 'Wine Learner', (t ? 'Daily 5 done · ' + t.s + ' of ' + t.n : 'Today’s Daily 5 is ready') + (k ? ' · ' + k + '-day streak' : '') + '. Guess the Region and True or False', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-4.5L21 9l-9 4.5z"/><path d="M7 11v4.5c0 1.4 2.2 2.8 5 2.8s5-1.4 5-2.8V11"/><path d="M21 9v5"/></svg>'); })() +
+      return door({ t: 'learn' }, 'Wine Learner', (t ? 'Daily 5 done · ' + t.s + ' of ' + t.n : 'Today’s Daily 5 is ready') + (k ? ' · ' + k + '-day streak' : ''), '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-4.5L21 9l-9 4.5z"/><path d="M7 11v4.5c0 1.4 2.2 2.8 5 2.8s5-1.4 5-2.8V11"/><path d="M21 9v5"/></svg>'); })() +
     '</div>' +
-    (last && last.t !== 'quiz' && last.t !== 'learn' ? '<p class="at-k">Continue where you left off</p>' + atRowBtn(last, atTitle(last), { places: 'Places', grapes: 'Grapes', making: 'Winemaking', country: 'Country', region: 'Region', app: 'Appellation', grape: 'Grape', topic: 'Winemaking', flow: 'Process map', search: 'Search' }[last.t] || '') : '') +
+    (last && last.t !== 'quiz' && last.t !== 'learn' ? '<p class="at-k">Continue where you left off</p>' + atRowBtn(last, atTitle(last), { places: 'Places', grapes: 'Grapes', making: 'Winemaking', country: 'Country', region: 'Region', app: 'Appellation', grape: 'Grape', topic: 'Winemaking', flow: 'Process map', search: 'Search', blend: 'Great blend' }[last.t] || '') : '') +
     (tr ? '<p class="at-k">Today’s appellation</p>' + atLink({ t: 'app', i: ti }, atTodayThumb(ti, tr) + '<span class="at-today-tx"><b>' + esc(tr[4]) + '</b><small>' + esc([tr[2] || tr[1], atCountry(tr)].filter(Boolean).join(' · ')) + '</small><span class="at-today-f">' + esc(String(tr[11] || tr[7] || '').split(/;\s*/)[0]) + '</span></span>', 'at-today') : '') +
     atWeekHTML() +
-    '<p class="at-src">Places from your WSET D3 grids and the D4 sparkling guide. Grape profiles and winemaking notes written for this app and checked against the D1, D3, D4 and D5 study texts.</p>';
+    '<p class="at-srcn">Places from your WSET D3 grids and the D4 sparkling guide. Grape profiles and winemaking notes written for this app and checked against the D1, D3, D4, and D5 study texts.</p>';
 }
 /* Today's appellation picked by hand for a given guide day (YYYY-MM-DD); every other day follows the daily rotation */
 var AT_TODAY_PIN = { '2026-12-12': 'Rías Baixas' };
@@ -182,7 +186,7 @@ function atWeekGrape() {
 function atWeekHTML() {
   var g = atWeekGrape(); if (!g) return '';
   var from = String(g.origin || '').split(/\.\s/)[0].replace(/\.$/, '');
-  return '<p class="at-k">This week’s grape</p>' + atLink({ t: 'grape', k: g.k }, '<b><i class="at-wd ' + g.c + '" aria-hidden="true"></i>' + esc(g.n) + '</b><small>' + esc((g.c === 'r' ? 'Red grape' : 'White grape') + (from ? ' · ' + from : '')) + '</small><span class="at-today-f">' + esc(g.nose || g.tip || '') + '</span>', 'at-today at-week');
+  return '<p class="at-k">This week’s grape</p>' + atLink({ t: 'grape', k: g.k }, '<b><i class="at-wd ' + g.c + '" aria-hidden="true"></i>' + esc(g.n) + '</b><small>' + esc((g.c === 'r' ? 'Red grape' : 'White grape') + (from ? ' · ' + from : '')) + '</small><span class="at-today-f">' + esc((window.g2x && g2x(g.k).h) || g.nose || g.tip || '') + '</span>', 'at-today at-week');
 }
 var AT_WORLD = [['Old World', ['France', 'Germany', 'Austria', 'Hungary', 'Greece', 'Italy', 'Spain', 'Portugal', 'England and Wales']], ['Americas', ['USA', 'Canada', 'Chile', 'Argentina']], ['Africa', ['South Africa']], ['Oceania', ['Australia', 'New Zealand']], ['Asia', ['China']]];
 function atPlacesHTML() {
@@ -490,6 +494,7 @@ function atAppHTML(i) {
     homes.map(function (h) { return '<p class="at-home">Classic home of ' + esc(h) + '</p>'; }).join('') +
     sec('Climate', r[7]) + sec('Soil and terroir', r[8]) +
     (r[9] ? '<section class="at-sec"><h3>Main grapes</h3>' + (chips || '<p>' + esc(r[9]) + '</p>') + '</section>' : '') +   // v4.21 pills only (text when no grape is recognized)
+    (window.g2AppBlendHTML ? g2AppBlendHTML(i) : '') +
     sec('Wine styles', r[10]) + atFxHTML(i, r) + sec('Benchmark producers', r[12]) + atAgeHTML(i) + atSparkHTML(i) + atFortHTML(i) + atMBack({ t: 'app', i: i }) + inside +   // v4.17 map and facts first, then the areas inside
     '<section class="at-sec at-you"><h3>Your wines from here</h3>' + atYouHTML(mine) + (mine.length ? '<div class="at-list">' + mine.map(atWineRow).join('') + '</div>' : '<p class="at-mute">None yet.</p>') + '</section>' +
     (neighbors.length ? '<section class="at-sec"><h3>' + (nest ? 'Also inside ' + esc(D3G.rows[par][4]) : 'Nearby in ' + esc(r[2] || r[1])) + '</h3><div class="at-chips">' + neighbors.slice(0, 24).map(function (j) { return atLink({ t: 'app', i: j }, esc(D3G.rows[j][4]), 'at-chip n'); }).join('') + '</div></section>' : '');
@@ -501,19 +506,19 @@ var AT_GSORT = 'az', AT_GCOL = 'all';
 function atGrapesHTML() {
   var G = (window.ATLAS_GRAPES || []).slice(), tasted = {};
   (window.ALL || []).forEach(function (w) { if (w.aGrape && window.wGrapeKeys) wGrapeKeys(w.aGrape).forEach(function (k) { tasted[k] = (tasted[k] || 0) + 1; }); });
-  G = G.filter(function (g) { return AT_GCOL === 'all' || g.c === AT_GCOL; });
+  G = G.filter(function (g) { return AT_GCOL === 'all' || AT_GCOL === 'b' || g.c === AT_GCOL; });
   var n = function (g) { var d = atD3(g); return d ? d.n : 0; };
   G.sort(AT_GSORT === 'd3' ? function (a, b) { return n(b) - n(a) || a.n.localeCompare(b.n); } : AT_GSORT === 'new' ? function (a, b) { return (tasted[a.dk] ? 1 : 0) - (tasted[b.dk] ? 1 : 0) || n(b) - n(a) || a.n.localeCompare(b.n); } : function (a, b) { return a.n.localeCompare(b.n); });
   var seg = function (id, v, cur, lab) { return '<button type="button" class="opt' + (v === cur ? ' on' : '') + '" data-atg="' + id + ':' + v + '">' + lab + '</button>'; };
   var letter = '';
-  return '<div class="at-tools"><div class="seg">' + seg('c', 'all', AT_GCOL, 'All') + seg('c', 'r', AT_GCOL, 'Red') + seg('c', 'w', AT_GCOL, 'White') + '</div>' +
+  return '<div class="at-tools"><div class="seg">' + seg('c', 'all', AT_GCOL, 'All') + seg('c', 'r', AT_GCOL, 'Red') + seg('c', 'w', AT_GCOL, 'White') + seg('c', 'b', AT_GCOL, 'Blends') + '</div>' + (AT_GCOL === 'b' ? '</div>' + g2BlendsHTML(true) :
     '<div class="seg">' + seg('s', 'az', AT_GSORT, 'A–Z') + seg('s', 'd3', AT_GSORT, 'D3 importance') + seg('s', 'new', AT_GSORT, 'Not yet tasted') + '</div></div>' +
     '<div class="at-list">' + G.map(function (g) {
       var head = '';
       if (AT_GSORT === 'az') { var L = g.n.charAt(0).toUpperCase(); if (L !== letter) { letter = L; head = '<div class="at-letter">' + L + '</div>'; } }
       var t = tasted[g.dk] || 0, d = n(g);
       return head + atLink({ t: 'grape', k: g.k }, '<span class="at-dot ' + g.c + '"></span><span class="at-rt"><b>' + esc(g.n) + '</b><small>' + esc([d ? 'In ' + d + ' D3 appellation' + (d === 1 ? '' : 's') : '', String(g.syn || '').split(/[,;]/)[0].replace(/\s*\(.*$/, '')].filter(Boolean).join(' · ')) + '</small></span>' + (t ? '<span class="at-mine">' + t + ' tasted</span>' : '') + '<i aria-hidden="true">›</i>', 'at-row');
-    }).join('') + '</div>';
+    }).join('') + '</div>');
 }
 function atStruct(g) {
   var lv = { acidity: ['Low', 'Medium Minus', 'Medium', 'Medium Plus', 'High'], tannin: ['Low', 'Medium Minus', 'Medium', 'Medium Plus', 'High'], body: ['Light', 'Medium Minus', 'Medium', 'Medium Plus', 'Full'], alcohol: ['Low', 'Low', 'Medium', 'Medium', 'High'] };
@@ -747,11 +752,11 @@ document.addEventListener('click', function (e) { if (e.target.closest('#scClose
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('stageSheet') && $('stageSheet').classList.contains('show') && !$('termSheet').classList.contains('show')) sheet('stageSheet', false); });
 
 function atSearchHTML(q) {
-  var res = atSearch(q), lab = { country: 'Country', region: 'Region', app: 'Appellation', grape: 'Grape', topic: 'Winemaking' };
+  var res = atSearch(q), lab = { country: 'Country', region: 'Region', app: 'Appellation', grape: 'Grape', topic: 'Winemaking', blend: 'Blend', food: 'Pairing' };
   if (!q.trim()) return '';
   if (!res.length) return '<p class="at-mute at-none">Nothing matches “' + esc(q) + '”.</p>';
   return '<div class="at-list">' + res.map(function (e) {
-    var p = e.t === 'app' ? { t: 'app', i: e.id } : e.t === 'grape' ? { t: 'grape', k: e.id } : e.t === 'topic' ? { t: 'topic', id: e.id } : e.t === 'country' ? { t: 'country', c: e.id } : { t: 'region', c: e.id.split('|')[0], r: e.id.split('|')[1] };
+    var p = e.t === 'app' ? { t: 'app', i: e.id } : e.t === 'grape' ? { t: 'grape', k: e.id } : e.t === 'blend' ? { t: 'blend', k: e.id } : e.t === 'food' ? { t: 'food' } : e.t === 'topic' ? { t: 'topic', id: e.id } : e.t === 'country' ? { t: 'country', c: e.id } : { t: 'region', c: e.id.split('|')[0], r: e.id.split('|')[1] };
     return atRowBtn(p, e.label, e.sub, '<span class="at-type">' + lab[e.t] + '</span>');
   }).join('') + '</div>';
 }
@@ -761,7 +766,7 @@ function atBody(p) {
   if (!window.D3G) return '<p class="at-lede">The appellation data is still loading.</p>';
   switch (p.t) {
     case 'places': return atPlacesHTML(); case 'country': return atPhotoHTML(atPhotoOf(p)) + (((atPL(p.c) || {}).country || {}).lede ? '<p class="at-lede at-plede">' + esc(atPL(p.c).country.lede) + '</p>' : '') + '<div class="at-top2 at-ctop">' + atMapsHTML(p) + '<div class="at-quals">' + atPyramidHTML(p.c) + atPyr2HTML(p.c) + '</div></div>' + '<div class="at-cfull">' + atFactsHTML(p.c) + atCountryIntroHTML(p.c) + atSparkCountryHTML(p.c) + atAgeCountryHTML(p.c) + atFortCountryHTML(p.c) + '</div>' + atCountryHTML(p.c) + atMBack(p); case 'region': return atPhotoHTML(atPhotoOf(p)) + atRegionIntroHTML(p.c, p.r) + atMapsHTML(p) + atRegionHTML(p.c, p.r) + atMBack(p); case 'sub': return atSubHTML(p.c, p.r, p.s); case 'app': return atAppMapsHTML(p);   // v4.60 country: map and quality levels side by side on a wide screen; the facts run full width below
-    case 'learn': return window.lnHomeHTML ? lnHomeHTML() : ''; case 'quiz': return window.lnQuizHTML ? lnQuizHTML(p) : ''; case 'grapes': return atGrapesHTML(); case 'grape': return atGrapeHTML(p.k); case 'making': return atMakingHTML(); case 'topic': return atTopicHTML(p.id); case 'flow': return atFlowHTML(p.id);
+    case 'learn': return window.lnHomeHTML ? lnHomeHTML() : ''; case 'quiz': return window.lnQuizHTML ? lnQuizHTML(p) : ''; case 'grapes': return atGrapesHTML(); case 'grape': return window.g2GrapeHTML ? g2GrapeHTML(p.k) : atGrapeHTML(p.k); case 'blends': return g2BlendsHTML(); case 'blend': return g2BlendHTML(p.k); case 'food': return g2FoodPage(); case 'making': return atMakingHTML(); case 'topic': return atTopicHTML(p.id); case 'flow': return atFlowHTML(p.id);
     default: return atHomeHTML();
   }
 }
@@ -775,8 +780,9 @@ function atTrail(p) {
   if (p.t === 'app') { var r = D3G.rows[p.i]; if (r) { var c = atCountry(r); t.push({ t: 'country', c: c }); t.push({ t: 'region', c: c, r: r[1] }); if (r[2] && atSubPage(c, r[1], r[2])) t.push({ t: 'sub', c: c, r: r[1], s: r[2] }); if (atNested(c)) atAncestors(p.i).forEach(function (j) { t.push({ t: 'app', i: j }); }); } }
   if (p.t === 'grapes' || p.t === 'grape') t.push({ t: 'grapes' });
   if (p.t === 'making' || p.t === 'topic' || p.t === 'flow') t.push({ t: 'making' });
+  if (p.t === 'blends' || p.t === 'blend') t.push({ t: 'blends' }); if (p.t === 'food') t.push(p);
   if (p.t === 'learn' || p.t === 'quiz') t.push({ t: 'learn' });
-  if (p.t === 'app' || p.t === 'grape' || p.t === 'topic' || p.t === 'flow' || p.t === 'search' || p.t === 'quiz') t.push(p);
+  if (p.t === 'app' || p.t === 'grape' || p.t === 'blend' || p.t === 'topic' || p.t === 'flow' || p.t === 'search' || p.t === 'quiz') t.push(p);
   return t;
 }
 function atTrailHTML(p) {
