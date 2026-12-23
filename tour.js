@@ -3,13 +3,15 @@
    Point releases never show it; Settings › What's New replays it. */
 var TOUR_NEW = recall('btn-welcome') !== 'done' && !(window.Sync && Sync.connected && Sync.connected());   // decided before Welcome can set its flag
 if (TOUR_NEW) store('btn-tour-new', 1);   // kept until the tour has shown, so a sign-in round trip during Welcome doesn't lose it
-var TOUR_CARDS = [   // v7.0
-  { img: 'tour/v7-grapes.jpg', tab: 'Wine Grapes', h: '219 full grape profiles', b: ['A map of where each grape leads, with every appellation numbered', 'Benchmark appellations, Diploma facts, and a blind-tasting tip', 'Look-alikes, food matches, family, and your own bottles'] },
-  { img: 'tour/v7-blends.jpg', tab: 'Wine Grapes', h: 'The Great Blends', b: ['Eleven classics, from Bordeaux to Port', 'The share of each grape, and what it brings', 'Linked to the appellations that make them and to your notes'] },
-  { img: 'tour/v7-compare.jpg', tab: 'Wine Grapes', h: 'See how the grapes compare', b: ['Structure Grid: tap an acidity and tannin for a short list', 'Budburst, ripening, and climate range', 'Family trees, from Pinot’s children to Petite Sirah'] },
+var TOUR_CARDS = [   // v7.0: everything added since 6.0
+  { img: 'tour/v7-home.jpg', tab: 'Wine Guide', h: 'A new home screen', b: ['Places and Maps and Wine Grapes lead the way', 'Food and Wine joins Winemaking and the Wine Learner', 'Search now finds blends and dishes, too'] },
+  { img: 'tour/v7-grapes.jpg', tab: 'Wine Grapes', h: '219 full grape profiles', b: ['Maps of where each grape leads, with a numbered key', 'Benchmark appellations, Diploma facts, and a blind-tasting tip', 'Look-alikes, food matches, family, and your own bottles'] },
+  { img: 'tour/v7-blends.jpg', tab: 'Wine Grapes', h: 'The Great Blends', b: ['Eleven classics, from Bordeaux to Port', 'The share of each grape, and what it brings', 'Linked to the appellations that make them'] },
+  { img: 'tour/v7-compare.jpg', tab: 'Wine Grapes', h: 'See how grapes compare', b: ['Structure Grid: tap an acidity and tannin for a short list', 'Budburst, ripening, and climate range', 'Family trees, from Pinot’s children to Petite Sirah'] },
   { img: 'tour/v7-food.jpg', tab: 'Food and Wine', h: 'Classic pairings, explained', b: ['Six rules behind most great matches', '42 pairings, searchable by dish or wine', 'Every match says why it works'] },
   { img: 'tour/v7-learn.jpg', tab: 'Wine Learner', h: 'Four new games', b: ['Name That Grape and Which Is It? train your blind tasting', 'Build the Blend and Perfect Pairing', 'The Daily 5 now mixes places, grapes, food, and facts'] },
-  { img: 'tour/v7-tell.jpg', tab: 'Dashboard', h: 'The tell for every mix-up', b: ['Your grape mix-ups now show how to separate the two', 'Tap either grape to open its profile'] }
+  { img: 'tour/v7-maps.jpg', tab: 'Places and Maps', h: 'Clearer maps, cleaner text', b: ['Soft mountain shading on every map', 'Main wine regions named first on country maps', 'Place notes edited throughout for clarity'] },
+  { img: 'tour/v7-tell.jpg', tab: 'Dashboard and Notebook', h: 'The tell for every mix-up', b: ['Your grape mix-ups now show how to separate the two', 'Wines in your Notebook link to their Great Blend', 'Each blend’s page lists the bottles you’ve tasted'] }
 ];
 var TOUR_I = 0;
 function tourMajor() { var m = String(window.VERSION_LABEL || '').match(/(\d+)\./); return m ? +m[1] : 0; }
@@ -28,11 +30,11 @@ function tourClose(go) {
 function tourPaint() {
   var el = document.getElementById('tour'), n = TOUR_CARDS.length, c = TOUR_CARDS[TOUR_I], last = TOUR_I === n - 1;
   el.innerHTML = '<div class="tour-card">' +
-    '<div class="tour-top"><span>What’s new in ' + tourMajor() + '.0 · ' + (TOUR_I + 1) + ' of ' + n + '</span>' + (last ? '<span></span>' : '<button type="button" class="tour-skip">Skip</button>') + '</div>' +
+    '<div class="tour-top"><span>What’s new in ' + tourMajor() + '.0 · ' + (TOUR_I + 1) + ' of ' + n + '</span>' + (last ? '<span class="tour-skip" style="visibility:hidden" aria-hidden="true">Skip</span>' : '<button type="button" class="tour-skip">Skip</button>') + '</div>' +
     '<div class="tour-shot"><img src="' + c.img + '" alt="The ' + esc(c.tab) + ' screen" decoding="async"></div>' +
     '<div class="tour-tx"><div class="tour-k">' + esc(c.tab) + '</div><h2>' + esc(c.h) + '</h2><ul>' + c.b.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' +
     '<div class="tour-bot"><div class="tour-dots" aria-hidden="true">' + TOUR_CARDS.map(function (x, j) { return '<i' + (j === TOUR_I ? ' class="on"' : '') + '></i>'; }).join('') + '</div><div>' +
-    (TOUR_I ? '<button type="button" class="tour-back">Back</button>' : '') + '<button type="button" class="tour-next">' + (last ? 'Start exploring' : 'Next') + '</button></div></div></div>';
+    (TOUR_I ? '<button type="button" class="tour-back">Back</button>' : '') + '<button type="button" class="tour-next">' + (last ? 'Explore' : 'Next') + '</button></div></div></div>';
   TOUR_CARDS.forEach(function (x, j) { if (j > TOUR_I && j <= TOUR_I + 1) { var im = new Image(); im.src = x.img; } });   // the next card's picture is ready before you tap
 }
 function tourStep(d) { var n = TOUR_CARDS.length; if (TOUR_I + d >= n) return tourClose(true); if (TOUR_I + d < 0) return; TOUR_I += d; tourPaint(); var c = document.querySelector('#tour .tour-card'); if (c) { c.setAttribute('tabindex', '-1'); c.focus(); } }

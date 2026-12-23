@@ -189,7 +189,7 @@ function geoSVG(d, pl, W, H, zoom, card) {
     });
     (pl.inner || []).slice().sort(function (a, b) { return (d.ar[b.i] || 0) - (d.ar[a.i] || 0); }).forEach(function (x, j) {
       s += '<path class="gm-app ' + GEO_TONES[j % GEO_TONES.length] + '" stroke-width="' + sw(0.9) + '" data-geo="' + x.i + '" d="' + geoD(polysOf[x.i], P) + '"/>';
-      var q = d.lp[x.i]; if (q) labels.push({ x: P([q[0] / 1e4, q[1] / 1e4]), t: x.r[4], cls: 'gm-lr', f: fsR, must: 1, nudge: 1, poly: polysOf[x.i], pri: 3e6 });
+      var q = GEO_LAB[pl.c + '|' + x.r[4]] || d.lp[x.i]; if (q) labels.push({ x: P([q[0] / 1e4, q[1] / 1e4]), t: x.r[4], cls: 'gm-lr', f: fsR, must: 1, nudge: 1, poly: polysOf[x.i], pri: 3e6 + j });
     });
     Object.keys(d.extra || {}).forEach(function (n) {
       s += '<path class="gm-reg gm-x" d="' + geoD(geoPolys(d.extra[n]), P) + '"/>';
@@ -259,7 +259,7 @@ function geoSVG(d, pl, W, H, zoom, card) {
     s += (ct[3] ? '<rect class="gm-city cap" x="' + (v[0] - 3.6).toFixed(1) + '" y="' + (v[1] - 3.6).toFixed(1) + '" width="7.2" height="7.2"/>' : '<circle class="gm-city" cx="' + v[0].toFixed(1) + '" cy="' + v[1].toFixed(1) + '" r="2.8"/>') +
       '<text class="gm-ct' + (ct[3] ? ' cap' : '') + '" x="' + (r[0] + w / 2).toFixed(1) + '" y="' + (r[1] + h * 0.76).toFixed(1) + '" font-size="' + f + '">' + esc(ct[2]) + '</text>';
   }); };
-  placeCities(Math.min(cityMax, pl.nk ? 0 : mode === 'country' ? 1 : 3));   // the biggest cities first, so the wine names make room for them
+  placeCities(Math.min(cityMax, pl.nk || (pl.inner || []).length ? 0 : mode === 'country' ? 1 : 3));   // the biggest cities first, so the wine names make room for them
   labels = labels.filter(function (L) { return L.x[0] >= 0 && L.x[1] >= 0 && L.x[0] <= W && L.x[1] <= H; });   // nothing for places off the map
   labels.sort(function (a, b) { return (b.must ? 1 : 0) - (a.must ? 1 : 0) || (b.pri || 0) - (a.pri || 0); }).forEach(function (L) {
     var w = L.t.length * L.f * 0.58 + 4, h = L.f * 1.3, cx = L.x[0], cy = L.x[1], tries = L.dot ? [[w / 2 + 9, 0], [-w / 2 - 9, 0], [0, -h * 0.9], [0, h * 0.9]] : L.must ? [[0, 0], [0, -h], [0, h], [w * 0.35, 0], [-w * 0.35, 0], [0, -2 * h], [0, 2 * h]] : L.nudge ? [[0, 0], [-w * 0.3, 0], [w * 0.3, 0], [0, -h * 0.8], [0, h * 0.8], [-w * 0.5, 0], [w * 0.5, 0]] : [[0, 0]], r = null;
@@ -298,6 +298,7 @@ function geoSVG(d, pl, W, H, zoom, card) {
   return geoNames(s) + '</svg>';
 }
 /* v6.0 rivers that shape wine regions: always drawn and named on maps where they appear, whatever their size class */
+var GEO_LAB = { 'South Africa|Coastal Region': [172500, -331000], 'South Africa|Breede River Valley': [199500, -337300], 'South Africa|Klein Karoo': [222500, -335200], 'South Africa|Cape South Coast': [201500, -344300] };   // hand-placed names: narrow neighbors, one of them labeled from the sea
 var GEO_REN = { 'INDIAN OCEAN': 'Indian Ocean', INDIAN: 'Indian', OCEAN: 'Ocean', 'Clutha / Mata-Au': 'Clutha', 'Waiau Toa / Clarence': 'Clarence', Grande: 'Rio Grande', 'Lago di Garda': 'Lake Garda', 'Lago di Como': 'Lake Como', Cadiz: 'Cádiz', 'COLUMBIA KOOTENAY MOUNTAIN': 'COLUMBIA MOUNTAINS', 'SOUTHERN ALPS/KĀ TIRITIRI O TE MOANA': 'SOUTHERN ALPS', 'Hāwea': 'Hawea' };
 function geoNames(s) { return s.replace(/>([^<>]+)<\/t/g, function (m, t) { return GEO_REN[t] ? '>' + GEO_REN[t] + '</t' : m; }); }   // v7.0 water and city names spelled as in the books
 var GEO_WRIV = {};
