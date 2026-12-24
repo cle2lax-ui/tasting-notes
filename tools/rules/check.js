@@ -6,5 +6,5 @@ const p=await c.newPage();let err=0;p.on('pageerror',e=>{err++;console.log('ERR'
 const ids=await p.evaluate(()=>Object.keys(RULES).concat(Object.keys(RULE_OF)).map(Number));const out=[];
 for(const i of ids){await p.evaluate(i=>{AT.stack=[{t:'home'},{t:'app',i:i}];setView('atlas');atRender()},i);await p.waitForTimeout(150);
 const o=await p.evaluate(()=>{const e=document.querySelectorAll('.at-law');return [e.length,e[0]&&Math.round(e[0].getBoundingClientRect().height),document.documentElement.scrollWidth]});out.push(i+':'+o.join('/'));
-if([18,392,143,951,362,901,453,203].includes(i)){await p.evaluate(()=>{const e=document.querySelector('.at-law');const f=document.querySelector('.at-fx');window.scrollTo(0,(f||e).getBoundingClientRect().top+scrollY-130)});await p.waitForTimeout(400);await p.screenshot({path:'/tmp/law_'+i+'.png'})}}
+if([475,489,511,526,291,302,233,281,310,323,941,492].includes(i)){await p.evaluate(()=>{const e=document.querySelector('.at-law');const f=document.querySelector('.at-fx');window.scrollTo(0,(f||e).getBoundingClientRect().top+scrollY-130)});await p.waitForTimeout(400);await p.screenshot({path:'/tmp/law_'+i+'.png'})}}
 console.log(out.join('  '),'errors',err);await b.close();S.close()})()
