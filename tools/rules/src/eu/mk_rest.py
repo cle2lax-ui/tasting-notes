@@ -3,83 +3,84 @@ R=[]
 def r(i,t,d,u,s): R.append((i,t,d,u if u.startswith('http') else A+u,[x.strip() for x in s.strip().split('\n')]))
 VN='''Village name on the label: at least Kabinett must weight; sold from December 15 of the harvest year
 Vineyard name on the label: at least Kabinett must weight; sold from March 1 of the next year'''
-r(233,'de/Mosel.txt','December 2011; must weights and yields unchanged in June 2026','11673','''Yield: 125 hL/ha
+BL='https://www.ble.de/SharedDocs/Downloads/DE/Ernaehrung-Lebensmittel/EU-Qualitaetskennzeichen/Wein/Antraege/Bestimmte_Anbaugebiete/01_Produktspezifiaktion_Anbaugebiete/Produktspezifikation_'
+def g(i,n,v,d,s): r(i,'ble/'+n+'.txt',d,BL+n+'.pdf?__blob=publicationFile&v='+str(v),s)
+EN='Enrichment: Qualitätswein only, never Prädikatswein\n'
+g(233,'Mosel',3,'September 2025','''Yield: 125 hL/ha
 Riesling must weight: Qualitätswein 55° Oechsle; Kabinett 73°; Spätlese 80°; Auslese 88°
 Sweet: Beerenauslese and Eiswein 110° Oechsle; Trockenbeerenauslese 150°
 Enrichment: Qualitätswein only, never Prädikatswein
-Vineyard wines: only Riesling and Spätburgunder; on the Obermosel and Moseltor, Chardonnay, Grauburgunder, Weissburgunder, and Spätburgunder
+Vineyard wines: at least 85% Riesling and Spätburgunder; on the Obermosel and Moseltor, Chardonnay, Grauburgunder, Weissburgunder, and Spätburgunder; no rosé
 '''+VN)
-r(245,'de/Rheingau.txt','December 2011','11677','''Yield: 100 hL/ha
+HE='''Yield: 100 hL/ha
 White must weight: Qualitätswein 57° Oechsle; Kabinett 75°; Spätlese 85°; Riesling Auslese 95°
 Red must weight: Spätburgunder Qualitätswein 66° Oechsle; Kabinett 80°; Spätlese 90°; Auslese 105°
 Sweet: Beerenauslese and Eiswein 125° Oechsle; Trockenbeerenauslese 150°
-Enrichment: Qualitätswein only, never Prädikatswein
-'''+VN)
-AM='December 2011; amended since'
-r(255,'de/Rheinhessen.txt',AM,'10866','''Yield: 105 hL/ha
+'''+EN+VN
+g(245,'Rheingau',1,'December 2011',HE)
+g(287,'Hessisch',1,'December 2011',HE)
+g(255,'Rheinhessen',8,'August 2026','''Yield: 105 hL/ha
 Riesling must weight: Qualitätswein 60° Oechsle; Kabinett 73°; Spätlese 85°; Auslese 92°
 Sweet: Beerenauslese and Eiswein 120° Oechsle; Trockenbeerenauslese 150°
-Enrichment: Qualitätswein only, never Prädikatswein
-Vineyard wines: only Riesling, Grauburgunder, Weissburgunder, Chardonnay, and Spätburgunder
+'''+EN+'''Vineyard wines: at least 85% Riesling, Grauburgunder, Weissburgunder, Chardonnay, and Spätburgunder; any grape for the sweetest styles
 '''+VN+'''
-NEW:Since 2026, Silvaner may no longer carry a single-vineyard name.''')
-r(264,'de/Pfalz.txt',AM,'11676','''Yield: 105 hL/ha
+NEW:Silvaner is no longer on the list of grapes for single-vineyard wines.''')
+g(264,'Pfalz',2,'November 2025','''Yield: 105 hL/ha
 Riesling must weight: Qualitätswein 60° Oechsle; Kabinett 73°; Spätlese 85°; Auslese 92°
 Other grapes: Spätlese 90° Oechsle; Auslese 100°
 Sweet: Beerenauslese and Eiswein 120° Oechsle; Trockenbeerenauslese 150°
-Enrichment: Qualitätswein only, never Prädikatswein
+'''+EN+'''Vineyard wines: at least 85% Riesling, Weissburgunder, Grauburgunder, Chardonnay, Traminer, Spätburgunder, and Dornfelder
 '''+VN)
-r(272,'de/Nahe.txt',AM,'11675','''Yield: 105 hL/ha
+g(272,'Nahe',2,'November 2025','''Yield: 105 hL/ha
 Riesling must weight: Qualitätswein 57° Oechsle; Kabinett 73°; Spätlese 78°; Auslese 85°
 Silvaner and Müller-Thurgau: Spätlese 82° Oechsle; Auslese 92°
 Sweet: Beerenauslese and Eiswein 120° Oechsle; Trockenbeerenauslese 150°
-Enrichment: Qualitätswein only, never Prädikatswein
+'''+EN+'''Vineyard wines: at least 85% Riesling, Silvaner, Weissburgunder, Grauburgunder, Chardonnay, Sauvignon Blanc, and Spätburgunder
 '''+VN)
-r(275,'de/BadenB.txt',AM,'11162','''Yield: 90 hL/ha
+g(275,'Baden',8,'December 2026','''Yield: 90 hL/ha
 Riesling must weight: Qualitätswein 63° Oechsle; Kabinett 76°; Spätlese 86°; Auslese 102°
-Spätburgunder must weight: Qualitätswein 69° Oechsle; Kabinett 85°; Spätlese 95°
+Spätburgunder must weight: Qualitätswein 69° Oechsle; Kabinett 85°; Spätlese 95°; Auslese 105°
+Sweet: Beerenauslese and Eiswein 128° Oechsle; Trockenbeerenauslese 154°
 Bodensee and Tauberfranken: slightly lower, with Riesling Spätlese 85° Oechsle and Auslese 98°
-Enrichment: Qualitätswein only, never Prädikatswein
+Bocksbeutel: allowed in the Taubertal and in four villages near Baden-Baden
 '''+VN)
-r(281,'de/Franken.txt',AM,'11164','''Yield: 90 hL/ha
-Bocksbeutel: at least 72° Oechsle, against 63° for other Qualitätswein
-Silvaner and Riesling must weight: Kabinett 78° Oechsle; Spätlese 87°; Auslese 100°
-Red must weight: Kabinett 85° Oechsle; Spätlese 90°; Auslese 100°
-Sweet: Beerenauslese and Eiswein 125° Oechsle; Trockenbeerenauslese 150°
-'''+VN)
-r(282,'de/Ahr.txt','December 2011; must weights and yields unchanged in June 2026','11645','''Yield: 100 hL/ha
+g(281,'Franken',2,'July 2025','''Yield: 90 hL/ha; single vineyards 70; Erstes Gewächs 60, or 70 on slopes of 30% or more
+Ripeness: Qualitätswein 8.3% potential; Bocksbeutel 9.8%; Kabinett and Erstes Gewächs 11%; Spätlese 12%; Auslese 13.8%
+Kabinett: only Riesling, Rieslaner, Scheurebe, and Traminer; at most 11.5% alcohol, at least 12 g/L of sugar
+Spätlese and above: only with a vineyard name, and medium sweet or sweet
+Vineyard Qualitätswein: dry, from 13 grapes led by Silvaner, Riesling, and Spätburgunder
+Fränkischer Satz: dry field blend of at least five grapes of one color
+'''+VN+'''
+NEW:Franken Kabinett can no longer be Silvaner, and Spätlese can no longer be dry.''')
+g(282,'Ahr',1,'December 2011','''Yield: 100 hL/ha
 Spätburgunder must weight: Qualitätswein 65° Oechsle; Kabinett 80°; Spätlese 85°; Auslese 90°
 Riesling must weight: Qualitätswein 55° Oechsle; Kabinett 76°; Spätlese 80°; Auslese 88°
 Sweet: Beerenauslese and Eiswein 110° Oechsle; Trockenbeerenauslese 150°
-Enrichment: Qualitätswein only, never Prädikatswein
-'''+VN)
-r(283,'de/Mittelrhein.txt',AM,'11672','''Yield: 105 hL/ha
-Riesling must weight: Qualitätswein 55° Oechsle; Kabinett 76°; Spätlese 80°; Auslese 88°
-Vineyards in North Rhine-Westphalia: Riesling Kabinett 70° Oechsle; Spätlese 78°; Auslese 85°
+'''+EN+VN)
+g(283,'Mittelrhein',3,'August 2025','''Yield: 105 hL/ha
+Must weight: Riesling Qualitätswein 55° Oechsle; white Kabinett 76° and Spätlese 85°; Auslese 93°
 Sweet: Beerenauslese and Eiswein 110° Oechsle; Trockenbeerenauslese 150°
-Enrichment: Qualitätswein only, never Prädikatswein
+Kabinett: Riesling only, with a village or vineyard name; at most 96 g/L of total alcohol, about 12.2%
+Spätlese: only with a village or vineyard name; sold from March 1 of the next year
+Vineyard wines: Riesling, Weissburgunder, Grauburgunder, and Spätburgunder only
+'''+VN+'''
+NEW:From the 2026 harvest, Kabinett must be Riesling and has an alcohol ceiling.''')
+g(284,'Wuerttemberg',2,'July 2025','''Yield: 110 hL/ha; registered steep sites 150 hL/ha
+Qualitätswein must weight: Riesling, Trollinger, and Lemberger 57° Oechsle; Spätburgunder and Schwarzriesling 60°
+Auslese: 95° Oechsle for every grape
+Sweet: Beerenauslese and Eiswein 124° Oechsle; Trockenbeerenauslese 150°
+Bottling: village and vineyard names only on estate-bottled or producer-bottled wine, from the 2026 harvest
 '''+VN)
-r(284,'de/WuerttB.txt de/Wuertt.txt','April 2017; amended since','37805','''Yield: 110 hL/ha; registered steep sites 150 hL/ha
-Riesling, Trollinger, and Lemberger must weight: Qualitätswein 57° Oechsle; Kabinett 73°; Spätlese 85°; Auslese 95°
-Spätburgunder must weight: Qualitätswein 60° Oechsle; Kabinett 75°; Spätlese 88°
-Schillerwein: the local name for Rotling, made from black and white grapes together
-Weissherbst: rosé from a single black grape variety
-'''+VN)
-r(285,'de/Saale.txt','December 2014; amended since','30617','''Yield: 90 hL/ha
-Must weight: Qualitätswein 55° or 60° Oechsle, by variety; Prädikatswein from 75°, up to 150° for Trockenbeerenauslese
-Enrichment: Qualitätswein only, never Prädikatswein
-'''+VN)
-r(286,'de/Sachsen.txt',AM,'11680','''Yield: 80 hL/ha
+g(285,'Saale_Unstrut',1,'May 2024','''Yield: 90 hL/ha
+Qualitätswein: at least 7.5% potential for Riesling, Weissburgunder, Grauburgunder, Traminer, and Spätburgunder; 6.7% for others
+Prädikat: Kabinett 9.8% potential; Spätlese 11.4%; Auslese 13%
+Sweet: Beerenauslese and Eiswein 16.9% potential; Trockenbeerenauslese 21.5%
+'''+EN+VN)
+g(286,'Sachsen',5,'November 2026','''Yield: 80 hL/ha
 Riesling and most whites: Qualitätswein 60° Oechsle; Kabinett 73°; Spätlese 80°; Auslese 88°
 Grauburgunder, Weissburgunder, and Traminer: Qualitätswein 65° Oechsle; Kabinett 78°; Spätlese 85°; Auslese 90°
 Sweet: Beerenauslese and Eiswein 110° Oechsle; Trockenbeerenauslese 150°
-'''+VN)
-r(287,'de/HessB.txt','December 2011','11671','''Yield: 100 hL/ha
-White must weight: Qualitätswein 57° Oechsle; Kabinett 75°; Spätlese 85°; Riesling Auslese 95°
-Red must weight: Spätburgunder Qualitätswein 66° Oechsle; Kabinett 80°; Spätlese 90°; Auslese 105°
-Sweet: Beerenauslese and Eiswein 125° Oechsle; Trockenbeerenauslese 150°
-Enrichment: Qualitätswein only, never Prädikatswein
-'''+VN)
+'''+EN+VN)
 HU='https://boraszat.kormany.hu/download/b/85/53000/TOKAJ%20term%C3%A9kle%C3%ADr%C3%A1s%20%2810%20v%C3%A1ltozat%29%20kn.pdf'
 H='August 1, 2025'
 r(309,'hu/tokaj.txt',H,HU,'''Styles: dry and off-dry white, Late Harvest, Szamorodni, Aszú, Eszencia, Fordítás, Máslás, and sparkling

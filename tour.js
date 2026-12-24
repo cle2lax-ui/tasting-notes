@@ -1,9 +1,11 @@
 /* v4.60 What's New tour (v7.0 cards: the headline features of 7.0).
    Shows once on a brand-new user's first launch (after Welcome), and once on the first launch after each x.0 upgrade.
-   Point releases never show it; Settings › What's New replays it. */
+   A point release shows only its own card, once; Settings › What's New replays it. */
 var TOUR_NEW = recall('btn-welcome') !== 'done' && !(window.Sync && Sync.connected && Sync.connected());   // decided before Welcome can set its flag
 if (TOUR_NEW) store('btn-tour-new', 1);   // kept until the tour has shown, so a sign-in round trip during Welcome doesn't lose it
+var TOUR_POINT = '7.1';   // a point release with its own card: 7.0 users see just that card, once
 var TOUR_CARDS = [   // v7.0: everything added since 6.0
+  { p: '7.1', img: 'tour/v71-rules.jpg', tab: 'Places and Maps', h: 'The rules behind the label', b: ['Official rules for Europe’s appellations, country by country', 'Grapes, yields, ripeness, and aging, in short bullets', 'A note where the law is newer than D3'] },
   { img: 'tour/v7-home.jpg', tab: 'Wine Guide', h: 'A new home screen', b: ['Places and Maps and Wine Grapes lead the way', 'Food and Wine joins Winemaking and the Wine Learner', 'Search now finds blends and dishes, too'] },
   { img: 'tour/v7-grapes.jpg', tab: 'Wine Grapes', h: '219 full grape profiles', b: ['Maps of where each grape leads, with a numbered key', 'Benchmark appellations, Diploma facts, and a blind-tasting tip', 'Look-alikes, food matches, family, and your own bottles'] },
   { img: 'tour/v7-blends.jpg', tab: 'Wine Grapes', h: 'The Great Blends', b: ['Eleven classics, from Bordeaux to Port', 'The share of each grape, and what it brings', 'Linked to the appellations that make them'] },
@@ -13,13 +15,14 @@ var TOUR_CARDS = [   // v7.0: everything added since 6.0
   { img: 'tour/v7-maps.jpg', tab: 'Places and Maps', h: 'Clearer maps, cleaner text', b: ['Soft mountain shading on every map', 'Main wine regions named first on country maps', 'Place notes edited throughout for clarity'] },
   { img: 'tour/v7-tell.jpg', tab: 'Dashboard and Notebook', h: 'The tell for every mix-up', b: ['Your grape mix-ups now show how to separate the two', 'Wines in your Notebook link to their Great Blend', 'Each blend’s page lists the bottles you’ve tasted'] }
 ];
-var TOUR_I = 0;
+var TOUR_I = 0, TOUR_SET = TOUR_CARDS;
 function tourMajor() { var m = String(window.VERSION_LABEL || '').match(/(\d+)\./); return m ? +m[1] : 0; }
-function tourOpen() {
+function tourOpen(point) {
   var el = document.getElementById('tour');
-  if (!el) { el = document.createElement('div'); el.id = 'tour'; el.className = 'tour'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'What’s new in Tasting Notes ' + tourMajor() + '.0'); document.body.appendChild(el); }
+  if (!el) { el = document.createElement('div'); el.id = 'tour'; el.className = 'tour'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'What’s new in Tasting Notes ' + TOUR_POINT); document.body.appendChild(el); }
+  TOUR_SET = point === true ? TOUR_CARDS.filter(function (c) { return c.p === TOUR_POINT; }) : TOUR_CARDS;
   TOUR_I = 0; tourPaint(); el.classList.add('show'); document.documentElement.classList.add('tour-on');
-  store('btn-tour', tourMajor()); store('btn-tour-new', null);
+  store('btn-tour', tourMajor()); store('btn-tour-p', TOUR_POINT); store('btn-tour-new', null);
   setTimeout(function () { var c = el.querySelector('.tour-card'); if (c) { c.setAttribute('tabindex', '-1'); c.focus(); } }, 50);
 }
 function tourClose(go) {
@@ -28,16 +31,16 @@ function tourClose(go) {
   if (go) { var t = document.querySelector('#tabs [data-view="atlas"]'); if (t) t.click(); }
 }
 function tourPaint() {
-  var el = document.getElementById('tour'), n = TOUR_CARDS.length, c = TOUR_CARDS[TOUR_I], last = TOUR_I === n - 1;
+  var el = document.getElementById('tour'), n = TOUR_SET.length, c = TOUR_SET[TOUR_I], last = TOUR_I === n - 1;
   el.innerHTML = '<div class="tour-card">' +
-    '<div class="tour-top"><span>What’s new in ' + tourMajor() + '.0 · ' + (TOUR_I + 1) + ' of ' + n + '</span>' + (last ? '<span class="tour-skip" style="visibility:hidden" aria-hidden="true">Skip</span>' : '<button type="button" class="tour-skip">Skip</button>') + '</div>' +
+    '<div class="tour-top"><span>What’s new in ' + TOUR_POINT + (n > 1 ? ' · ' + (TOUR_I + 1) + ' of ' + n : '') + '</span>' + (last ? '<span class="tour-skip" style="visibility:hidden" aria-hidden="true">Skip</span>' : '<button type="button" class="tour-skip">Skip</button>') + '</div>' +
     '<div class="tour-shot"><img src="' + c.img + '" alt="The ' + esc(c.tab) + ' screen" decoding="async"></div>' +
     '<div class="tour-tx"><div class="tour-k">' + esc(c.tab) + '</div><h2>' + esc(c.h) + '</h2><ul>' + c.b.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' +
-    '<div class="tour-bot"><div class="tour-dots" aria-hidden="true">' + TOUR_CARDS.map(function (x, j) { return '<i' + (j === TOUR_I ? ' class="on"' : '') + '></i>'; }).join('') + '</div><div>' +
+    '<div class="tour-bot"><div class="tour-dots" aria-hidden="true">' + (n < 2 ? [] : TOUR_SET).map(function (x, j) { return '<i' + (j === TOUR_I ? ' class="on"' : '') + '></i>'; }).join('') + '</div><div>' +
     (TOUR_I ? '<button type="button" class="tour-back">Back</button>' : '') + '<button type="button" class="tour-next">' + (last ? 'Explore' : 'Next') + '</button></div></div></div>';
-  TOUR_CARDS.forEach(function (x, j) { if (j > TOUR_I && j <= TOUR_I + 1) { var im = new Image(); im.src = x.img; } });   // the next card's picture is ready before you tap
+  TOUR_SET.forEach(function (x, j) { if (j > TOUR_I && j <= TOUR_I + 1) { var im = new Image(); im.src = x.img; } });   // the next card's picture is ready before you tap
 }
-function tourStep(d) { var n = TOUR_CARDS.length; if (TOUR_I + d >= n) return tourClose(true); if (TOUR_I + d < 0) return; TOUR_I += d; tourPaint(); var c = document.querySelector('#tour .tour-card'); if (c) { c.setAttribute('tabindex', '-1'); c.focus(); } }
+function tourStep(d) { var n = TOUR_SET.length; if (TOUR_I + d >= n) return tourClose(true); if (TOUR_I + d < 0) return; TOUR_I += d; tourPaint(); var c = document.querySelector('#tour .tour-card'); if (c) { c.setAttribute('tabindex', '-1'); c.focus(); } }
 document.addEventListener('click', function (e) {
   if (e.target.closest('#tour .tour-next')) return tourStep(1);
   if (e.target.closest('#tour .tour-back')) return tourStep(-1);
@@ -65,7 +68,8 @@ function tourCheck() {
     TOUR_NEW = false; tourOpen();   // a brand-new user, or someone arriving from a version before the tour existed
     return;
   }
-  if (cur > +seen) tourOpen();
+  if (cur > +seen) return tourOpen();
+  if (cur === +seen && recall('btn-tour-p') !== TOUR_POINT) tourOpen(true);
 }
 window.tourCheck = tourCheck; window.tourOpen = tourOpen;
-/*build*/(window.__V = window.__V || {})['tour'] = 'v7.0';
+/*build*/(window.__V = window.__V || {})['tour'] = 'v7.1';

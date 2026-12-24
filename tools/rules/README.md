@@ -3,7 +3,8 @@
 RULE_OF[row] = parent row, for villages, subzones and zones that follow another appellation's rules. rulesTitle() names the heading by country (AOC, DOC, DOCG, DO, DOCa, DOQ, DAC, PDO).
 
 Done: every European PDO in Places (477 panels, 89 pages that follow a parent). IGP/IGT/VR rows, Corpinnat, and Sierra de Gredos have no panel.
-Open: (1) Germany: the current rulebooks are on www.ble.de, not reachable yet; Baden, Franken, Mittelrhein, Nahe, Pfalz, Rheinhessen, Sachsen, Saale-Unstrut, and Württemberg show the last readable version, marked "amended since". Mosel and Ahr were confirmed against the state's June 2026 cellar guide; village and vineyard label rules come from the Hesse guide for the 2026 harvest. (2) Vinho de Talha (544): no official text found, no panel. (3) Tinos (325): not a PDO in the EU register, no panel. (4) Santorini: figures read from the 2022 EU single document, not machine-checked.
+Germany: all 13 current rulebooks from www.ble.de (December 2026); village and vineyard label dates come from the Hesse guide for the 2026 harvest.
+Open: (2) Vinho de Talha (544): no official text found, no panel. (3) Tinos (325): not a PDO in the EU register, no panel. (4) Santorini: figures read from the 2022 EU single document, not machine-checked.
 src/: the text files (fr_rules, fr2_rules, it_rules) are the content; build.py checks every figure against the downloaded official texts and writes rules.js. frx.py finds the latest French rulebook by name (title search on the bulletin, saved in sr.json); y.py condenses the Italian ones.
 Sites: www.inao.gouv.fr asks AI tools not to crawl it, so use the ministry bulletin's title search instead.
 
