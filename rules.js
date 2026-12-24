@@ -26,14 +26,33 @@
     175: { d: 'November 3, 2026', u: B + 'f63e7269-2cfc-4d20-bdf0-e4de815e3753', r: ['Colors: red, rosé, and white', 'Grapes: at least two in every wine', 'Red and rosé: Grenache and Syrah at least 60% of the vineyard, with Syrah at least 20%', 'White: Ugni Blanc no more than 50% of the vineyard', 'Yield: red and rosé 55 hL/ha, white 60 hL/ha', 'Ripeness: at least 12% potential alcohol for red, 11.5% for rosé and white'] },
     176: { d: 'November 3, 2026', u: B + '424e56b0-43a9-469b-8e3b-c6d53a046b2c', r: ['Colors: red, rosé, and white', 'Red and rosé: Grenache, Syrah, and Mourvèdre at least 60% of the vineyard and 50% of the blend', 'White: Grenache Blanc, Marsanne, and Roussanne at least 60% of the blend; Viognier up to 20%', 'Yield: 60 hL/ha', 'Ripeness: at least 11.5% potential alcohol', 'Villages tier: 53 hL/ha for red and rosé, 55 for white; at least 12% potential alcohol; red released from June 15 after harvest'] },
     177: { d: 'November 29, 2023', u: B + 'caece759-9ae4-4f47-afd7-df30155551e3', r: ['Colors: red, rosé, and white', 'Red: Grenache and Syrah at least 70% of the blend, with Syrah at least 20%', 'White: Viognier at least 20% of the blend', 'Yield: red 48 hL/ha, rosé and white 52 hL/ha', 'Ripeness: at least 12% potential alcohol for red, 11.5% for rosé and white'] },
-    945: { d: 'November 27, 2026', u: B + '9ec491aa-ec7b-4698-9ea8-3e62e2bcd78e', r: ['Colors: white, rosé, and red, all Vin Doux Naturel', 'Grapes: Muscat Blanc à Petits Grains and Muscat à Petits Grains Rouges only', 'Yield: 30 hL/ha of must', 'Ripeness: at least 252 g/L sugar in the must', 'In bottle: at least 15% alcohol and 100 g/L sugar', 'Sorting: required'], n: 'Hand picking is no longer required, as of November 2026.' }
+    945: { d: 'November 27, 2026', u: B + '9ec491aa-ec7b-4698-9ea8-3e62e2bcd78e', r: ['Colors: white, rosé, and red, all Vin Doux Naturel', 'Grapes: Muscat Blanc à Petits Grains and Muscat à Petits Grains Rouges only', 'Yield: 30 hL/ha of must', 'Ripeness: at least 252 g/L sugar in the must', 'In bottle: at least 15% alcohol and 100 g/L sugar', 'Sorting: required'], n: 'Hand picking is no longer required, as of November 2026.' },
+    364: { d: 'April 17, 2015', w: 1, u: 'https://aisitalia.it/Disciplinari/Piemonte/DOCG/Barolo.pdf', r: ['Color: red only', 'Grapes: 100% Nebbiolo', 'Yield: 8 t/ha of grapes; 7.2 t/ha for a named vineyard (vigna)', 'Alcohol: at least 13%', 'Aging: 38 months, with 18 in wood; Riserva 62 months, with 18 in wood', 'Release: from January 1 of the fourth year after harvest; Riserva from the sixth', 'Site names: a vigna may appear only with an official named site (MGA)'] },
+    468: { d: 'July 2024', w: 1, u: 'https://agacal.xunta.gal/sites/default/files/calidade-alimentaria/vinos/PC_DOP_Rias_Baixas_julio_2024_ESP.pdf', r: ['Styles: white, red, and sparkling', 'Albariño: 100% when named on the label', 'Rosal: at least 70% Albariño, Loureira, and Caíño Blanco', 'Condado do Tea: at least 70% Albariño and Treixadura', 'Yield: Albariño 12,000 kg/ha', 'Alcohol: Albariño at least 11.3%, other whites 11%, red 10%', 'Barrica: aged in wood of 600 L or less'] },
+    291: { d: 'February 18, 2025', u: 'https://www.bmluk.gv.at/dam/jcr:9034ac7d-a3bf-4c58-9d3a-24acc5f18df9/Produktspezifikation_Kamptal.pdf', r: ['Tiers: Gebietswein, Ortswein, and Riedenwein', 'Grapes: Grüner Veltliner, Riesling, Chardonnay, Weissburgunder, and Grauburgunder', 'Yield: 10,000 kg/ha, or 75 hL/ha', 'Alcohol: Gebietswein 11.5–12.5%; Ortswein and Riedenwein at least 12%', 'Oak: none noticeable in Gebietswein or Ortswein', 'Certification: organic or sustainable, from the 2025 harvest', 'Release: Ortswein from March 1 after harvest'] },
+    480: { d: 'July 4, 2024', w: 1, u: 'https://riojawine.com/wp-content/uploads/2023/11/pliego-de-condiciones-de-la-doca-rioja-02112023.pdf', r: ['Styles: red, rosado, white, and sparkling', 'Red: Tempranillo, Garnacha, Graciano, Mazuelo, and Maturana Tinta at least 95%; 85% if not destemmed', 'Yield: red 6,500 kg/ha, white 9,000 kg/ha', 'Viñedo Singular: red 5,000 kg/ha, white 6,922 kg/ha', 'Red aging: Crianza 24 months, with 12 in oak; Reserva 36, with 12 in oak and 6 in bottle; Gran Reserva 60, with 24 in oak and 24 in bottle', 'Sparkling: at least 15 months on lees; Reserva 24; Gran Añada 36'] }
+  };
+  // places that sit inside another appellation's rules: they show a link to it
+  window.RULE_OF = {};
+  [[480, 481, 483]].forEach(function (p) { for (var i = p[1]; i <= p[2]; i++) RULE_OF[i] = p[0]; });
+  // the heading names each country's own category
+  window.rulesTitle = function (i) {
+    var r = D3G.rows[i], c = D3G.countries[r[0]], lv = String(r[6]), m;
+    if (c === 'France') return 'AOC Rules';
+    if (c === 'Italy') return (/DOCG/.test(lv) ? 'DOCG' : 'DOC') + ' Rules';
+    if (c === 'Spain') return ((m = lv.match(/DOCa|DOQ|Vino de Pago/)) ? m[0] : 'DO') + ' Rules';
+    if (c === 'Portugal') return 'DOC Rules';
+    if (c === 'Austria') return (/DAC/.test(lv) ? 'DAC' : 'PDO') + ' Rules';
+    return 'PDO Rules';
   };
   window.rulesHTML = function (i) {
-    var X = window.RULES[i]; if (!X) return '';
-    return '<section class="at-sec at-law"><h3>The rules <span class="at-src">Official</span></h3><ul class="at-rules">' +
-      X.r.map(function (t) { var k = t.indexOf(': '); return '<li><b>' + esc(t.slice(0, k)) + '</b> ' + esc(t.slice(k + 2)) + '</li>'; }).join('') + '</ul>' +
+    var X = window.RULES[i], P = RULE_OF[i], T = '<h3>' + rulesTitle(P === undefined ? i : P).replace('DOCa', 'DOC<span style="text-transform:none">a</span>');
+    if (!X && P !== undefined && window.RULES[P]) return '<section class="at-sec at-law">' + T + '</h3><p>Follows the rules of ' + atLink({ t: 'app', i: P }, esc(D3G.rows[P][4]) + ' ›', 'at-in') + '</p></section>';
+    if (!X) return '';
+    return '<section class="at-sec at-law">' + T + ' <span class="at-src">Official</span></h3><ul class="at-rules">' +
+      X.r.filter(function (t) { return !(D3G.age && D3G.age[i] && /^(Red a|A)ging: /.test(t)); }).map(function (t) { var k = t.indexOf(': '); return '<li><b>' + esc(t.slice(0, k)) + '</b> ' + esc(t.slice(k + 2)) + '</li>'; }).join('') + '</ul>' +
       (X.n ? '<p class="at-lawn"><b>Newer than ' + (+i === 945 ? 'D5' : 'D3') + '</b> ' + esc(X.n) + '</p>' : '') +
-      '<p class="at-lawd">Rules approved ' + esc(X.d) + '. <a href="' + X.u + '" target="_blank" rel="noopener">Official text</a></p></section>';
+      '<p class="at-lawd">Rules ' + (X.w ? 'dated ' : 'approved ') + esc(X.d) + '. <a href="' + X.u + '" target="_blank" rel="noopener">' + (+i === 364 ? 'Full text' : 'Official text') + '</a></p></section>';
   };
 })();
 /*build*/(window.__V = window.__V || {})['rules'] = 'v7.0';
