@@ -504,4 +504,4 @@
       '<p class="at-lawd">Rules dated ' + esc(X.d) + '. <a href="' + (X.u === 'I' ? I : X.u.charAt(0) === 'F' ? F + X.u.slice(1) : X.u) + '" target="_blank" rel="noopener">' + (X.u === 'I' ? 'Official texts' : /disciplinare\.it/.test(X.u) ? 'Full text' : 'Official text') + '</a></p></section>';
   };
 })();
-/*build*/(window.__V = window.__V || {})['rules'] = 'v7.1';
+/*build*/(window.__V = window.__V || {})['rules'] = 'v7.2';

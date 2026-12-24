@@ -115,4 +115,4 @@ function g3Tell(a, b) {                                                // a, b: 
   return '<div class="g3-tell"><b>The tell</b>' + txt.split('\n').map(function (t) { return '<p>' + esc(t).replace(/^([^:.]{3,40}): /, '<strong>$1:</strong> ') + '</p>'; }).join('') + '<div class="at-chips">' + chip(A) + chip(B) + '</div></div>';
 }
 window.g3Tell = g3Tell;
-/*build*/(window.__V = window.__V || {})['guide3'] = 'v7.1';
+/*build*/(window.__V = window.__V || {})['guide3'] = 'v7.2';
