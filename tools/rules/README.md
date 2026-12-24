@@ -2,7 +2,10 @@
 `rules.js`: RULES[row] = {d: date, u: source, r: bullets "Label: text", n: where the law is newer than the Diploma text, w: 1 for "dated" instead of "approved"}.
 RULE_OF[row] = parent row, for villages, subzones and zones that follow another appellation's rules. rulesTitle() names the heading by country (AOC, DOC, DOCG, DO, DOCa, DOQ, DAC, PDO).
 
-Done: 24 Rhône AOCs, Barolo, Rioja (plus its three zones), Rías Baixas, Kamptal. Laudun (AOC since November 2024) has no page yet.
+Done: all French AOCs (including Laudun, row 951) and all Italian DOC/DOCGs in Places, plus Rioja, Rías Baixas, and Kamptal. IGP/IGT rows have no panel.
+To do: Spain, Portugal, Germany, Austria, Greece, Hungary, England and Wales.
+src/: the text files (fr_rules, fr2_rules, it_rules) are the content; build.py checks every figure against the downloaded official texts and writes rules.js. frx.py finds the latest French rulebook by name (title search on the bulletin, saved in sr.json); y.py condenses the Italian ones.
+Sites: www.inao.gouv.fr asks AI tools not to crawl it, so use the ministry bulletin's title search instead.
 
 Method
 - Use the approved text only, never a PNO (proposal under opposition). Read the full document; summaries drop figures.
@@ -11,5 +14,5 @@ Method
 - Italy: masaf.gov.it IDPagina/4625 has three archives with all 411 rulebooks; IDPagina/22762 lists 2025 changes.
 - Spain: mapa.gob.es, incavi.gencat.cat, agacal.xunta.gal. Austria: bmluk.gv.at. Germany and others: eAmbrosia attachments.
 - Tokaj: the March 2026 EU notice is a proposal; find whether it was adopted (eur-lex reg_impl 2026/1556 to check).
-- Before release: sweep dates for the Rhône set, recheck every figure, confirm Barolo's 2015 text is still current, Rioja minimum alcohol changed for 2025-26 (left out).
+- Before release: Rioja minimum alcohol changed for 2025-26 (left out).
 Check: node tools/rules/check.js

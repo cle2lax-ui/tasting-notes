@@ -1,0 +1,130 @@
+O=[]
+def a(i,q,*b): O.append(f"{i}|{q}|"+'|'.join(b))
+BX='Cabernet Sauvignon, Cabernet Franc, Merlot, Malbec, Petit Verdot, and Carmenère'
+SW='Grapes: Sémillon, Sauvignon Blanc, Sauvignon Gris, and Muscadelle'
+R='Color: red only'; W='Color: white only'; RW='Colors: red and white'
+def pot(x): return f'Ripeness: at least {x}% potential alcohol'
+a(0,'Bordeaux','Colors: red, rosé, and white, plus Clairet and Claret','Red: '+BX,'White: mainly Sémillon, Sauvignon Blanc, Sauvignon Gris, and Muscadelle, with up to 30% other grapes','Yield: red 60 hL/ha, rosé 62 hL/ha, white 67 hL/ha','Ripeness: at least 10.5% potential alcohol for red, 10% for rosé and dry white')
+a(1,'Bordeaux supérieur',RW,'Yield: red 58 hL/ha, white 49 hL/ha','Ripeness: at least 11% potential alcohol for red, 12% for white','Release: red from July 1 after harvest, white from January 15','NEW:The red limit is 58 hL/ha; D3 gives 59.')
+a(2,'Côtes de Bordeaux','Colors: red, plus white for Blaye, Francs, and Sainte-Foy','Place names: Blaye, Cadillac, Castillon, Francs, and Sainte-Foy may be added','Red: mainly Cabernet Sauvignon, Cabernet Franc, Merlot, and Malbec','Yield: red 55 hL/ha; 52 hL/ha with a place name','Release: red from March 31 after harvest')
+for i,n,c,x in ((29,'Blaye','Colors: red and white','Yield: red 52 hL/ha, white 62 hL/ha'),(23,'Castillon',R,'Yield: 52 hL/ha'),(30,'Francs','Styles: red, dry white, and sweet white','Yield: red 52 hL/ha, dry white 62 hL/ha, sweet white 37 hL/ha'),(33,'Cadillac',R,'Yield: 52 hL/ha')):
+    a(i,'Côtes de Bordeaux','Status: a place name within the Côtes de Bordeaux AOC',c,'Red: mainly Cabernet Sauvignon, Cabernet Franc, Merlot, and Malbec',x,'Release: red from March 31 after harvest')
+a(3,'Médoc',RW,'Red: '+BX,'White: Sauvignon Blanc, Sauvignon Gris, Sémillon, and Muscadelle','Yield: 55 hL/ha',pot(11),'Release: from April 15 after harvest','NEW:White Médoc is now allowed, and reds may be released from April 15, not mid-June.')
+a(4,'Haut-Médoc',R,'Grapes: '+BX,'Yield: 55 hL/ha',pot(11),'Release: from April 15 after harvest')
+for i,q,y,m in ((5,'Saint-Estèphe',57,'September'),(6,'Pauillac',57,'September'),(7,'Saint-Julien',57,'September'),(8,'Margaux',57,'September'),(9,'Listrac-Médoc',54,'July'),(10,'Moulis-en-Médoc',57,'July')):
+    a(i,q,R,'Grapes: '+BX,f'Yield: {y} hL/ha',pot(11),'Aging: until at least June 1 of the year after harvest',f'Release: from {m} 1 of the year after harvest')
+a(11,'Graves',RW,'Red: '+BX,'White: Sauvignon Blanc, Sauvignon Gris, Sémillon, and Muscadelle','Yield: red 55 hL/ha, white 58 hL/ha','Ripeness: at least 11% potential alcohol for red, 10.5% for white','Release: red from May 1 after harvest')
+a(12,'Graves Supérieures','Style: sweet white only',SW,'Yield: 40 hL/ha','Ripeness: at least 13.5% potential alcohol','Sugar: at least 34 g/L left in the wine','Harvest: by hand','Release: from January 31 after harvest')
+a(13,'Pessac-Léognan',RW,'Red: '+BX,'White: Sauvignon Blanc, Sauvignon Gris, Sémillon, and Muscadelle','Yield: 54 hL/ha',pot(11),'Aging: white until at least March 15 after harvest, red until September 15')
+for i,q in ((14,'Sauternes'),(15,'Barsac')):
+    a(i,q,'Style: sweet white only',SW,'Yield: 25 hL/ha','Ripeness: at least 15% potential alcohol; at least 12% in the wine','Sugar: at least 45 g/L left in the wine','Harvest: by hand','Release: from April 1 of the year after harvest')
+a(16,'Cérons','Style: sweet white only',SW,'Yield: 40 hL/ha',pot(14.5),'Sugar: at least 45 g/L left in the wine','Harvest: by hand','Release: from January 31 after harvest')
+SE='Grapes: Merlot, Cabernet Franc, Cabernet Sauvignon, Malbec, and Carmenère, with Petit Verdot up to 10%'
+a(17,'Saint-Émilion',R,SE,'Yield: 53 hL/ha',pot(11),'Release: from April 15 of the year after harvest')
+a(18,'Saint-Émilion Grand Cru',R,SE,'Yield: 46 hL/ha',pot(11.5),'Aging: until at least February 1 of the second year after harvest','Release: from May 15 of the second year after harvest')
+a(19,'Pomerol',R,'Grapes: Merlot, Cabernet Franc, Cabernet Sauvignon, Malbec, and Petit Verdot','Yield: 49 hL/ha',pot(11),'Aging: until at least November 1 of the year after harvest','Release: from November 15 of the year after harvest')
+SA='Grapes: Merlot, Cabernet Franc, Cabernet Sauvignon, and Malbec at least 90% of the vineyard'
+a(20,'Lalande-de-Pomerol',R,SA,'Yield: 53 hL/ha',pot(11),'Release: from March 31 after harvest')
+for i,q in ((21,'Fronsac'),(22,'Canon-Fronsac')): a(i,q,R,'Grapes: Merlot, Cabernet Franc, Cabernet Sauvignon, and Malbec at least 80% of the vineyard','Yield: 53 hL/ha',pot(11),'Release: from June 30 of the year after harvest')
+a(24,'Montagne-Saint-Émilion',R,SA,'Yield: 53 hL/ha',pot(11),'Release: from March 31 after harvest')
+for i,q in ((25,'Lussac-Saint-Émilion'),(26,'Puisseguin-Saint-Émilion')): a(i,q,R,SA,'Yield: 53 hL/ha',pot(11),'Release: from April 15 of the year after harvest')
+a(27,'Saint-Georges-Saint-Émilion',R,'Grapes: '+BX,'Yield: 53 hL/ha',pot(11),'Release: from March 31 after harvest')
+a(28,'Côtes de Bourg',RW,'Red: Merlot, Cabernet Sauvignon, Cabernet Franc, and Malbec at least 60%','White: Sauvignon Blanc, Sauvignon Gris, Sémillon, Muscadelle, and Colombard','Yield: red 54 hL/ha, white 60 hL/ha',pot(10.5))
+a(31,'Entre-Deux-Mers','Colors: dry white and red','White: Sauvignon Blanc, Sauvignon Gris, Sémillon, and Muscadelle at least 70%','Yield: white 65 hL/ha, red 55 hL/ha','Ripeness: at least 10.5% potential alcohol for white, 12% for red','Release: red from January 1 of the second year after harvest')
+a(32,'Cadillac!','Style: sweet white only',SW,'Yield: 37 hL/ha',pot(15),'Release: from March 31 after harvest')
+a(34,'Loupiac','Style: sweet white only',SW,'Yield: 40 hL/ha',pot(14.5),'Sugar: at least 45 g/L left in the wine','Harvest: by hand','Release: from January 31 after harvest')
+a(35,'Sainte-Croix-du-Mont','Style: sweet white only',SW,'Yield: 40 hL/ha',pot(14.5),'Sugar: at least 45 g/L left in the wine','Harvest: by hand','Release: from January 31 after harvest')
+a(36,'Premières Côtes de Bordeaux','Style: sweet white only',SW,'Yield: 45 hL/ha',pot(13.5),'Sugar: at least 34 g/L left in the wine','Release: from January 31 after harvest')
+# Burgundy
+CH='Grapes: 100% Chardonnay'
+a(37,'Petit Chablis',W,CH,'Yield: 60 hL/ha',pot(9.5)); a(38,'Chablis',W,CH,'Yield: 60 hL/ha',pot(10))
+a(39,'Chablis','Status: a tier within the Chablis AOC',W,CH,'Yield: 58 hL/ha',pot(10.5))
+a(40,'Chablis Grand Cru',W,CH,'Yield: 54 hL/ha',pot(11),'Release: from March 31 after harvest')
+BR='Red: Pinot Noir, with up to 15% Chardonnay, Pinot Blanc, and Pinot Gris interplanted'; BG='Grapes: Pinot Noir, with up to 15% Chardonnay, Pinot Blanc, and Pinot Gris interplanted'
+a(41,'Bourgogne','Colors: red, rosé, and white','Red: Pinot Noir; Gamay up to 30% of the vineyard in the Beaujolais Crus','White: Chardonnay and Pinot Blanc, with up to 30% Pinot Gris','Yield: red and rosé 60 hL/ha, white 68 hL/ha','Ripeness: at least 10.2% potential alcohol for red, 10.5% for white','NEW:D3 quotes yields of 69 and 75 hL/ha, closer to the absolute ceilings (69 and 77) than to these limits.')
+a(42,'Bourgogne','Status: a place name within the Bourgogne AOC',RW,'Yield: red 58 hL/ha, white 66 hL/ha','Ripeness: at least 10.5% potential alcohol for red, 11% for white')
+for i in (43,44): a(i,'Bourgogne','Status: a place name within the Bourgogne AOC','Yield: red 60 hL/ha, white 66 hL/ha','Ripeness: at least 10.5% potential alcohol','Release: from March 15 after harvest')
+a(45,'Bourgogne Aligoté',W,'Grapes: 100% Aligoté','Yield: 72 hL/ha',pot(10))
+a(46,'Coteaux Bourguignons','Colors: red, rosé, and white','Red: mainly Gamay and Pinot Noir','White: Aligoté, Chardonnay, Melon, Pinot Blanc, and Pinot Gris','Yield: red and rosé 64 hL/ha, white 72 hL/ha',pot(10))
+a(47,'Crémant de Bourgogne','Styles: white and rosé traditional-method sparkling','Blend: Chardonnay, Pinot Noir, Pinot Blanc, and Pinot Gris at least 30%; Gamay up to 30%','Yield: 60–78 hL/ha, depending on row spacing','Harvest: by hand',pot(9),'Aging: at least nine months on lees; released after 12 months')
+def vil(i,q,w='Chardonnay and Pinot Blanc',rel='Release: from June 30 of the year after harvest',pc=True,yw='57',yr='50',pw='55',pr='48'):
+    a(i,q,RW,BR,'White: '+w,f'Yield: red {yr} hL/ha, white {yw} hL/ha'+(f'; Premier Cru {pr} and {pw}' if pc else ''),'Ripeness: at least 10.5% potential alcohol for red, 11% for white'+('; Premier Cru 11% and 11.5%' if pc else ''),rel)
+def redv(i,q,rel='Release: from June 30 of the year after harvest'):
+    a(i,q,R,BG,'Yield: 50 hL/ha; Premier Cru 48','Ripeness: at least 10.5% potential alcohol; Premier Cru 11%',rel)
+def gc(i,q,y,al='11.5',acc=15,hand=False,c=R):
+    a(i,q,c,f'Grapes: Pinot Noir, with up to {acc}% Chardonnay, Pinot Blanc, and Pinot Gris interplanted',f'Yield: {y} hL/ha',pot(al),*(['Harvest: by hand'] if hand else []),'Release: from June 30 of the year after harvest')
+a(48,'Marsannay','Colors: red, rosé, and white','Red: Pinot Noir, with up to 15% other Pinots and Chardonnay','White: Chardonnay and Pinot Blanc, with up to 30% Pinot Gris','Ripeness: at least 10.5% potential alcohol for red and rosé, 11% for white','Release: red and white from June 30 of the year after harvest')
+vil(49,'Fixin'); redv(50,'Gevrey-Chambertin'); gc(51,'Chambertin',42); gc(52,'Chambertin-Clos de Bèze',42); gc(53,'Charmes-Chambertin',45)
+vil(54,'Morey-Saint-Denis'); gc(55,'Clos de la Roche',42); gc(56,'Clos de Tart',35,acc=5,hand=True); redv(57,'Chambolle-Musigny')
+a(58,'Musigny',RW,BR,'White: 100% Chardonnay','Yield: red 42 hL/ha, white 44 hL/ha','Ripeness: at least 11.5% potential alcohol for red, 12% for white','Release: from June 30 of the year after harvest')
+gc(59,'Bonnes-Mares',42); vil(60,'Vougeot'); gc(61,'Clos de Vougeot',42); redv(62,'Vosne-Romanée'); gc(63,'Richebourg',42); gc(64,'Romanée-Conti',35,acc=5,hand=True); gc(65,'La Tâche',35,acc=5,hand=True); gc(66,'La Romanée',38,acc=5,hand=True)
+vil(67,'Nuits-Saint-Georges'); vil(68,'Côte de Nuits-Villages',pc=False)
+PG='Chardonnay and Pinot Blanc, with up to 30% Pinot Gris'
+vil(69,'Ladoix',w=PG); vil(70,'Aloxe-Corton',w='Chardonnay, with up to 30% Pinot Blanc')
+a(71,'Corton',RW,BR,'White: Chardonnay, with up to 30% Pinot Blanc','Yield: red 42 hL/ha, white 48 hL/ha','Ripeness: at least 11.5% potential alcohol for red, 12% for white','Release: from June 30 of the year after harvest')
+a(72,'Corton-Charlemagne',W,'Grapes: Chardonnay, with up to 30% Pinot Blanc','Yield: 48 hL/ha',pot(12),'Release: from June 30 of the year after harvest')
+vil(73,'Pernand-Vergelesses',w=PG,rel='Release: from March 31 after harvest; Premier Cru from June 30'); vil(74,'Savigny-lès-Beaune',rel='Release: white from April 30 after harvest, red from May 31')
+vil(75,'Chorey-lès-Beaune',pc=False,rel='Release: white from April 30 after harvest, red from June 30'); vil(76,'Beaune',w=PG); vil(77,'Côte de Beaune!',w='Chardonnay and Pinot Blanc, with some Pinot Gris',pc=False,rel='Release: from March 30 after harvest')
+a(78,'Côte de Beaune-Villages',R,BG,'Yield: 50 hL/ha',pot(10.5),'Release: from March 31 after harvest')
+redv(79,'Pommard'); redv(80,'Volnay'); vil(81,'Monthélie'); vil(82,'Auxey-Duresses'); vil(83,'Saint-Romain',pc=False,rel='Release: from March 30 after harvest'); vil(84,'Meursault',rel='Release: from March 31 after harvest'); 
+a(85,'Blagny',R,'Grapes: mainly Pinot Noir, with up to 15% other grapes in the blend','Yield: 50 hL/ha; Premier Cru 48','Ripeness: at least 10.5% potential alcohol; Premier Cru 11%','Release: from June 30 of the year after harvest')
+vil(86,'Puligny-Montrachet'); a(87,'Montrachet',W,CH,'Yield: 48 hL/ha',pot(12),'Release: from June 30 of the year after harvest'); a(88,'Bâtard-Montrachet',W,CH,'Yield: 48 hL/ha',pot(11.5),'Release: from June 30 of the year after harvest')
+vil(89,'Chassagne-Montrachet'); M='Release: from March 31 after harvest'; vil(90,'Saint-Aubin',rel=M); vil(91,'Santenay',rel=M); vil(92,'Maranges',w='100% Chardonnay',rel='Release: white from March 30 after harvest, red from June 30')
+a(93,'Bouzeron',W,'Grapes: 100% Aligoté','Yield: 65 hL/ha',pot(10),'Release: from February 1 after harvest')
+def ch(i,q,yr,yw,pr,pw): a(i,q,RW,'Red: Pinot Noir, with up to 15% Chardonnay and Pinot Gris interplanted','White: mainly Chardonnay',f'Yield: red {yr} hL/ha, white {yw} hL/ha; Premier Cru {pr} and {pw}','Ripeness: at least 10.5% potential alcohol for red, 11% for white; Premier Cru 11% and 11.5%','Release: from April 15 after harvest')
+ch(94,'Rully',54,60,52,58); ch(95,'Mercurey',50,57,48,55); ch(96,'Givry',54,60,52,58)
+a(97,'Montagny',W,CH,'Yield: 60 hL/ha; Premier Cru 58','Ripeness: at least 11% potential alcohol; Premier Cru 11.5%')
+a(98,'Mâcon','Colors: white, red, and rosé','White: Chardonnay at least 90% of the vineyard','Red and rosé: Gamay and Pinot Noir; Gamay only with a village name','Yield: white 70 hL/ha, red and rosé 64 hL/ha; with a village name 66 and 58','Ripeness: at least 10% potential alcohol; with a village name 11% for white, 10.5% for red')
+a(99,'Mâcon','Status: a mention within the Mâcon AOC',W,'Grapes: Chardonnay at least 90% of the vineyard','Yield: 68 hL/ha',pot(10.5))
+a(100,'Viré-Clessé',W,'Grapes: Chardonnay at least 90% of the vineyard','Yield: 64 hL/ha; 62 with a site name','Ripeness: at least 11.5% potential alcohol; 12% with a site name','Levrouté: a sweeter style, picked by hand at 15% potential alcohol or more; 48 hL/ha')
+a(101,'Saint-Véran',W,CH,'Yield: 64 hL/ha; 62 with a site name','Ripeness: at least 11% potential alcohol; 12% with a site name')
+a(102,'Pouilly-Fuissé',W,CH,'Yield: 60 hL/ha; Premier Cru 56','Ripeness: at least 11% potential alcohol; Premier Cru 12%','Release: from February 15 after harvest; Premier Cru from July 15')
+for i,q in ((103,'Pouilly-Loché'),(104,'Pouilly-Vinzelles')): a(i,q,W,CH,'Yield: 60 hL/ha; 58 with a site name','Ripeness: at least 11% potential alcohol; 12% with a site name')
+a(105,'Beaujolais','Colors: red, rosé, and white, plus Nouveau','Red and rosé: mainly Gamay','White: 100% Chardonnay','Yield: red and rosé 60 hL/ha, white 68 hL/ha','Ripeness: at least 10% potential alcohol for red and rosé, 10.5% for white','Release: red from January 15 after harvest, except Nouveau')
+a(106,'Beaujolais','Status: a mention within the Beaujolais AOC','Red and rosé: mainly Gamay','White: 100% Chardonnay','Yield: red and rosé 58 hL/ha, white 66 hL/ha','Ripeness: at least 10.5% potential alcohol for red and rosé, 11% for white')
+for i,q in ((107,'Saint-Amour'),(108,'Juliénas'),(109,'Chénas'),(110,'Moulin-à-Vent'),(111,'Fleurie'),(112,'Chiroubles'),(113,'Morgon'),(114,'Régnié'),(115,'Côte de Brouilly'),(116,'Brouilly')):
+    a(i,q,R,'Grapes: Gamay, with up to 15% Aligoté, Chardonnay, and Melon interplanted','Yield: 56 hL/ha',pot(10.5),'Release: from February 1 after harvest')
+# Loire
+a(120,'Muscadet',W,'Grapes: Melon, with up to 10% Chardonnay','Yield: 70 hL/ha',pot(9.5))
+a(121,'Muscadet Sèvre et Maine',W,'Grapes: 100% Melon','Yield: 55 hL/ha; 45 hL/ha for the named Crus','Ripeness: at least 10% potential alcohol; 11% for the named Crus','Aging: on fine lees until at least March 1 after harvest','Sur lie: released from March 8 after harvest')
+for i,q in ((122,'Muscadet Coteaux de la Loire'),(123,'Muscadet Côtes de Grandlieu')): a(i,q,W,'Grapes: 100% Melon','Yield: 55 hL/ha',pot(10),'Sur lie: released from March 8 after harvest')
+a(124,'Anjou','Styles: dry white, red, and sparkling','White: mainly Chenin Blanc, with Chardonnay and Sauvignon Blanc','Red: mainly Cabernet Franc and Cabernet Sauvignon','Yield: 60 hL/ha; sparkling 67 hL/ha','Ripeness: at least 11% potential alcohol for white, 10.5% for red')
+a(125,"Rosé d'Anjou",'Color: rosé only','Yield: 65 hL/ha','Ripeness: at least 9.5% potential alcohol; at least 8.5% in the wine')
+a(126,"Cabernet d'Anjou",'Color: rosé only','Yield: 60 hL/ha','Ripeness: at least 10.5% potential alcohol; at least 9.5% in the wine')
+a(127,'Rosé de Loire','Color: rosé only','Grapes: Cabernet Franc, Cabernet Sauvignon, Gamay, Grolleau, Pineau d’Aunis, and Pinot Noir','Yield: 60 hL/ha',pot(9.5))
+a(128,'Anjou-Villages',R,'Grapes: Cabernet Franc and Cabernet Sauvignon','Yield: 55 hL/ha',pot(11),'Release: from September 1 of the year after harvest')
+a(129,'Anjou-Villages Brissac',R,'Grapes: Cabernet Franc and Cabernet Sauvignon','Yield: 50 hL/ha',pot(11),'Release: from July 15 of the year after harvest','NEW:The official name is now Anjou Brissac.')
+C='Grapes: 100% Chenin Blanc'
+a(130,'Savennières',W,C,'Yield: dry and off-dry 50 hL/ha, sweeter wines 35 hL/ha','Ripeness: at least 11.5% potential alcohol for dry, 12.5% for the rest','Harvest: by hand','Release: from April 1 after harvest')
+for i,q in ((131,'Savennières Roche-aux-Moines'),(132,'Savennières Coulée de Serrant')): a(i,q,W,C,'Yield: dry 30 hL/ha, sweet 25 hL/ha','Ripeness: at least 12.5% potential alcohol for dry, 15.5% for sweet','Harvest: by hand','Release: from July 1 of the year after harvest')
+a(133,'Coteaux du Layon','Style: sweet white only',C,'Yield: 35 hL/ha; 30 with a commune name','Ripeness: at least 14% potential alcohol; 15% with a commune name','Sugar: at least 34 g/L left in the wine; 51 g/L with a commune name','Harvest: by hand')
+a(134,'Coteaux du Layon','Status: the Premier Cru tier of the Coteaux du Layon AOC','Style: sweet white only',C,'Yield: 25 hL/ha',pot(16.5),'Harvest: by hand','Aging: until at least July 1 of the year after harvest','NEW:D3 gives 20 hL/ha and 18% potential alcohol; the current limits are 25 hL/ha and 16.5%.')
+a(135,'Quarts de Chaume','Style: sweet white only',C,'Yield: 20 hL/ha',pot(18),'Sugar: more than 85 g/L left in the wine','Harvest: by hand','Release: from September 1 of the year after harvest')
+a(136,'Bonnezeaux','Style: sweet white only',C,'Yield: 25 hL/ha',pot(15),'Sugar: at least 51 g/L left in the wine','Harvest: by hand','Release: from April 1 after harvest')
+a(137,"Coteaux de l'Aubance",'Style: sweet white only',C,'Yield: 35 hL/ha',pot(14),'Sugar: at least 34 g/L left in the wine','Harvest: by hand')
+a(138,'Saumur','Styles: white, red, rosé, and sparkling','White: 100% Chenin Blanc','Red: mainly Cabernet Franc','Yield: white 60 hL/ha, red and rosé 57 hL/ha, sparkling 67 hL/ha','Ripeness: at least 10.5% potential alcohol for white and red','Puy-Notre-Dame: a named red at 50 hL/ha and 12% potential alcohol')
+a(139,'Saumur-Champigny',R,'Grapes: Cabernet Franc, with up to 15% Cabernet Sauvignon and Pineau d’Aunis','Yield: 57 hL/ha',pot(10.5))
+a(140,'Coteaux de Saumur','Style: sweet white only',C,'Yield: 35 hL/ha',pot(15),'Sugar: at least 34 g/L left in the wine','Harvest: by hand','Release: from March 1 after harvest')
+a(141,'Crémant de Loire','Styles: white and rosé traditional-method sparkling','Grapes: Chenin Blanc, Chardonnay, Orbois, Cabernet Franc, Cabernet Sauvignon, Grolleau, Pineau d’Aunis, and Pinot Noir','Yield: 74 hL/ha','Harvest: by hand',pot(9),'Aging: at least nine months on lees; released after 12 months')
+a(142,'Touraine','Styles: white, red, rosé, and sparkling','White: mainly Sauvignon Blanc','Red: mainly Malbec; Cabernet Franc west of Tours','Gamay: may be named on the label','Yield: white 65 hL/ha, red and rosé 60 hL/ha, sparkling 72 hL/ha')
+a(143,'Vouvray','Styles: still, lightly sparkling, and sparkling white','Grapes: Chenin Blanc, with up to 5% Orbois','Yield: still 52 hL/ha, sparkling 65 hL/ha','Ripeness: at least 11.5% potential alcohol for still, 10% for sparkling','Release: still from February 1 after harvest','Sparkling: at least 12 months of aging')
+a(144,'Montlouis-sur-Loire','Styles: still, lightly sparkling, and sparkling white',C,'Yield: still 52 hL/ha','Ripeness: at least 11% potential alcohol for still, 9.5% for sparkling','Harvest: by hand','Release: still from March 15 after harvest','Sparkling: at least nine months of aging')
+CF='Red and rosé: Cabernet Franc, with up to 10% Cabernet Sauvignon'
+a(145,'Chinon','Colors: red, rosé, and white',CF,'White: 100% Chenin Blanc','Yield: 55 hL/ha','Ripeness: at least 10.5% potential alcohol for red and rosé, 10% for white','Release: red from January 1 after harvest')
+a(146,'Bourgueil','Colors: red and rosé',CF.replace('Red and rosé','Grapes'),'Yield: 55 hL/ha',pot(10.5))
+a(147,'Saint-Nicolas-de-Bourgueil','Colors: red and rosé',CF.replace('Red and rosé','Grapes'),'Yield: 58 hL/ha',pot(10.5),'Release: red from January 1 after harvest')
+for i,q,p in ((148,'Sancerre','Red and rosé: 100% Pinot Noir'),(151,'Menetou-Salon','Red and rosé: 100% Pinot Noir'),(153,'Reuilly','Red: 100% Pinot Noir; rosé from Pinot Gris and Pinot Noir')):
+    a(i,q,'Colors: white, red, and rosé','White: 100% Sauvignon Blanc',p,'Yield: white 65 hL/ha, rosé 63 hL/ha, red 59 hL/ha',pot(10.5),'Release: red from March 15 after harvest')
+a(149,'Pouilly-Fumé',W,'Grapes: 100% Sauvignon Blanc','Yield: 65 hL/ha',pot(10.5),'Aging: on fine lees until at least January 1 after harvest','Release: from January 15 after harvest')
+a(150,'Pouilly-sur-Loire',W,'Grapes: 100% Chasselas','Yield: 65 hL/ha',pot(9.5),'Aging: on fine lees until at least January 1 after harvest','Release: from January 15 after harvest')
+a(152,'Quincy',W,'Grapes: Sauvignon Blanc, with up to 10% Sauvignon Gris','Yield: 65 hL/ha',pot(10.5))
+# Alsace, Jura
+a(117,'Alsace','Colors: white, rosé, and red','Red and rosé: Pinot Noir','Grapes: Riesling, Gewurztraminer, Pinot Gris, Muscat, Pinot Blanc, Auxerrois, Sylvaner, and Chasselas for white','Yield: white 80 hL/ha','Ripeness: at least 10% potential alcohol for Riesling, 11.5% for Gewurztraminer and Pinot Gris','Vendanges Tardives and Sélection de Grains Nobles: by hand; released from June 1 of the second year after harvest')
+a(118,'Alsace Grand Cru!','Sites: 51, each its own AOC','White: Riesling, Muscat, Pinot Gris, or Gewurztraminer; Sylvaner in Zotzenberg','Red: Pinot Noir in Hengst, Kirchberg de Barr, and Vorbourg','Yield: white 50 hL/ha, red 40 hL/ha','Ripeness: at least 11% potential alcohol for Riesling and Muscat, 12.5% for Pinot Gris and Gewurztraminer','Blends: allowed in Altenberg de Bergheim and Kaefferkopf')
+a(119,"Crémant d'Alsace",'Styles: white and rosé traditional-method sparkling','White: Pinot Blanc, Auxerrois, Chardonnay, Pinot Gris, Pinot Noir, and Riesling','Rosé: 100% Pinot Noir','Yield: 80 hL/ha','Harvest: by hand',pot(9),'Aging: at least nine months on lees; released after 12 months')
+JW='White: Chardonnay and Savagnin at least 80%'; JR='Red and rosé: Pinot Noir, Poulsard, and Trousseau'
+for i,q in ((228,'Côtes du Jura'),(229,'Arbois')): a(i,q,'Styles: white, red, rosé, Vin Jaune, and Vin de Paille',JW,JR,'Yield: white 60 hL/ha, red and rosé 55 hL/ha, Vin de Paille 20 hL/ha','Ripeness: at least 10.5% potential alcohol for white, 10% for red and rosé','Vin Jaune: in oak without topping up until December 15 of the sixth year after harvest, with 60 months under a veil of yeast','Vin de Paille: grapes dried at least six weeks')
+a(230,"L'Étoile",'Styles: white, Vin Jaune, and Vin de Paille',JW,'Yield: 60 hL/ha; Vin de Paille 20 hL/ha',pot(10.5),'Vin Jaune: in oak without topping up until December 15 of the sixth year after harvest')
+a(231,'Château-Chalon','Style: Vin Jaune only','Grapes: Savagnin, with up to 10% of two rare local grapes on trial','Yield: 40 hL/ha',pot(12),'Aging: in oak without topping up until December 15 of the sixth year after harvest, with 60 months under a veil of yeast')
+a(232,'Crémant du Jura','Styles: white and rosé traditional-method sparkling','Grapes: Chardonnay, Savagnin, Pinot Gris, Pinot Noir, Poulsard, and Trousseau','Blend: Chardonnay, Pinot Noir, and Trousseau at least 70%','Yield: 78 hL/ha for close-planted vines','Harvest: by hand','Aging: at least nine months on lees; released after 12 months')
+open('/home/claude/rules/fr_rules.txt','w').write('\n'.join(O)+'\n'); print(len(O))
