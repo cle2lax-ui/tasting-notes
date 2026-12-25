@@ -72,4 +72,4 @@ function tourCheck() {
   if (cur === +seen && recall('btn-tour-p') !== TOUR_POINT) tourOpen(true);
 }
 window.tourCheck = tourCheck; window.tourOpen = tourOpen;
-/*build*/(window.__V = window.__V || {})['tour'] = 'v7.2';
+/*build*/(window.__V = window.__V || {})['tour'] = 'v7.3';

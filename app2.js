@@ -518,22 +518,18 @@ var PC = { sig: '#6D1A36', gold: '#9A7438', ink: '#1F1A1D', ink2: '#5A5055', mut
 function mix(hex, a) { var n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; var m = function (c) { return Math.round(c * a + 255 * (1 - a)); }; return 'rgb(' + m(r) + ',' + m(g) + ',' + m(b) + ')'; }
 function pdfText(t) { return String(t == null ? '' : t).replace(/[→➜]/g, '>').replace(/[✓✔]/g, '').replace(/\s+/g, ' ').trim(); }
 function pdfThumb(id) { return Photos.get(id).then(function (p) { return p && p.thumb ? blobToDataUrl(p.thumb) : null; }).catch(function () { return null; }); }
-/* v7.3 the tasting note in the Wine List's style: a framed card with the label in a cream panel, the structure and the blind guess under it,
-   and the written note beside them. With draw=false it only measures. H: the frame's height. Returns the height the card needs. */
+/* v7.3 the tasting note in the Wine List's style: a framed card with the label in a cream panel, the structure under it, and the
+   written note beside them. Nothing about the blind guess: that stays in the app. With draw=false it only measures. H: the frame's height. Returns the height the card needs. */
 function pdfCard(D, w, x, y, W, draw, K, img, H, many) {
   function font(f, st, size, color) { D.setFont(f, st); D.setFontSize(size * K); if (color) D.setTextColor(color); }
   function txt(t, tx, ty, o) { if (draw) D.text(t, tx, ty, o || {}); }
   function rule(x0, y0, x1, c) { if (draw) { D.setDrawColor(c || PC.line); D.setLineWidth(.6); D.line(x0, y0, x1, y0); } }
-  function fitText(t, width, size, color) {                             // long answers step down in size before they are shortened
-    for (var z = size; z >= 6.4; z -= 0.3) { font('Archivo', 'bold', z, color); if (D.getTextWidth(t) <= width) return t; }
-    while (t.length > 3 && D.getTextWidth(t + '…') > width) t = t.slice(0, -1); return t.replace(/[\s,]+$/, '') + '…';
-  }
   function head(t, hx, hy) { font('Archivo', 'bold', 6.6, PC.sig); txt(t.toUpperCase(), hx, hy, { charSpace: 1 * K }); }
   var P = 12 * K, RW = 160 * K, GAP = 18 * K, lx = x + P, rx = lx + RW + GAP, right = x + W - P, NW = right - rx;
   if (draw) { D.setDrawColor(PC.line); D.setLineWidth(.6); D.setFillColor('#FFFFFF'); D.roundedRect(x, y, W, H, 5, 5, 'FD'); }
   // right: the wine, as the Wine List names it
   var ny = y + P + 8 * K, D0 = wlData([w])[0];
-  var eye = [many && w.ymd ? new Date(w.ymd + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '', many ? w.event : '', w.open ? 'Tasted open' : ''].filter(Boolean).join('  ·  ');
+  var eye = [many && w.ymd ? new Date(w.ymd + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '', many ? w.event : ''].filter(Boolean).join('  ·  ');
   if (eye) { font('Archivo', 'bold', 6.6, PC.gold); txt(D.splitTextToSize(pdfText(eye).toUpperCase(), NW * .8)[0], rx, ny - 1 * K, { charSpace: .9 * K }); ny += 11 * K; }
   font('Playfair', 'bold', 15.5, (w.producer || w.aGrape) ? PC.ink : PC.ink2); ny += 5 * K;
   D.splitTextToSize(pdfText(w.producer || w.aGrape || 'Not yet revealed'), NW).slice(0, 3).forEach(function (l) { txt(l, rx, ny); ny += 17 * K; }); ny -= 4 * K;
@@ -555,43 +551,29 @@ function pdfCard(D, w, x, y, W, draw, K, img, H, many) {
     if (p.m) { font('Archivo', 'normal', 8.4, PC.ink); D.splitTextToSize(pdfText(p.m), NW).forEach(function (l) { txt(l, rx, ny); ny += 11 * K; }); }
   });
   // left: the label, in the Wine List's cream panel, with the wine's number
-  var under = (27.5 + profRows(w).length * 10.6 + (w.open ? 0 : 66.9)) * K, ph = Math.max(112 * K, Math.min(250 * K, ny - 6 * K - y - P - under)), ly = y + P;   // the label grows until both columns end level
+  // the label grows, and then the structure rows open up, until both columns end level
+  var PR = profRows(w), ip = img ? D.getImageProperties(img) : null, col = ny - 6 * K - y - P, tall = Math.min(270 * K, ip ? Math.max(112 * K, RW * ip.height / ip.width) : 150 * K);
+  var ph = Math.max(112 * K, Math.min(tall, col - (30 + PR.length * 13) * K)), rowH = Math.max(11.5 * K, Math.min(18 * K, (col - ph - 30 * K) / PR.length)), ly = y + P;
   if (draw) {
     D.setFillColor('#F4EEE6'); D.roundedRect(lx, ly, RW, ph, 3, 3, 'F');
-    if (img) { var ip = D.getImageProperties(img), s = Math.min(RW / ip.width, ph / ip.height), iw = ip.width * s, ih = ip.height * s; D.addImage(img, 'JPEG', lx + (RW - iw) / 2, ly + (ph - ih) / 2, iw, ih, undefined, 'MEDIUM'); }
+    if (img) { var s = Math.min(RW / ip.width, ph / ip.height), iw = ip.width * s, ih = ip.height * s; D.addImage(img, 'JPEG', lx + (RW - iw) / 2, ly + (ph - ih) / 2, iw, ih, undefined, 'MEDIUM'); }
     else { font('Archivo', 'normal', 7, PC.muted); D.text('No label photo', lx + RW / 2, ly + ph / 2 + 2 * K, { align: 'center' }); }
     if (w.wineNo) { D.setFillColor(PC.sig); D.circle(lx + 11 * K, ly + 11 * K, 7.8 * K, 'F'); font('Archivo', 'bold', 8, '#FFFFFF'); D.text(String(w.wineNo), lx + 11 * K, ly + 13.8 * K, { align: 'center' }); }
   }
-  ly += ph + 15 * K;
+  ly += ph + 17 * K;
   // left: structure on the SAT scale
-  head('Structure', lx, ly); ly += 12.5 * K;
-  profRows(w).forEach(function (p) {
+  head('Structure', lx, ly); ly += 13.5 * K;
+  PR.forEach(function (p) {
     var list = S[p[2]] || [], i = list.indexOf(w[p[1]]);
-    font('Archivo', 'normal', 7.2, i < 0 ? PC.muted : PC.ink2); txt(p[0], lx, ly);
-    font('Archivo', 'bold', 7.2, i < 0 ? PC.muted : PC.ink); txt(i < 0 ? '–' : (SHORTR[w[p[1]]] || w[p[1]]), lx + RW, ly, { align: 'right' });
-    var g0 = lx + 47 * K, g1 = lx + RW - 54 * K, gy = ly - 2.4 * K;
+    font('Archivo', 'normal', 7.8, i < 0 ? PC.muted : PC.ink2); txt(p[0], lx, ly);
+    font('Archivo', 'bold', 7.8, i < 0 ? PC.muted : PC.ink); txt(i < 0 ? '–' : (SHORTR[w[p[1]]] || w[p[1]]), lx + RW, ly, { align: 'right' });
+    var g0 = lx + 50 * K, g1 = lx + RW - 58 * K, gy = ly - 2.4 * K;
     if (draw) { D.setDrawColor(PC.line); D.setLineWidth(1 * K); D.line(g0, gy, g1, gy);
       var at = function (j) { return g0 + (g1 - g0) * (list.length > 1 ? j / (list.length - 1) : 0); };
       if (i > 0) { D.setDrawColor(PC.sig); D.setLineWidth(1.4 * K); D.line(g0, gy, at(i), gy); }
       list.forEach(function (_, j) { var on = i >= 0 && j <= i; D.setFillColor(on ? PC.sig : PC.faint); D.circle(at(j), gy, (j === i ? 2.7 : on ? 1.4 : 1.2) * K, 'F'); }); }
-    ly += 10.6 * K;
+    ly += rowH;
   });
-  // left: the blind guess, marked right or wrong; the answers are the wine's own line at the top
-  if (!w.open) {
-    ly += 4 * K; rule(lx, ly - 5 * K, lx + RW); ly += 8 * K;
-    head('My blind guess', lx, ly);
-    ly += 12.5 * K;                                                      // the guess only: the blind score stays in the app
-    [['Grape', 'gGrape'], ['Country', 'gCountry'], ['Region', 'gRegion'], ['Vintage', 'gVintage']].forEach(function (r, i) {
-      var hit = w.hits ? w.hits[i] : null, st = hit === null || !w[r[1]] ? '' : hit === 0.5 ? 'h' : hit ? 'y' : 'n', gx = lx + 40 * K;
-      font('Archivo', 'normal', 7.2, PC.ink2); txt(r[0], lx, ly);
-      txt(fitText(pdfText(w[r[1]] || '–'), RW - 52 * K, 7.4, st === 'n' ? PC.muted : PC.ink), gx, ly);
-      if (st && draw) { var mx = lx + RW - 3.5 * K, my = ly - 2.6 * K; D.setLineWidth(1.1 * K); D.setDrawColor(st === 'y' ? PC.ok : PC.no);
-        if (st === 'h') { font('Archivo', 'bold', 8, PC.gold); D.text('½', lx + RW, ly, { align: 'right' }); }
-        else if (st === 'y') { D.line(mx - 2.4 * K, my, mx - .6 * K, my + 2 * K); D.line(mx - .6 * K, my + 2 * K, mx + 2.8 * K, my - 2.2 * K); }
-        else { D.line(mx - 2 * K, my - 2 * K, mx + 2 * K, my + 2 * K); D.line(mx + 2 * K, my - 2 * K, mx - 2 * K, my + 2 * K); } }
-      ly += 10.6 * K;
-    });
-  }
   var end = Math.max(ly, ny) - 4 * K;
   // foot: the critics side by side on cream, a score or a quote or both, then the averages when there is room
   var pro = reviewsPdf(w), ags = pro.length >= 3 || !String(w.producer || '').trim() || rvParse(w.reviews).query.toLowerCase() !== rvQuery(w).toLowerCase() ? [] : rvAggs(rvParse(w.reviews).items).filter(function (a) { return a.score; }).map(function (a) {
@@ -1728,7 +1710,7 @@ function wineListPdf(list, layout, from) {
     return D.output('blob');
   });
 }
-/*build*/(window.__V = window.__V || {})['app2'] = 'v7.2';
+/*build*/(window.__V = window.__V || {})['app2'] = 'v7.3';
 /* v4.41 Wine Guide links from Tasting, Notebook and Dashboard; the guide's Back button returns to where you came from */
 function guideRowOf(region, country) { if (!window.D3G || !String(region || '').trim() || !window.d3Hits) return -1; var hits = d3Hits(region); if (!hits.length) return -1; var ck = answerKey(country || ''); if (!ck) return hits[0]; var m = hits.filter(function (i) { return answerKey(D3G.countries[D3G.rows[i][0]]) === ck; }); return m.length ? m[0] : hits[0]; }
 function guideBtn(p, html, cls) { return '<button type="button" class="gl' + (cls ? ' ' + cls : '') + '" data-guide=\'' + esc(JSON.stringify(p)) + '\'>' + html + '</button>'; }

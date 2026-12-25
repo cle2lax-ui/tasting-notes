@@ -947,4 +947,4 @@ document.addEventListener('click', function (e) {
   setTimeout(function () { var t = document.getElementById(id); if (!t) return; if (t.classList.contains('shut')) { var f = t.querySelector('[data-db-fold]'); if (f) f.click(); }
     var m = document.querySelector('.mast'); window.scrollTo({ top: t.getBoundingClientRect().top + window.scrollY - ((m && m.offsetHeight) || 0) - 12, behavior: 'smooth' }); }, 120);
 });
-/*build*/(window.__V = window.__V || {})['atlas'] = 'v7.2';
+/*build*/(window.__V = window.__V || {})['atlas'] = 'v7.3';

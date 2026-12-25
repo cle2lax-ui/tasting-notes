@@ -264,4 +264,4 @@ function lnHomeHTML() {
     '</div><p class="at-qn">Progress is kept on this device.</p>';
 }
 window.lnHomeHTML = lnHomeHTML; window.lnMapFill = lnMapFill; window.lnQuizHTML = lnQuizHTML; window.lnTitle = lnTitle; window.lnStore = lnStore; window.lnStreak = lnStreak;
-/*build*/(window.__V = window.__V || {})['learner'] = 'v7.2';
+/*build*/(window.__V = window.__V || {})['learner'] = 'v7.3';

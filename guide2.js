@@ -255,4 +255,4 @@ function g2FoodPage() {
 }
 document.addEventListener('click', function (e) { var b = e.target.closest('[data-g2f]'); if (!b) return; G2_FD = b.getAttribute('data-g2f'); b.parentNode.querySelectorAll('.opt').forEach(function (x) { x.classList.toggle('on', x === b); }); $('g2Fl').innerHTML = g2FoodList(); });
 document.addEventListener('input', function (e) { if (e.target.id !== 'g2Fq') return; G2_FQ = e.target.value; $('g2Fl').innerHTML = g2FoodList(); });
-/*build*/(window.__V = window.__V || {})['guide2'] = 'v7.2';
+/*build*/(window.__V = window.__V || {})['guide2'] = 'v7.3';
