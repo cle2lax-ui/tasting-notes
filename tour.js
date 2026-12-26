@@ -3,8 +3,9 @@
    A point release shows only its own card, once; Settings › What's New replays it. */
 var TOUR_NEW = recall('btn-welcome') !== 'done' && !(window.Sync && Sync.connected && Sync.connected());   // decided before Welcome can set its flag
 if (TOUR_NEW) store('btn-tour-new', 1);   // kept until the tour has shown, so a sign-in round trip during Welcome doesn't lose it
-var TOUR_POINT = '7.1';   // a point release with its own card: 7.0 users see just that card, once
+var TOUR_POINT = '7.3';   // the newest point release with its own card: 7.x users see only the point cards they haven't seen, once
 var TOUR_CARDS = [   // v7.0: everything added since 6.0
+  { p: '7.3', img: 'tour/v73-pdf.jpg', tab: 'Notebook', h: 'Tasting notes worth sharing', b: ['The Tasting Note PDF, redesigned to match the Wine List', 'A full page for each wine, with a large label photo', 'Critics’ scores and reviews; your blind guesses stay private'] },
   { p: '7.1', img: 'tour/v71-rules.jpg', tab: 'Places and Maps', h: 'The rules behind the label', b: ['Official rules for Europe’s appellations, country by country', 'Grapes, yields, ripeness, and aging, in short bullets', 'A note where the law is newer than D3'] },
   { img: 'tour/v7-home.jpg', tab: 'Wine Guide', h: 'A new home screen', b: ['Places and Maps and Wine Grapes lead the way', 'Food and Wine joins Winemaking and the Wine Learner', 'Search now finds blends and dishes, too'] },
   { img: 'tour/v7-grapes.jpg', tab: 'Wine Grapes', h: '219 full grape profiles', b: ['Maps of where each grape leads, with a numbered key', 'Benchmark appellations, Diploma facts, and a blind-tasting tip', 'Look-alikes, food matches, family, and your own bottles'] },
@@ -20,7 +21,8 @@ function tourMajor() { var m = String(window.VERSION_LABEL || '').match(/(\d+)\.
 function tourOpen(point) {
   var el = document.getElementById('tour');
   if (!el) { el = document.createElement('div'); el.id = 'tour'; el.className = 'tour'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'What’s new in Tasting Notes ' + TOUR_POINT); document.body.appendChild(el); }
-  TOUR_SET = point === true ? TOUR_CARDS.filter(function (c) { return c.p === TOUR_POINT; }) : TOUR_CARDS;
+  var had = parseFloat(recall('btn-tour-p')) || 0;
+  TOUR_SET = point === true ? TOUR_CARDS.filter(function (c) { return c.p && +c.p > had; }) : TOUR_CARDS;
   TOUR_I = 0; tourPaint(); el.classList.add('show'); document.documentElement.classList.add('tour-on');
   store('btn-tour', tourMajor()); store('btn-tour-p', TOUR_POINT); store('btn-tour-new', null);
   setTimeout(function () { var c = el.querySelector('.tour-card'); if (c) { c.setAttribute('tabindex', '-1'); c.focus(); } }, 50);
@@ -72,4 +74,4 @@ function tourCheck() {
   if (cur === +seen && recall('btn-tour-p') !== TOUR_POINT) tourOpen(true);
 }
 window.tourCheck = tourCheck; window.tourOpen = tourOpen;
-/*build*/(window.__V = window.__V || {})['tour'] = 'v7.3';
+/*build*/(window.__V = window.__V || {})['tour'] = 'v7.3.1';
